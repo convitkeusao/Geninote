@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher foreground, and the single-colour version for themed icons. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFFF" android:fillAlpha="0.6" android:pathData="M32,34L66,25Q71,24 72,30V34Z"/>
+    <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M28,44Q28,37 36,37H72Q80,37 80,45V48H69A8,8 0,0 0,69,64H80V67Q80,75 72,75H36Q28,75 28,67ZM69,53A3,3 0,1 0,69,59A3,3 0,1 0,69,53"/>
+</vector>
