@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand">#4C662B</color>
+    <color name="app_background">#F9FAEF</color>
+    <color name="widget_background">#FFFFFF</color>
+    <color name="widget_text">#1A1C16</color>
+    <color name="widget_muted">#44483D</color>
+    <color name="widget_action">#CDEDA3</color>
+    <color name="widget_on_action">#354E16</color>
+</resources>
