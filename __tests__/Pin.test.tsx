@@ -1,7 +1,7 @@
 import React from 'react';
-import { NativeModules } from 'react-native';
+import { BackHandler, NativeModules } from 'react-native';
 import { act, create, ReactTestRenderer } from 'react-test-renderer';
-import { Tap } from '../src/components/ui/Tap';
+import { Tap } from '../src/components/buttons/Tap';
 jest.mock(
   '../src/components/icons/icons',
   () => new Proxy({}, { get: () => () => null }),
@@ -32,12 +32,12 @@ test('PIN phải khớp hai lần, tắt khóa cần nhập đúng', async () =>
     tree = create(<Gate />);
   });
   async function enter(code: string) {
-    for (const digit of [...code, 'Tiếp tục']) {
+    for (const digit of code) {
       await act(async () =>
         tree.root
           .findAllByType(Tap)
           .find(x => x.props.label === digit)!
-          .props.on(),
+          .props.onPress(),
       );
     }
   }
@@ -60,6 +60,33 @@ test('PIN phải khớp hai lần, tắt khóa cần nhập đúng', async () =>
   expect(lock.enabled).toBe(false);
   await act(async () => tree.unmount());
 });
+test('nút lùi thoát khỏi trang đặt mã, nhưng không mở được khóa', async () => {
+  let goBack!: () => boolean | null | undefined;
+  const listen = jest
+    .spyOn(BackHandler, 'addEventListener')
+    .mockImplementation((_, on) => {
+      goBack = on;
+      return { remove: () => {} };
+    });
+  let tree!: ReactTestRenderer;
+  for (const [status, open] of [
+    ['open', true],
+    ['locked', false],
+  ] as const) {
+    action.mockReset().mockResolvedValueOnce(status);
+    await act(async () => {
+      tree = create(<Gate />);
+    });
+    if (open) await act(async () => lock.toggle!());
+    expect(lock.screen).not.toBeNull();
+    await act(async () => {
+      expect(goBack()).toBe(true);
+    });
+    expect(lock.screen === null).toBe(open);
+    await act(async () => tree.unmount());
+  }
+  listen.mockRestore();
+});
 describe('quên mã PIN', () => {
   let tree!: ReactTestRenderer;
   const text = () => JSON.stringify(tree.toJSON());
@@ -69,7 +96,7 @@ describe('quên mã PIN', () => {
       .find(node =>
         match(node.props.label, JSON.stringify(node.props.children?.props)),
       );
-    await act(async () => target!.props.on());
+    await act(async () => target!.props.onPress());
   };
   const forgot = () => press((_, body) => !!body?.includes('Quên mã PIN?'));
   beforeEach(async () => {
@@ -103,18 +130,34 @@ describe('quên mã PIN', () => {
     await press((_, body) => !!body?.includes('Chạm lần nữa'));
     expect(wipe).toHaveBeenCalledTimes(1);
   });
+  test('lỗi khi mở khóa thì xóa các số đã nhập, không tự gửi lại', async () => {
+    action.mockRejectedValueOnce(new Error('x'));
+    for (const key of ['1', '2', '3', '4', '5'])
+      await press(label => label === key);
+    expect(action).toHaveBeenCalledTimes(2);
+    expect(text()).toContain('Đã nhập 1 trên 4 chữ số');
+  });
+  test('bấm nhanh hơn màn hình vẽ lại thì không mất số nào', async () => {
+    action.mockResolvedValueOnce('open');
+    const key = (label: string) =>
+      tree.root.findAllByType(Tap).find(x => x.props.label === label)!.props
+        .onPress;
+    const taps = ['1', '3', '5', '7'].map(key);
+    await act(async () => taps.forEach(tap => tap()));
+    expect(action).toHaveBeenLastCalledWith('locked', '1357');
+    expect(lock.screen).toBeNull();
+  });
   test('đang bị chờ thì hiện đếm ngược và không gửi mã', async () => {
     action.mockResolvedValueOnce('wait');
     state.mockResolvedValue({ wait: 30000, left: 0 });
-    for (const key of ['1', '2', '3', '4', 'Tiếp tục'])
-      await press(label => label === key);
+    for (const key of ['1', '2', '3', '4']) await press(label => label === key);
     expect(text()).toContain('Thử lại sau 0:30');
     // While waiting, the keypad is locked: no key can be pressed.
     const keys = tree.root
       .findAllByType(Tap)
       .filter(x => /^\d$/.test(x.props.label ?? ''));
     expect(keys.length).toBe(10);
-    expect(keys.every(x => !x.props.on)).toBe(true);
+    expect(keys.every(x => !x.props.onPress)).toBe(true);
     expect(action).toHaveBeenCalledTimes(2);
   });
 });

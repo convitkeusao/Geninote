@@ -23,6 +23,8 @@ private const val CREDENTIAL_REQUEST = 7410
 
 class PinModule(private val ctx: ReactApplicationContext): ReactContextBaseJavaModule(ctx) {
     private val prefs = ctx.getSharedPreferences("app_lock", 0)
+    // Apart from the lock, whose values are all cleared together.
+    private val look = ctx.getSharedPreferences("look", 0)
     private val alias = "finance.pin.v1"
     private val keyguard get() = ctx.getSystemService(KeyguardManager::class.java)
     private var recovering: Promise? = null
@@ -122,6 +124,22 @@ class PinModule(private val ctx: ReactApplicationContext): ReactContextBaseJavaM
             hidePreview()
             if (mode == "create" || mode == "disable") ReminderWidget.refresh(ctx)
         } catch(e: Exception) { promise.reject("LOCK","Không thể truy cập khóa của thiết bị") }
+    }
+
+    /**
+     * The chosen theme, so the PIN screen can use it while the data is still encrypted.
+     * Read at once, or the screen would first show in the wrong colours.
+     */
+    @ReactMethod(isBlockingSynchronousMethod = true)
+    fun theme(): String = look.getString("theme", null) ?: "system"
+
+    @ReactMethod
+    fun keepTheme(value: String) { look.edit().putString("theme", value).apply() }
+
+    /** The first screen is there: the splash picture behind the app gives way to a plain colour. */
+    @ReactMethod
+    fun started() = UiThreadUtil.runOnUiThread {
+        ctx.currentActivity?.window?.setBackgroundDrawableResource(R.color.app_background)
     }
 
     /** Milliseconds still to wait, and wrong tries left before the next wait. */

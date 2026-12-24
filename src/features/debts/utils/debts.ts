@@ -6,23 +6,13 @@ import {
   plus,
   uid,
   upsert,
-  validate,
 } from '../../../domain/domain';
-import type { Data, DebtPerson, Wallet } from '../../../domain/domain';
+import { moved } from '../../../domain/finance';
+import type { Data, DebtPerson, Entry, Wallet } from '../../../domain/domain';
 
 // The debt book itself: a debt is a wallet of kind "debt" or "lent".
 
 export type DebtKind = 'debt' | 'lent';
-/** A debt read from a paper note, ready to go into the book. */
-type ReviewedNote = {
-  kind: DebtKind;
-  name: string;
-  amount: number;
-  note: string;
-  due?: string;
-  repay?: boolean;
-};
-
 const looks: Record<DebtKind, { color: string; type: string }> = {
   debt: { color: walletColors.debt, type: 'Mình nợ' },
   lent: { color: walletColors.lent, type: 'Họ nợ mình' },
@@ -37,58 +27,37 @@ function freeName(wallets: Wallet[], name: string) {
     free = name + ' (' + n + ')';
   return free;
 }
-/** Adds reviewed notes. A person already in the book gets the amount added on top. */
-export function addDebtNotes(data: Data, notes: ReviewedNote[]): Data {
-  const wallets: Wallet[] = [...data.wallets];
-  for (const note of notes) {
-    const owed = note.kind === 'debt' ? -note.amount : note.amount;
-    // Paying back lowers what is owed instead of adding to it.
-    const amount = note.repay ? -owed : owed;
-    const name = note.name.trim();
-    const i = wallets.findIndex(
-      w => w.kind === note.kind && same(w.name, name),
-    );
-    if (note.repay && i < 0)
-      throw new Error(
-        'Chưa có ' + name + ' trong sổ nợ, nên chưa trừ được khoản trả này.',
-      );
-    if (i >= 0) {
-      const old = wallets[i];
-      if (note.repay && note.amount > Math.abs(old.opening))
-        throw new Error(
-          'Khoản trả của ' + name + ' lớn hơn số nợ đã ghi trong sổ.',
-        );
-      wallets[i] = {
-        ...old,
-        opening: old.opening + amount,
-        note: [old.note, note.note].filter(Boolean).join('; ').slice(0, 160),
-        ...(old.due || !note.due ? {} : { due: note.due }),
-      };
-      continue;
-    }
-    wallets.push({
-      id: uid(),
-      name: freeName(wallets, name),
-      kind: note.kind,
-      opening: amount,
-      note: note.note,
-      ...looks[note.kind],
-      ...(note.due ? { due: note.due } : {}),
-    });
-  }
-  return validate({ ...data, wallets });
-}
-
 /** A debt as it is typed in; the amount is digits only. */
 export type DebtDraft = {
   kind: DebtKind;
   name: string;
   amount: string;
+  /** The account the money left or came into. Empty: it is not counted there, as with an old debt. */
+  account: string;
   /** Empty when there is no due date. */
   due: string;
   note: string;
-  remind: boolean;
 };
+/** The money a debt began with, when it was taken from or put into an account. */
+const startId = (wallet: Wallet) => wallet.id + '-start';
+export const isStart = (e: Entry, wallet: Wallet) =>
+  e.id.startsWith(startId(wallet));
+/** The half of it on the debt's side, and the one on the account's. */
+export function debtStarts(data: Data, wallet: Wallet) {
+  const both = data.entries.filter(e => isStart(e, wallet));
+  return {
+    own: both.find(e => e.wallet === wallet.id),
+    other: both.find(e => e.wallet !== wallet.id),
+  };
+}
+/** Takes a debt or goal out of the book, and what it began with. */
+export const withoutWallet = (data: Data, id: string): Data => ({
+  ...data,
+  wallets: data.wallets.filter(w => w.id !== id),
+  entries: data.entries.filter(
+    e => !data.wallets.some(w => w.id === id && isStart(e, w)),
+  ),
+});
 /** Puts a typed-in debt into the book, new or in place of "old". */
 export function saveDebt(data: Data, draft: DebtDraft, old?: Wallet): Data {
   const amount = Number(draft.amount);
@@ -100,23 +69,32 @@ export function saveDebt(data: Data, draft: DebtDraft, old?: Wallet): Data {
     ...(old ?? { id: uid(), ...looks[draft.kind] }),
     kind: draft.kind,
     name: twice ? name : freeName(others, name),
-    opening: draft.kind === 'debt' ? -amount : amount,
+    // Money from an account is an entry on both sides, so the totals stay right.
+    opening: draft.account ? 0 : draft.kind === 'debt' ? -amount : amount,
     note: draft.note.trim(),
     due: draft.due || undefined,
   };
-  return setReminder(
-    {
-      ...data,
-      // New ones go last, so the cash wallet stays first.
-      wallets: old ? upsert(data.wallets, wallet) : [...data.wallets, wallet],
-    },
-    wallet.id,
-    draft.remind,
-  );
-}
-export function setReminder(data: Data, id: string, on: boolean): Data {
-  const others = data.silent?.filter(x => x !== id) ?? [];
-  return { ...data, silent: on ? others : [...others, id] };
+  const date = old && debtStarts(data, old).own?.date;
+  const ends: [string, string] =
+    draft.kind === 'debt'
+      ? [wallet.id, draft.account]
+      : [draft.account, wallet.id];
+  return {
+    ...data,
+    entries: [
+      ...data.entries.filter(e => !isStart(e, wallet)),
+      ...(draft.account
+        ? moved(
+            startId(wallet),
+            ...ends,
+            amount,
+            date ?? (old && debtStart(old)) ?? day(),
+          )
+        : []),
+    ],
+    // New ones go last, so the cash wallet stays first.
+    wallets: old ? upsert(data.wallets, wallet) : [...data.wallets, wallet],
+  };
 }
 /** All that was ever owed, and how much of it came back. */
 export function debtProgress(data: Data, wallet: Wallet) {
@@ -138,33 +116,6 @@ export function debtStart(wallet: Wallet, now = Date.now()) {
     : undefined;
 }
 
-export type DueReminder = { text: string; time: number };
-/** Notices at 8:00 on the day before and on the due date, for unpaid debts only. */
-export function debtReminders(data: Data, now = Date.now()): DueReminder[] {
-  const list: DueReminder[] = [];
-  if (data.dueNotices === false) return list;
-  for (const wallet of data.wallets) {
-    if (wallet.kind !== 'debt' && wallet.kind !== 'lent') continue;
-    if (!wallet.due || !balance(data, wallet)) continue;
-    if (data.silent?.includes(wallet.id)) continue;
-    const what =
-      wallet.kind === 'debt'
-        ? 'đến hạn trả nợ: ' + wallet.name
-        : 'đến hẹn ' + wallet.name + ' trả tiền cho bạn';
-    for (const [word, before] of [
-      ['Ngày mai ', 1],
-      ['Hôm nay ', 0],
-    ] as const) {
-      const at = asDate(wallet.due);
-      at.setDate(at.getDate() - before);
-      at.setHours(8, 0, 0, 0);
-      if (at.getTime() > now)
-        list.push({ text: word + what, time: at.getTime() });
-    }
-  }
-  return list.sort((a, b) => a.time - b.time).slice(0, 60);
-}
-
 /** Unpaid debts, both ways. */
 export const debtPeople = (data: Data): DebtPerson[] =>
   data.wallets.flatMap(w =>
@@ -180,14 +131,11 @@ export const debtPeople = (data: Data): DebtPerson[] =>
         ]
       : [],
   );
-/** Those worth a notice: overdue, or due by tomorrow. */
-export function dueDebts(data: Data, people: DebtPerson[], today: string) {
-  if (data.dueNotices === false) return [];
+/** Those to remind of on Tổng quan: overdue, or due by tomorrow. */
+export function dueDebts(people: DebtPerson[], today: string) {
   const tomorrow = asDate(today);
   tomorrow.setDate(tomorrow.getDate() + 1);
   return people
-    .filter(
-      x => x.due && x.due <= day(tomorrow) && !data.silent?.includes(x.id),
-    )
+    .filter(x => x.due && x.due <= day(tomorrow))
     .sort((a, b) => a.due!.localeCompare(b.due!));
 }

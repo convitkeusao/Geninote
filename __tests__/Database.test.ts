@@ -1,5 +1,5 @@
 import type { Data } from '../src/domain/domain';
-import { initial, validate } from '../src/domain/domain';
+import { initial, onlineWallet, validate } from '../src/domain/domain';
 
 // Runs the real SQL against Node's built-in SQLite (Node 22.5 or newer).
 const { DatabaseSync } = require('node:sqlite');
@@ -93,6 +93,7 @@ const sample: Data = validate({
       due: '2026-12-31',
     },
     { ...cash, id: 'pc', name: 'Laptop', kind: 'goal', target: 20000000 },
+    onlineWallet(70000),
   ],
   entries: [entry('b'), entry('a')],
   budgets: [{ id: 'x', category: 'food', limit: 100000, month: '2026-12' }],
@@ -120,6 +121,8 @@ test('lần đầu chép dữ liệu AsyncStorage sang và giữ lại bản cũ
   const data = await finance.loadFinanceData();
   expect(data.entries).toEqual(sample.entries);
   expect(data.wallets[1]).toMatchObject({ kind: 'debt', opening: -50000 });
+  // It had cash alone.
+  expect(data.wallets[2]).toEqual(onlineWallet());
   expect(await storage.getItem(finance.FINANCE_STORAGE_KEY)).toBe(raw);
 });
 
@@ -140,7 +143,7 @@ test('xóa và sửa được ghi đúng', async () => {
   await finance.saveFinanceData(sample);
   const next = {
     ...sample,
-    wallets: [sample.wallets[0], sample.wallets[2]],
+    wallets: [sample.wallets[0], sample.wallets[2], sample.wallets[3]],
     entries: [{ ...entry('a'), amount: 25000 }],
     budgets: [],
   };

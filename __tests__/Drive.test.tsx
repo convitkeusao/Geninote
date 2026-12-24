@@ -1,7 +1,7 @@
 import React from 'react';
-import { NativeModules } from 'react-native';
+import { AppState, NativeModules } from 'react-native';
 import { act, create, ReactTestRenderer } from 'react-test-renderer';
-import { PaperProvider } from 'react-native-paper';
+import { Button, PaperProvider } from 'react-native-paper';
 import { initial, type Data } from '../src/domain/domain';
 import {
   backupSize,
@@ -78,6 +78,30 @@ test('sửa nhiều lần liền nhau chỉ tự sao lưu một lần, bản m�
   await act(async () => tree.unmount());
 });
 
+test('tự sao lưu lỗi mạng thì thử lại khi quay lại app, xong rồi thì thôi', async () => {
+  const listeners = new Set<(state: string) => void>();
+  const spy = jest
+    .spyOn(AppState, 'addEventListener')
+    .mockImplementation((_, on) => {
+      listeners.add(on as (state: string) => void);
+      return { remove: () => listeners.delete(on as never) } as never;
+    });
+  const comeBack = () => act(async () => listeners.forEach(on => on('active')));
+  const tree = await mount(connected, ready);
+  native.backup.mockRejectedValueOnce({ code: 'NETWORK' });
+  await comeBack();
+  expect(native.backup).not.toHaveBeenCalled();
+  await act(async () => jest.advanceTimersByTime(6000));
+  expect(native.backup).toHaveBeenCalledTimes(1);
+  await comeBack();
+  expect(native.backup).toHaveBeenCalledTimes(2);
+  await comeBack();
+  expect(native.backup).toHaveBeenCalledTimes(2);
+  await act(async () => tree.unmount());
+  expect(listeners.size).toBe(0);
+  spy.mockRestore();
+});
+
 test('chưa thiết lập xong thì không sao lưu dữ liệu trống', async () => {
   const tree = await mount(connected, { ...ready, ready: false });
   await act(async () => jest.advanceTimersByTime(60000));
@@ -106,37 +130,64 @@ test('giờ và cỡ của bản sao lưu', () => {
   const at = new Date(2026, 11, 18, 9, 5).getTime();
   expect(backupTime(at, '2026-12-18')).toBe('Hôm nay, 09:05');
   expect(backupTime(at, '2026-12-22')).toBe('18/12/2026, 09:05');
-  expect(backupSize({ wallets: 3, entries: 245 })).toBe('3 ví · 245 giao dịch');
+  expect(backupSize({ wallets: 3, entries: 245 })).toBe(
+    '3 tài khoản · 245 giao dịch',
+  );
 });
 
-test('màn đăng nhập khóa nút khi đang kết nối, hộp dữ liệu cũ đủ hai lựa chọn', async () => {
+test('màn đăng nhập khóa nút khi đang kết nối', async () => {
   let tree!: ReactTestRenderer;
-  const go = jest.fn();
   await act(async () => {
     tree = create(
       <PaperProvider theme={lightTheme}>
-        <SignIn busy google={go} skip={go} />
-        <FoundBackup
-          when="18/12/2026, 09:05"
-          size="3 ví · 245 giao dịch"
-          busy={false}
-          fresh={go}
-          restore={go}
-        />
+        <SignIn busy google={jest.fn()} skip={jest.fn()} />
       </PaperProvider>,
     );
   });
   await act(async () => jest.advanceTimersByTime(1000));
   const output = JSON.stringify(tree.toJSON());
+  expect(output).toContain('Đang kết nối…');
+  expect(output).not.toContain('"Tiếp tục với Google"');
+  await act(async () => tree.unmount());
+});
+
+test('trang dữ liệu cũ: hiện bản sao lưu, hai nút đúng việc, khóa khi đang tải', async () => {
+  let tree!: ReactTestRenderer;
+  const fresh = jest.fn();
+  const restore = jest.fn();
+  const page = (busy: boolean) => (
+    <PaperProvider theme={lightTheme}>
+      <FoundBackup
+        when="18/12/2026, 09:05"
+        wallets={3}
+        entries={245}
+        busy={busy}
+        fresh={fresh}
+        restore={restore}
+      />
+    </PaperProvider>
+  );
+  await act(async () => {
+    tree = create(page(false));
+  });
+  await act(async () => jest.advanceTimersByTime(1000));
+  const output = JSON.stringify(tree.toJSON());
   for (const text of [
-    'Đang kết nối…',
     'Tìm thấy dữ liệu cũ',
-    'Sao lưu lúc 18/12/2026, 09:05',
-    'Bắt đầu mới',
-    'Khôi phục',
+    '18/12/2026, 09:05',
+    '"3"',
+    '"245"',
   ])
     expect(output).toContain(text);
-  // The heading starts with the same words, so match the whole button label.
-  expect(output).not.toContain('"Tiếp tục với Google"');
+  const button = (label: string) =>
+    tree.root.findAllByType(Button).find(x => x.props.children === label)!;
+  await act(async () => button('Khôi phục').props.onPress());
+  expect(restore).toHaveBeenCalledTimes(1);
+  expect(fresh).not.toHaveBeenCalled();
+  await act(async () => button('Bắt đầu mới').props.onPress());
+  expect(fresh).toHaveBeenCalledTimes(1);
+  await act(async () => tree.update(page(true)));
+  expect(button('Khôi phục').props.disabled).toBe(true);
+  expect(button('Bắt đầu mới').props.disabled).toBe(true);
   await act(async () => tree.unmount());
 });

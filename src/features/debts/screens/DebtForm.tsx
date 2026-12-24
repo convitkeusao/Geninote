@@ -1,85 +1,152 @@
 import React, { useState } from 'react';
-import { Keyboard, StyleSheet } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Data, Wallet } from '../../../domain/domain';
-import { DebtDraft, DebtKind } from '../utils/debts';
-import { notify } from '../../../components/overlays/Overlays';
-import { FormScroll } from '../../../components/ui/FormScroll';
-import { KeyboardRoom } from '../../../components/ui/KeyboardRoom';
-import { PageHeader } from '../../../components/ui/PageHeader';
-import { DebtFields } from '../components/DebtFields';
-import { PageFooter } from '../../../components/ui/PageFooter';
+import { NativeModules, StyleSheet, View } from 'react-native';
+import {
+  AccountRow,
+  Card,
+  AmountInput,
+  Chip,
+  Form,
+  IconButton,
+  InfoRow,
+  InputRow,
+} from '../../../components';
+import { Contacts } from '../../../components/icons/icons';
+import { notify, pick } from '../../../components/overlays/Overlays';
+import { Data, Wallet, pretty } from '../../../domain/domain';
 import { useUnsaved } from '../../../hooks/unsaved';
 import { debtSides } from '../utils/debtLabels';
+import { debtStarts, type DebtDraft, type DebtKind } from '../utils/debts';
 
-/** 17d · Thêm khoản nợ. Also changes one, and corrects a line of a paper book. */
+/** A new debt, or one being changed. */
 export function DebtForm({
   title,
-  button = 'Lưu',
+  data,
   start,
   fixed,
-  noReminder,
   back,
-  paste,
   done,
 }: {
   title: string;
-  button?: string;
+  data: Data;
   start: DebtDraft;
   /** A saved debt cannot move to the other side. */
   fixed?: boolean;
-  noReminder?: boolean;
   back: () => void;
-  paste?: () => void;
   done: (draft: DebtDraft) => void;
 }) {
-  const { top } = useSafeAreaInsets();
   const [draft, setDraft] = useState(start);
   useUnsaved(draft);
+  const { kind, name, amount, account, due, note } = draft;
+  const set = (part: Partial<DebtDraft>) =>
+    setDraft(old => ({ ...old, ...part }));
+  const contact = async () => {
+    try {
+      const picked = await NativeModules.FinanceDevice.open(7);
+      if (picked) set({ name: picked });
+    } catch {
+      notify('Không mở được danh bạ', 'Bạn vẫn có thể gõ tên.');
+    }
+  };
   return (
-    <KeyboardRoom above={top} style={s.grow}>
-      <PageHeader title={title} back={back} />
-      <FormScroll contentStyle={s.form}>
-        <DebtFields
-          sides={fixed ? undefined : debtSides}
-          caption="Số tiền"
-          value={draft}
-          set={part => setDraft(old => ({ ...old, ...part }))}
-          noReminder={noReminder}
-          paste={paste}
-        />
-      </FormScroll>
-      <PageFooter
-        title={button}
-        ready={Number(draft.amount) > 0}
-        onPress={() => {
-          Keyboard.dismiss();
-          if (!draft.name.trim() || !Number(draft.amount))
-            return notify('Còn thiếu thông tin', 'Nhập tên người và số tiền.');
-          done(draft);
-        }}
+    <Form
+      title={title}
+      back={back}
+      ready={Number(amount) > 0}
+      save={() => (name.trim() ? done(draft) : notify('Nhập tên người'))}
+    >
+      {!fixed && (
+        <View style={s.sides}>
+          {debtSides.map(([key, label]) => (
+            <Chip
+              key={key}
+              label={label}
+              on={key === kind}
+              onPress={() => set({ kind: key })}
+            />
+          ))}
+        </View>
+      )}
+      <AmountInput
+        label="Số tiền"
+        value={amount}
+        set={next => set({ amount: next })}
       />
-    </KeyboardRoom>
+      <Card list>
+        <InputRow
+          label="Tên"
+          value={name}
+          set={next => set({ name: next })}
+          placeholder={kind === 'lent' ? 'Ai vay bạn?' : 'Bạn vay ai?'}
+          maxLength={80}
+        >
+          <IconButton
+            icon={Contacts}
+            label="Chọn từ danh bạ"
+            onPress={() => void contact()}
+            style={s.contact}
+          />
+        </InputRow>
+        <AccountRow
+          data={data}
+          label={kind === 'lent' ? 'Từ tài khoản' : 'Vào tài khoản'}
+          value={account}
+          set={next => set({ account: next })}
+          none="Không tính vào số dư"
+        />
+        <InfoRow
+          label="Hạn trả"
+          value={due ? pretty(due) : ''}
+          onPress={() =>
+            pick(
+              due,
+              next => set({ due: next }),
+              true,
+              due ? () => set({ due: '' }) : undefined,
+            )
+          }
+        />
+        <InputRow
+          last
+          label="Ghi chú"
+          value={note}
+          set={next => set({ note: next })}
+        />
+      </Card>
+    </Form>
   );
 }
-export const newDebt = (kind: DebtKind): DebtDraft => ({
+export const newDebt = (kind: DebtKind, account = ''): DebtDraft => ({
   kind,
   name: '',
   amount: '',
+  account,
   due: '',
   note: '',
-  remind: true,
 });
-export const debtDraft = (w: Wallet, data: Data): DebtDraft => ({
-  kind: w.kind as DebtKind,
-  name: w.name,
-  amount: String(Math.abs(w.opening) || ''),
-  due: w.due || '',
-  note: w.note,
-  remind: !data.silent?.includes(w.id),
-});
+export function debtDraft(data: Data, w: Wallet): DebtDraft {
+  const { own, other } = debtStarts(data, w);
+  return {
+    kind: w.kind as DebtKind,
+    name: w.name,
+    amount: String(own?.amount ?? (Math.abs(w.opening) || '')),
+    account: other?.wallet ?? '',
+    due: w.due || '',
+    note: w.note,
+  };
+}
 
 const s = StyleSheet.create({
-  grow: { flex: 1 },
-  form: { gap: 20, paddingTop: 12, paddingHorizontal: 24, paddingBottom: 20 },
+  sides: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 8,
+    paddingTop: 8,
+  },
+  contact: {
+    width: 40,
+    height: 48,
+    margin: 0,
+    marginLeft: -8,
+    marginRight: -8,
+  },
 });

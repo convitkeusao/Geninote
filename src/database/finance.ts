@@ -1,10 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Data, initial, upgradeWallets, validate } from '../domain/domain';
 import { readDatabase, tidyDatabase, writeDatabase } from './database';
-import {
-  parseRestoredFinanceData,
-  materializeRecurring,
-} from '../domain/finance';
+import { carryBudgets, parseRestoredFinanceData } from '../domain/finance';
 
 export const FINANCE_STORAGE_KEY = 'finance.v1';
 
@@ -22,7 +19,7 @@ export async function loadFinanceData(): Promise<Data> {
     data = raw === null ? initial : parseRestoredFinanceData(raw);
     await writeDatabase(data);
   }
-  const expanded = materializeRecurring(data);
+  const expanded = carryBudgets(data);
   if (expanded !== data) await saveFinanceData(expanded);
   return expanded;
 }

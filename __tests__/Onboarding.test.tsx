@@ -3,14 +3,9 @@ import { TextInput } from 'react-native';
 import { act, create, ReactTestRenderer } from 'react-test-renderer';
 import { Button, PaperProvider, TouchableRipple } from 'react-native-paper';
 import { createEntryDraft, setupWallets } from '../src/domain/finance';
-import { Data, Entry, day, initial, validate } from '../src/domain/domain';
-import {
-  BudgetStep,
-  DebtStep,
-  shareOut,
-} from '../src/features/onboarding/screens/Onboarding';
+import { Entry, day, initial, validate } from '../src/domain/domain';
 import { EntryForm } from '../src/features/entries/screens/EntryForm';
-import OverlayHost from '../src/components/overlays/Overlays';
+import { newDebt } from '../src/features/debts/screens/DebtForm';
 import { saveDebt } from '../src/features/debts/utils/debts';
 import { CreateWallet } from '../src/features/onboarding/screens/CreateWallet';
 import { lightTheme } from '../src/theme';
@@ -59,15 +54,15 @@ const press = (label: string) =>
 const texts = (node: { children: any[] }): string[] =>
   node.children.flatMap(x => (typeof x === 'string' ? [x] : texts(x)));
 
-test('tạo ví: giữ đúng số tiền, dữ liệu hợp lệ', async () => {
+test('thiết lập tài khoản: giữ đúng số tiền, dữ liệu hợp lệ', async () => {
   const wallets = setupWallets(initial, '500000', '70000');
   expect(wallets.map(w => [w.name, w.opening])).toEqual([
     ['Tiền mặt', 500000],
-    ['Tài khoản online', 70000],
+    ['Tiền điện tử', 70000],
   ]);
   validate({ ...initial, wallets });
-  // No online wallet when there is no money in it.
-  expect(setupWallets(initial, '500000', '')).toHaveLength(1);
+  // Both are there from the start, even when one is empty.
+  expect(setupWallets(initial, '500000', '')).toHaveLength(2);
 
   const done = jest.fn();
   await show(
@@ -79,16 +74,14 @@ test('tạo ví: giữ đúng số tiền, dữ liệu hợp lệ', async () => 
       done={done}
     />,
   );
-  expect(texts(tree.root)).toContain('570.000 đ');
+  expect(texts(tree.root)).toContain('570.000 ');
   await press('Hoàn tất');
   expect(done).toHaveBeenCalledTimes(1);
 });
 
-test('giao dịch đầu tiên: bắt nhập số tiền, lưu đúng, bỏ qua sang bước sau', async () => {
+test('ghi giao dịch: bắt nhập số tiền rồi lưu đúng', async () => {
   const save = jest.fn();
-  const skip = jest.fn();
-  await show(<EntryForm d={initial} save={save} skip={skip} />);
-  expect(texts(tree.root)).toContain('Bước 1/3');
+  await show(<EntryForm d={initial} save={save} back={jest.fn()} />);
   const greyedOut = () =>
     tree.root.findAll(x => x.props.children === 'Lưu' && !!x.props.onPress)[0]
       .props.disabled;
@@ -97,7 +90,7 @@ test('giao dịch đầu tiên: bắt nhập số tiền, lưu đúng, bỏ qua 
   expect(save).not.toHaveBeenCalled();
   await type('Số tiền', '45.000');
   expect(greyedOut()).toBe(false);
-  await type('Thêm ghi chú', ' Phở ');
+  await type('Ghi chú', ' Phở ');
   await press('Đi lại');
   await press('Lưu');
   expect(save).toHaveBeenCalledWith(
@@ -110,16 +103,38 @@ test('giao dịch đầu tiên: bắt nhập số tiền, lưu đúng, bỏ qua 
       wallet: 'cash',
     }),
   );
-  await press('Khoản thu');
-  await press('Lưu');
-  expect(save).toHaveBeenLastCalledWith(
-    expect.objectContaining({ kind: 'income', category: 'salary' }),
-  );
-  await press('Bỏ qua');
-  expect(skip).toHaveBeenCalledTimes(1);
+  // Nothing on it switches to income, repeats or takes a photo.
+  for (const gone of ['Khoản thu', 'Lặp lại', 'Hóa đơn '])
+    expect(texts(tree.root)).not.toContain(gone);
 });
 
-test('cùng một form để sửa: giữ mã, kỳ lặp và tệp', async () => {
+test('ghi khoản thu: có danh mục thu, không cần "Xem thêm"', async () => {
+  const save = jest.fn();
+  await show(
+    <EntryForm
+      d={initial}
+      entry={createEntryDraft(initial, 'income').item}
+      save={save}
+      back={jest.fn()}
+    />,
+  );
+  expect(texts(tree.root)).toEqual(
+    expect.arrayContaining(['Ghi khoản thu', 'Lương', 'Thu khác']),
+  );
+  expect(texts(tree.root)).not.toContain('Xem thêm');
+  await type('Số tiền', '8.000.000');
+  await press('Quà tặng');
+  await press('Lưu');
+  expect(save).toHaveBeenCalledWith(
+    expect.objectContaining({
+      kind: 'income',
+      amount: 8000000,
+      category: 'allowance_gift',
+    }),
+  );
+});
+
+test('cùng một form để sửa: giữ mã, tệp và dữ liệu cũ', async () => {
   const save = jest.fn();
   const back = jest.fn();
   const old: Entry = {
@@ -143,22 +158,16 @@ test('cùng một form để sửa: giữ mã, kỳ lặp và tệp', async () =
     />,
   );
   const seen = texts(tree.root);
-  expect(seen).toEqual(
-    expect.arrayContaining(['Sửa giao dịch', 'Hằng tháng', 'Đã đính kèm']),
-  );
-  expect(seen).toContain('Đến 01/06/2027');
+  expect(seen).toContain('Sửa khoản chi');
+  // Kept from an older version, but no longer offered.
+  expect(seen).not.toContain('Lặp lại');
   // Picked outside the common ones, so it takes the last place.
   expect(seen).toContain('Gia đình');
-  expect(seen).not.toContain('Khác');
-  expect(seen).not.toContain('Bỏ qua');
+  expect(seen).not.toContain('Sức khỏe');
   await press('Lưu');
   expect(save).toHaveBeenLastCalledWith(old);
   await type('Số tiền', '95.000');
-  await act(async () =>
-    tree.root
-      .findAll(x => x.props.children === 'Xem tất cả' && !!x.props.onPress)[0]
-      .props.onPress(),
-  );
+  await press('Xem thêm');
   await press('Học tập');
   await press('Lưu');
   expect(save).toHaveBeenLastCalledWith({
@@ -168,34 +177,8 @@ test('cùng một form để sửa: giữ mã, kỳ lặp và tệp', async () =
   });
 });
 
-test('chọn kỳ lặp lại thì hiện thêm ngày kết thúc', async () => {
-  const save = jest.fn();
-  await show(
-    <>
-      <EntryForm d={initial} save={save} back={jest.fn()} />
-      <OverlayHost />
-    </>,
-  );
-  expect(texts(tree.root)).toContain('Ghi giao dịch');
-  await type('Số tiền', '20.000');
-  await press('Lặp lại');
-  await act(async () =>
-    tree.root
-      .findAll(
-        x => !!x.props.on && JSON.stringify(texts(x)).includes('"Hằng tuần"'),
-      )
-      .pop()!
-      .props.on(),
-  );
-  expect(texts(tree.root)).toEqual(
-    expect.arrayContaining(['Hằng tuần', 'Không giới hạn']),
-  );
-  await press('Lưu');
-  expect(save.mock.calls[0][0]).toMatchObject({ repeat: 'weekly' });
-});
-
 test('giao dịch của mục tiêu cũ không đổi được loại', async () => {
-  const moved = { ...createEntryDraft(initial, false)!.item };
+  const moved = { ...createEntryDraft(initial, 'expense').item };
   Object.assign(moved, { kind: 'deposit', category: 'deposit', amount: 5000 });
   const save = jest.fn();
   await show(
@@ -209,63 +192,15 @@ test('giao dịch của mục tiêu cũ không đổi được loại', async ()
   });
 });
 
-test('chia ngân sách luôn khớp tổng, kể cả số lẻ và số nhỏ', () => {
-  expect(shareOut(8_000_000)).toEqual({
-    food: 3_000_000,
-    transport: 1_000_000,
-    utilities: 1_500_000,
-    shopping: 1_500_000,
-    other_expense: 1_000_000,
-  });
-  for (const total of [0, 1, 30_000, 123_456, 7_777_777]) {
-    const parts = Object.values(shareOut(total));
-    expect(parts.reduce((a, b) => a + b, 0)).toBe(total);
-    expect(Math.min(...parts)).toBeGreaterThanOrEqual(0);
-  }
-});
-
-test('ngân sách: sửa một danh mục thì tổng đổi theo', async () => {
-  const save = jest.fn();
-  await show(<BudgetStep month="2026-12" save={save} skip={jest.fn()} />);
-  await press('8 tr');
-  await type('Ngân sách Ăn uống', '4.000.000');
-  const total = tree.root
-    .findAllByType(TextInput)
-    .find(x => x.props.accessibilityLabel === 'Chi tối đa mỗi tháng')!;
-  expect(total.props.value).toBe('9.000.000');
-  await press('Lưu');
-  const [budgets, alerts] = save.mock.calls[0];
-  expect(alerts).toBe(true);
-  expect(budgets).toHaveLength(5);
-  const data: Data = { ...initial, budgets };
-  expect(() => validate(data)).not.toThrow();
-});
-
-test('sổ nợ: cho vay là số dương, đi vay là số âm', async () => {
-  const save = jest.fn();
-  await show(<DebtStep save={save} skip={jest.fn()} paste={jest.fn()} />);
-  await type('Số tiền', '500.000');
-  await press('Lưu');
-  expect(save).not.toHaveBeenCalled();
-  await type('Ai vay bạn?', 'Anh Nam');
-  await press('Lưu');
-  expect(save).toHaveBeenLastCalledWith(
-    expect.objectContaining({
-      name: 'Anh Nam',
-      kind: 'lent',
-      amount: '500000',
-    }),
-  );
-  await press('Đi vay');
-  await press('Lưu');
-  expect(save).toHaveBeenLastCalledWith(
-    expect.objectContaining({ kind: 'debt' }),
-  );
-  const drafts = save.mock.calls.map(([draft]) => draft);
-  expect(
-    drafts.map(
-      draft =>
-        validate(saveDebt(initial, draft)).wallets.find(w => w.kind)!.opening,
-    ),
-  ).toEqual([500000, -500000]);
+test('sổ nợ: cho vay là số dương, đi vay là số âm', () => {
+  const opening = (kind: 'lent' | 'debt') =>
+    validate(
+      saveDebt(initial, {
+        ...newDebt(kind),
+        name: 'Anh Nam',
+        amount: '500000',
+      }),
+    ).wallets.find(w => w.kind)!.opening;
+  expect(opening('lent')).toBe(500000);
+  expect(opening('debt')).toBe(-500000);
 });

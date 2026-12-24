@@ -1,5 +1,10 @@
 import { useState } from 'react';
-import { confirm, notify } from '../../components/overlays/Overlays';
+import { CloudDone, HistoryIcon } from '../../components/icons/icons';
+import {
+  confirm,
+  notify,
+  notifyDone,
+} from '../../components/overlays/Overlays';
 import type { Data } from '../../domain/domain';
 import { parseRestoredFinanceData } from '../../domain/finance';
 import {
@@ -25,11 +30,11 @@ export function useBackup(
   data: Data,
   /** Puts a backup in place of the data. */
   replace: (restored: Data) => Promise<void>,
-  /** After signing in on the welcome screens without finding a backup. */
+  /** After signing in at the start without finding a backup. */
   signedIn: () => void,
 ) {
   const drive = useDrive(data);
-  // An older backup found while signing in on the welcome screens.
+  // An older backup found while signing in at the start.
   const [found, setFound] = useState<DriveBackup>();
 
   const read = async (id: string) => {
@@ -43,6 +48,7 @@ export function useBackup(
   const askRestore = (chosen: DriveBackup, title: string) =>
     confirm({
       title,
+      look: { icon: HistoryIcon },
       message:
         'Thay dữ liệu hiện tại bằng bản ' +
         backupTime(chosen.time) +
@@ -67,34 +73,37 @@ export function useBackup(
         const [latest] = await drive.connect();
         if (latest) setFound(latest);
         else {
-          notify('Đã kết nối Google Drive', undefined, 'success');
+          notifyDone('Đã kết nối Google Drive');
           signedIn();
         }
       }),
     restoreFound: () =>
       onDrive(async () => {
         const restored = found && (await read(found.id));
-        setFound(undefined);
         if (restored) await replace(restored);
+        // Last, or the sign-in page would show for a moment before Home.
+        setFound(undefined);
       }),
     backupNow: () =>
       onDrive(async () => {
         await drive.backup(data);
-        notify('Đã sao lưu lên Google Drive', undefined, 'success');
+        notifyDone('Đã sao lưu lên Google Drive');
       }),
     connect: () =>
       onDrive(async () => {
         const older = (await drive.connect()).find(b => !b.own);
         await drive.backup(data);
         if (older) askRestore(older, 'Tìm thấy dữ liệu cũ');
-        else notify('Đã kết nối và sao lưu', undefined, 'success');
+        else notifyDone('Đã kết nối và sao lưu');
       }),
     disconnect: () =>
       confirm({
         title: 'Hủy liên kết Google?',
+        look: { icon: CloudDone },
         message:
           'App sẽ ngừng tự sao lưu. Các bản đã sao lưu vẫn còn trên Drive.',
         action: 'Hủy liên kết',
+        stay: 'Giữ lại',
         on: () => {
           void onDrive(async () => {
             await drive.disconnect();

@@ -6,19 +6,30 @@ const service = NativeModules.FinanceLock;
 /** The app lock: its state, and the screen that covers the app while it is needed. */
 export function usePin() {
   const [mode, set] = useState<PinMode>(service ? 'status' : 'open');
-  const [digits, type] = useState('');
+  const [digits, show] = useState('');
   const [error, warn] = useState('');
   const [wait, setWait] = useState(0);
   const [erase, confirmErase] = useState(false);
   const first = useRef('');
   const busy = useRef(false);
-  const change = useCallback((next: PinMode) => {
-    type('');
-    warn('');
-    confirmErase(false);
-    set(next);
-    if (next !== 'confirm') first.current = '';
+  // Quick taps arrive before the next render, so they read these, not the state.
+  const typed = useRef('');
+  const step = useRef(mode);
+  const type = useCallback((next: string) => {
+    typed.current = next;
+    show(next);
   }, []);
+  const change = useCallback(
+    (next: PinMode) => {
+      type('');
+      warn('');
+      confirmErase(false);
+      step.current = next;
+      set(next);
+      if (next !== 'confirm') first.current = '';
+    },
+    [type],
+  );
   const run = useCallback(
     async (command: string, pin = '') => {
       if (busy.current) return;
@@ -47,12 +58,13 @@ export function usePin() {
               : result,
           );
       } catch {
+        type('');
         warn('Không thể truy cập khóa. Vui lòng thử lại.');
       } finally {
         busy.current = false;
       }
     },
-    [change],
+    [change, type],
   );
   useEffect(() => {
     if (service) run('status');
@@ -94,6 +106,7 @@ export function usePin() {
       warn('Không thể xóa dữ liệu. Vui lòng thử lại.');
     }
   }
+  const leave = useRef(() => {});
   const visible = mode !== 'enabled' && mode !== 'open';
   useEffect(() => {
     const sub = AppState.addEventListener('change', state => {
@@ -104,34 +117,38 @@ export function usePin() {
         else type('');
       }
     });
-    const back = BackHandler.addEventListener(
-      'hardwareBackPress',
-      () => visible,
-    );
+    const back = BackHandler.addEventListener('hardwareBackPress', () => {
+      // The same as "Hủy"; a locked app stays locked.
+      if (mode === 'setup' || mode === 'confirm' || mode === 'disable')
+        leave.current();
+      return visible;
+    });
     return () => {
       sub.remove();
       back.remove();
     };
-  }, [mode, visible, change]);
+  }, [mode, visible, change, type]);
   const asking = mode === 'locked' || mode === 'disable';
   const blocked = asking && waiting;
   function input(key: string) {
     if (busy.current || blocked) return;
     warn('');
-    if (key === 'del') return type(digits.slice(0, -1));
-    if (key !== 'go') return type((digits + key).slice(0, 4));
-    if (digits.length !== 4) return warn('Hãy nhập đủ 4 chữ số');
-    if (mode === 'setup') {
-      first.current = digits;
+    if (key === 'del') return type(typed.current.slice(0, -1));
+    const pin = (typed.current + key).slice(0, 4);
+    type(pin);
+    // The fourth digit sends the PIN; there is no key for it.
+    if (pin.length < 4) return;
+    if (step.current === 'setup') {
+      first.current = pin;
       change('confirm');
       return;
     }
-    if (mode === 'confirm' && digits !== first.current) {
+    if (step.current === 'confirm' && pin !== first.current) {
       change('setup');
       warn('Hai mã khác nhau. Hãy đặt lại mã PIN.');
       return;
     }
-    run(mode === 'confirm' ? 'create' : mode, digits);
+    run(step.current === 'confirm' ? 'create' : step.current, pin);
   }
   const cancel = () => {
     if (!busy.current)
@@ -139,6 +156,7 @@ export function usePin() {
         mode === 'reset' ? 'locked' : mode === 'disable' ? 'enabled' : 'open',
       );
   };
+  leave.current = cancel;
   const screen = visible ? (
     <PinScreen
       mode={mode}
@@ -157,6 +175,8 @@ export function usePin() {
   ) : null;
   return {
     screen,
+    /** Not known yet whether there is a PIN; an error is for the screen to show. */
+    checking: mode === 'status' && !error,
     enabled: mode === 'enabled',
     toggle: service
       ? () => change(mode === 'enabled' ? 'disable' : 'setup')

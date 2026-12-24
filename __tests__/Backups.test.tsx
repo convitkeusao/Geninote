@@ -1,11 +1,9 @@
 import React from 'react';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 import { PaperProvider, Text } from 'react-native-paper';
-import Backups from '../src/features/data/screens/Backups';
+import Backups from '../src/features/backup/screens/Backups';
 import * as overlays from '../src/components/overlays/Overlays';
 import type { DriveBackup } from '../src/services/drive';
-import { EditProfile } from '../src/features/profile';
-import { hasUnsaved } from '../src/hooks/unsaved';
 import { lightTheme } from '../src/theme';
 jest.mock('react-native-safe-area-context', () => ({
   ...jest.requireActual('react-native-safe-area-context'),
@@ -46,12 +44,18 @@ const open = () =>
 const words = () =>
   view.root
     .findAllByType(Text)
-    .map(x => [x.props.children].flat().join(''))
+    .map(x =>
+      [x.props.children]
+        .flat()
+        .map(c => c?.props?.children ?? c)
+        .join(''),
+    )
     .join('|');
 const rows = () =>
   view.root.findAll(
     x =>
-      x.props.accessibilityLabel === '20/12/2026, 09:05' && !!x.props.onPress,
+      x.props.accessibilityLabel?.startsWith('20/12/2026, 09:05') &&
+      !!x.props.onPress,
   );
 beforeEach(() => jest.clearAllMocks());
 afterEach(async () => {
@@ -62,13 +66,17 @@ afterEach(async () => {
 test('chia bản của máy này và máy khác, kèm tên máy', async () => {
   load.mockResolvedValue([mine, other]);
   await open();
-  expect(words()).toContain('Máy này|20/12/2026, 09:05|2 ví · 12 giao dịch');
-  expect(words()).toContain('Galaxy S24 · 2 ví · 12 giao dịch');
+  expect(words()).toContain(
+    'Máy này|20/12/2026, 09:05|2 tài khoản · 12 giao dịch',
+  );
+  expect(words()).toContain('Galaxy S24 · 2 tài khoản · 12 giao dịch');
 });
 
 test('chạm một bản để khôi phục, hoặc xóa sau khi xác nhận', async () => {
   const choose = jest.spyOn(overlays, 'choose').mockImplementation(() => {});
-  const confirm = jest.spyOn(overlays, 'confirm').mockImplementation(() => {});
+  const confirm = jest
+    .spyOn(overlays, 'confirmDelete')
+    .mockImplementation(() => {});
   jest.spyOn(overlays, 'notify').mockImplementation(() => {});
   load.mockResolvedValue([mine]);
   await open();
@@ -79,7 +87,7 @@ test('chạm một bản để khôi phục, hoặc xóa sau khi xác nhận', a
   sheet.set('delete');
   expect(remove).not.toHaveBeenCalled();
   load.mockResolvedValue([]);
-  await act(async () => confirm.mock.calls[0][0].on());
+  await act(async () => confirm.mock.calls[0][1]());
   expect(remove).toHaveBeenCalledWith('a');
   expect(words()).toContain('Chưa có bản sao lưu nào');
 });
@@ -94,24 +102,4 @@ test('không tải được thì báo lý do và cho thử lại', async () => {
   )[0];
   await act(async () => again.props.onPress());
   expect(words()).toContain('20/12/2026, 09:05');
-});
-
-test('liên kết Google điền tên còn trống, không tính là thay đổi chưa lưu', async () => {
-  const form = (name?: string) =>
-    page(
-      <EditProfile
-        name={name}
-        changeCover={() => {}}
-        back={() => {}}
-        save={() => {}}
-      />,
-    );
-  await act(async () => {
-    view = create(form());
-  });
-  await act(async () => view.update(form('Nguyễn Quốc Việt')));
-  expect(
-    view.root.findAll(x => x.props.value === 'Nguyễn Quốc Việt').length,
-  ).toBeGreaterThan(0);
-  expect(hasUnsaved()).toBe(false);
 });

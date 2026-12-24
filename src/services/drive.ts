@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { NativeModules } from 'react-native';
+import { AppState, NativeModules } from 'react-native';
 import { Data, day, dayName, pretty, transactions } from '../domain/domain';
 
 // Backups in the app's hidden folder on Google Drive; the work is done in Drive.kt.
@@ -75,7 +75,7 @@ export function backupTime(time: number, today = day()) {
 }
 
 export const backupSize = (b: { wallets: number; entries: number }) =>
-  b.wallets + ' ví · ' + b.entries + ' giao dịch';
+  b.wallets + ' tài khoản · ' + b.entries + ' giao dịch';
 
 /**
  * The connection and its actions. Each action rejects with an error for driveProblem.
@@ -105,11 +105,24 @@ export function useDrive(data?: Data) {
   const { account } = state;
   useEffect(() => {
     if (!account || !data?.ready) return;
+    let failed = false;
+    const run = () => {
+      failed = false;
+      upload(data, true).then(setState, () => {
+        failed = true;
+        refresh().catch(() => {});
+      });
+    };
     // Wait for a pause, so a run of quick entries makes one backup.
-    const timer = setTimeout(() => {
-      upload(data, true).then(setState, () => refresh().catch(() => {}));
-    }, 5000);
-    return () => clearTimeout(timer);
+    const timer = setTimeout(run, 5000);
+    // One that failed, such as without a network, is tried again on coming back to the app.
+    const sub = AppState.addEventListener('change', now => {
+      if (now === 'active' && failed) run();
+    });
+    return () => {
+      clearTimeout(timer);
+      sub.remove();
+    };
   }, [account, data, upload, refresh]);
 
   const during = useCallback(

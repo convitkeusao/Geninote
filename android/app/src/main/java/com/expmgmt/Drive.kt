@@ -4,7 +4,6 @@ import android.accounts.Account
 import android.accounts.AccountManager
 import android.app.Activity
 import android.content.Intent
-import android.graphics.BitmapFactory
 import android.os.Build
 import com.facebook.react.bridge.*
 import com.google.android.gms.auth.api.identity.AuthorizationRequest
@@ -13,7 +12,6 @@ import com.google.android.gms.auth.api.identity.Identity
 import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.common.api.Scope
 import com.google.android.gms.tasks.Tasks
-import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
 import java.text.SimpleDateFormat
@@ -161,30 +159,13 @@ class Drive(private val ctx: ReactApplicationContext) : ReactContextBaseJavaModu
   }
 
   /**
-   * The person's name and picture, as Google Drive tells them, without another permission. The
-   * picture is only used when none was chosen in the app. Linking goes on without them.
+   * The person's name, as Google Drive tells it, without another permission. Linking goes on
+   * without it.
    */
   private fun learnProfile(account: String) {
     try {
       val user = JSONObject(call(account, false) { it.url(ABOUT) }).getJSONObject("user")
       prefs.edit().putString("name", user.optString("displayName")).apply()
-      val settings = ctx.getSharedPreferences("local", 0)
-      val link = user.optString("photoLink")
-      if (!link.startsWith("https://") || settings.getString("cover", null) != null) return
-      // Google's own link asks for a small one: "=s64".
-      val request = Request.Builder().url(link.replace(Regex("=s\\d+$"), "=s512")).build()
-      val bytes = http.newCall(request).execute().use {
-        if (!it.isSuccessful) return
-        it.body?.bytes() ?: return
-      }
-      val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-      BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
-      if (bounds.outWidth <= 0) return
-      // The same place Device.kt keeps a chosen picture.
-      val covers = File(ctx.noBackupFilesDir, "covers").apply { mkdirs() }
-      val file = File.createTempFile("photo", ".img", covers)
-      file.writeBytes(bytes)
-      settings.edit().putString("cover", file.name).apply()
     } catch (_: Exception) {}
   }
 
