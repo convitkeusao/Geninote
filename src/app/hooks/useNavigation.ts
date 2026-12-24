@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Keyboard } from 'react-native';
 import type { Entry } from '../../domain/domain';
-import type { GoalSide } from '../../features/goals';
 import type { Edit, Screen, TransferEnds } from '../types';
 
 /** Where the user is: the tab, the pages on top of it, the open form and what they show. */
@@ -10,8 +9,8 @@ export function useNavigation() {
   const [stack, setStack] = useState<Screen[]>([]);
   const [edit, setEdit] = useState<Edit>();
   const [addMenu, setAddMenu] = useState(false);
-  /** Which side of the goal's sheet is open. */
-  const [goalMove, setGoalMove] = useState<GoalSide>();
+  /** The side menu of the tabs. */
+  const [menu, setMenu] = useState(false);
   const [debtSide, setDebtSide] = useState<'lent' | 'debt'>('lent');
   const [entryId, setEntryId] = useState('');
   const [budgetId, setBudgetId] = useState('');
@@ -41,8 +40,8 @@ export function useNavigation() {
     setEdit,
     addMenu,
     setAddMenu,
-    goalMove,
-    setGoalMove,
+    menu,
+    setMenu,
     debtSide,
     setDebtSide,
     entryId,
@@ -67,7 +66,7 @@ export function useNavigation() {
       setBudgetId(id);
       go('Chi tiết ngân sách');
     },
-    openTransfer: (ends: TransferEnds = {}) => {
+    openTransfer: (ends: TransferEnds) => {
       setTransferEnds(ends);
       go('Chuyển tiền');
     },

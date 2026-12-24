@@ -1,116 +1,53 @@
-/** One transaction and one transfer, in the style of "20 · Chi tiết ngân sách". */
+/** One transaction and one transfer: the amount in the middle, the rest in plain rows. */
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
-import { Text, TouchableRipple } from 'react-native-paper';
+import { StyleSheet } from 'react-native';
+import { TouchableRipple } from 'react-native-paper';
 import {
-  ArrowDownLeft,
-  ArrowUpRight,
-  EditNote,
-  EventDay,
-  PenLine,
-  ReceiptText,
-  Repeat,
-  SyncAlt,
-  Trash,
-  Wallet,
-  type AppIcon,
-} from '../../../components/icons/icons';
+  categoryLook,
+  DetailPage,
+  Hero,
+  type Info,
+  InfoList,
+  type Mark,
+} from '../../../components';
+import { SyncAlt } from '../../../components/icons/icons';
 import {
   type Entry,
   fullDate,
   labels,
   money,
   plus,
+  signed,
 } from '../../../domain/domain';
-import { FormRow } from '../../../components/ui/FormRow';
-import { LeadingIcon } from '../../../components/ui/LeadingIcon';
-import { PageHeader } from '../../../components/ui/PageHeader';
 import { ReceiptImage } from '../components/ReceiptImage';
-import { categoryIcons } from '../../../components/ui/categoryIcons';
-import { useAppTheme } from '../../../theme';
-
-type Row = { icon: AppIcon; label: string; value?: string };
 
 function Page({
-  title,
   back,
   edit,
   remove,
-  icon,
-  label,
+  look,
+  title,
   amount,
-  color,
   rows,
   children,
 }: {
-  title: string;
   back: () => void;
   edit?: () => void;
   remove: () => void;
-  icon: AppIcon;
-  label: string;
+  look: Mark;
+  title: string;
   amount: string;
-  color?: string;
-  /** Those without a value are left out. */
-  rows: Row[];
+  rows: Info[];
   children?: React.ReactNode;
 }) {
-  const { colors } = useAppTheme();
   return (
-    <View>
-      <PageHeader
-        title={title}
-        back={back}
-        actions={[
-          ...(edit ? [{ icon: PenLine, label: 'Sửa', onPress: edit }] : []),
-          { icon: Trash, label: 'Xóa', onPress: remove },
-        ]}
-      />
-      <View style={s.content}>
-        <View
-          style={[s.summary, { backgroundColor: colors.surfaceContainerHigh }]}
-        >
-          <View style={s.line}>
-            <LeadingIcon icon={icon} />
-            <Text variant="bodyMedium" style={s.grow}>
-              {label}
-            </Text>
-          </View>
-          <Text
-            variant="headlineLarge"
-            numberOfLines={1}
-            adjustsFontSizeToFit
-            style={{ color: color ?? colors.onSurface }}
-          >
-            {amount}
-          </Text>
-        </View>
-        <View style={[s.list, { backgroundColor: colors.surfaceContainerLow }]}>
-          {rows.map(
-            row =>
-              !!row.value && (
-                <FormRow
-                  key={row.label}
-                  icon={row.icon}
-                  label={row.label}
-                  value={row.value}
-                  chevron={false}
-                />
-              ),
-          )}
-        </View>
-        {children}
-      </View>
-    </View>
+    <DetailPage back={back} edit={edit} remove={remove}>
+      <Hero look={look} title={title} amount={amount} />
+      <InfoList rows={rows} />
+      {children}
+    </DetailPage>
   );
 }
-
-const repeats = {
-  daily: 'Hằng ngày',
-  weekly: 'Hằng tuần',
-  monthly: 'Hằng tháng',
-  yearly: 'Hằng năm',
-};
 
 export function EntryDetail({
   entry: e,
@@ -127,34 +64,24 @@ export function EntryDetail({
   remove: () => void;
   openImage: () => void;
 }) {
-  const { colors } = useAppTheme();
   const incoming = plus(e);
+  const note = e.note.trim();
   // Older versions could attach a PDF, which has no preview.
   const pdf = e.attachment?.endsWith('.pdf');
   return (
     <Page
-      title="Chi tiết giao dịch"
       back={back}
       edit={edit}
       remove={remove}
-      icon={categoryIcons[e.category] || ReceiptText}
-      label={labels[e.category]}
-      amount={(incoming ? '+' : '−') + money(e.amount)}
-      color={incoming ? colors.primary : undefined}
+      look={categoryLook(e.category)}
+      title={note || labels[e.category]}
+      amount={signed(e.amount, incoming)}
       rows={[
-        { icon: Wallet, label: 'Ví', value: wallet },
-        { icon: EventDay, label: 'Ngày', value: fullDate(e.date) },
-        {
-          icon: Repeat,
-          label: 'Lặp lại',
-          value: e.repeat && repeats[e.repeat],
-        },
-        { icon: EditNote, label: 'Ghi chú', value: e.note.trim() },
-        {
-          icon: ReceiptText,
-          label: 'Đính kèm',
-          value: pdf ? 'Tệp PDF' : undefined,
-        },
+        // The title says it when there is no note.
+        ['Danh mục', note && labels[e.category]],
+        ['Tài khoản', wallet],
+        ['Ngày', fullDate(e.date)],
+        ['Đính kèm', pdf && 'Tệp PDF'],
       ]}
     >
       {!!e.attachment && !pdf && (
@@ -162,7 +89,7 @@ export function EntryDetail({
           borderless
           onPress={openImage}
           accessibilityLabel="Xem ảnh đính kèm"
-          style={s.image}
+          style={s.photo}
         >
           <ReceiptImage uri={e.attachment} style={s.image} resizeMode="cover" />
         </TouchableRipple>
@@ -174,6 +101,7 @@ export function EntryDetail({
 export function TransferDetail({
   from,
   to,
+  name,
   amount,
   date,
   note,
@@ -182,6 +110,8 @@ export function TransferDetail({
 }: {
   from: string;
   to: string;
+  /** "Trả nợ", "Để dành"… */
+  name: string;
   amount: number;
   date: string;
   note: string;
@@ -190,27 +120,21 @@ export function TransferDetail({
 }) {
   return (
     <Page
-      title="Chi tiết chuyển tiền"
       back={back}
       remove={remove}
-      icon={SyncAlt}
-      label="Chuyển tiền"
+      look={{ icon: SyncAlt }}
+      title={note || name}
       amount={money(amount)}
       rows={[
-        { icon: ArrowUpRight, label: 'Từ ví', value: from },
-        { icon: ArrowDownLeft, label: 'Đến ví', value: to },
-        { icon: EventDay, label: 'Ngày', value: fullDate(date) },
-        { icon: EditNote, label: 'Ghi chú', value: note },
+        ['Từ', from],
+        ['Đến', to],
+        ['Ngày', fullDate(date)],
       ]}
     />
   );
 }
 
 const s = StyleSheet.create({
-  grow: { flex: 1 },
-  content: { gap: 16, paddingTop: 8, paddingHorizontal: 16 },
-  summary: { gap: 6, borderRadius: 16, padding: 16 },
-  line: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  list: { borderRadius: 16, paddingVertical: 4, overflow: 'hidden' },
+  photo: { marginTop: 24, marginHorizontal: 24, borderRadius: 16 },
   image: { width: '100%', height: 220, borderRadius: 16 },
 });

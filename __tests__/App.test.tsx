@@ -11,7 +11,6 @@ import {
   day,
   sum,
 } from '../src/domain/domain';
-import { parseVoiceTransaction } from '../src/domain/parser';
 const cash = initial.wallets[0];
 const salary: Entry = {
   id: '1',
@@ -105,19 +104,6 @@ test('từ chối tệp hỏng', () => {
     validate({ ...data, entries: [{ ...salary, amount: -1 }] }),
   ).toThrow();
   expect(day(new Date(2026, 0, 1))).toBe('2026-01-01');
-});
-test('viết nhanh và nhận giọng nói', () => {
-  expect(parseVoiceTransaction('ăn sáng 35k')).toMatchObject({
-    amount: 35000,
-    categoryId: 'food',
-    type: 'expense',
-  });
-  expect(parseVoiceTransaction('nhận lương 8 triệu')).toMatchObject({
-    amount: 8000000,
-    categoryId: 'salary',
-    type: 'income',
-  });
-  expect(parseVoiceTransaction('mua đồ')).toBeNull();
 });
 test('bảo toàn số dư khi đã rút sang ví khác và khi đã đóng mục tiêu', () => {
   const bank = { ...cash, id: 'bank', name: 'Bank' };

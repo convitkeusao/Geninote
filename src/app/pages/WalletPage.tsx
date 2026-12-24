@@ -1,15 +1,14 @@
 import React from 'react';
-import { notify } from '../../components/overlays/Overlays';
 import { upsert, type Wallet } from '../../domain/domain';
-import { DebtDetail, setReminder } from '../../features/debts';
+import { DebtDetail } from '../../features/debts';
 import { GoalDetail } from '../../features/goals';
-import { WalletDetail } from '../../features/wallets';
 import type { AppModel } from '../hooks/useAppModel';
 
-/** One wallet; debts and goals are wallets too, each with a page of its own. */
+/** The page of a debt or a goal; both are kept as wallets. */
 export function WalletPage({ app, wallet }: { app: AppModel; wallet: Wallet }) {
-  const { d, today, back, save, paging } = app;
+  const { d, today, back, save } = app;
   const edit = () => app.setEdit({ type: 'wallet', item: wallet });
+  const remove = () => app.removeWallet(wallet);
   if (wallet.kind === 'debt' || wallet.kind === 'lent')
     return (
       <DebtDetail
@@ -18,7 +17,7 @@ export function WalletPage({ app, wallet }: { app: AppModel; wallet: Wallet }) {
         today={today}
         back={back}
         edit={edit}
-        remove={() => app.removeWallet(wallet.id, 'Đã xóa khoản nợ')}
+        remove={remove}
         repay={() =>
           app.openTransfer(
             wallet.kind === 'debt'
@@ -32,12 +31,6 @@ export function WalletPage({ app, wallet }: { app: AppModel; wallet: Wallet }) {
             false,
           )
         }
-        remind={d.dueNotices !== false && !d.silent?.includes(wallet.id)}
-        setRemind={on =>
-          d.dueNotices === false
-            ? notify('Nhắc hạn nợ đang tắt', 'Bật lại trong Thông báo.')
-            : void save(setReminder(d, wallet.id, on), false)
-        }
         openEntry={app.openEntryOrMove}
       />
     );
@@ -49,27 +42,11 @@ export function WalletPage({ app, wallet }: { app: AppModel; wallet: Wallet }) {
         today={today}
         back={back}
         edit={edit}
-        remove={() => app.removeWallet(wallet.id, 'Đã xóa mục tiêu')}
-        move={app.setGoalMove}
+        remove={remove}
+        put={() => app.openTransfer({ target: wallet.id })}
+        take={() => app.openTransfer({ source: wallet.id })}
         openEntry={app.openEntryOrMove}
       />
     );
-  const moves = d.entries
-    .filter(e => e.wallet === wallet.id)
-    .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
-  const whole = paging.shown >= moves.length;
-  if (!whole) paging.hasMore.current = true;
-  return (
-    <WalletDetail
-      d={d}
-      wallet={wallet}
-      entries={moves.slice(0, paging.shown)}
-      whole={whole}
-      today={today}
-      back={back}
-      edit={edit}
-      transfer={() => app.openTransfer({ source: wallet.id })}
-      openEntry={app.openEntryOrMove}
-    />
-  );
+  return null;
 }

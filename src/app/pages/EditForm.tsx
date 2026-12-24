@@ -1,4 +1,6 @@
 import React from 'react';
+import { notifyDone } from '../../components/overlays/Overlays';
+import { plain } from '../../domain/domain';
 import { withEntry } from '../../domain/finance';
 import { BudgetForm } from '../../features/budgets';
 import { DebtForm, debtDraft, newDebt, saveDebt } from '../../features/debts';
@@ -16,7 +18,6 @@ export function EditForm({ app, edit }: { app: AppModel; edit: Edit }) {
       <EntryForm
         d={d}
         entry={edit.item}
-        camera={edit.camera}
         back={back}
         save={entry => void save(withEntry(d, entry))}
       />
@@ -33,9 +34,9 @@ export function EditForm({ app, edit }: { app: AppModel; edit: Edit }) {
           void save(value, true, () => {
             // A new one is for this month, so show it there.
             if (!edit.item) app.setBudgetDate(today);
+            notifyDone('Đã lưu');
           })
         }
-        remove={app.removeBudget}
       />
     );
   const { item } = edit;
@@ -55,29 +56,25 @@ export function EditForm({ app, edit }: { app: AppModel; edit: Edit }) {
       <DebtForm
         title={item ? 'Sửa khoản nợ' : 'Thêm khoản nợ'}
         fixed={!!item}
-        start={item ? debtDraft(item, d) : newDebt(kind)}
+        data={d}
+        start={item ? debtDraft(d, item) : newDebt(kind, 'cash')}
         back={back}
-        paste={
-          item
-            ? undefined
-            : () =>
-                app.leaveFor(() => {
-                  app.setEdit(undefined);
-                  app.go('Nhập sổ nợ');
-                })
-        }
         done={draft => {
           app.setDebtSide(draft.kind);
           void save(saveDebt(d, draft, item));
         }}
       />
     );
+  if (!item) return null;
+  // Cash and one more always stay; older versions could make others.
+  const extra = !['cash', 'online'].includes(item.id) && plain(d).length > 2;
   return (
     <WalletForm
       d={d}
       wallet={item}
       back={back}
       save={value => void save(value)}
+      remove={extra ? () => app.removeWallet(item) : undefined}
     />
   );
 }

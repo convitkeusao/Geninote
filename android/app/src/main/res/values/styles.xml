@@ -9,4 +9,9 @@
         <item name="colorAccent">@color/brand</item>
     </style>
 
+    <!-- PinModule.started() takes the picture away once there is a screen to show. -->
+    <style name="AppTheme.Splash">
+        <item name="android:windowBackground">@drawable/splash</item>
+    </style>
+
 </resources>

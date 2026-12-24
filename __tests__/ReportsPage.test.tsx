@@ -1,14 +1,22 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 import { PaperProvider, Text } from 'react-native-paper';
+import { Circle } from 'react-native-svg';
 import { Entry } from '../src/domain/domain';
-import { Reports } from '../src/features/reports/screens/Reports';
+import { Reports, thisMonth } from '../src/features/reports/screens/Reports';
+import OverlayHost from '../src/components/overlays/Overlays';
 import { lightTheme } from '../src/theme';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
 
+function Page(
+  props: Omit<React.ComponentProps<typeof Reports>, 'view' | 'setView'>,
+) {
+  const [view, setView] = useState(thisMonth(props.today));
+  return <Reports {...props} view={view} setView={setView} />;
+}
 const entry = (
   id: string,
   date: string,
@@ -30,36 +38,32 @@ const entries = [
   entry('d', '2026-12-01', 9000000, 'salary'),
 ];
 const history = jest.fn();
-const add = jest.fn();
 let view: ReactTestRenderer;
 const show = (list: Entry[]) => {
   act(() => {
     view = create(
       <PaperProvider theme={lightTheme}>
-        <Reports
+        <Page
           entries={list}
           today="2026-12-22"
-          back={() => {}}
+          menu={() => {}}
           history={history}
-          add={add}
         />
+        <OverlayHost />
       </PaperProvider>,
     );
   });
-  // The chart draws once it knows its width.
-  act(() =>
-    view.root
-      .findAll(x => typeof x.type === 'string' && !!x.props.onLayout)
-      .forEach(x =>
-        x.props.onLayout({ nativeEvent: { layout: { width: 348 } } }),
-      ),
-  );
 };
 afterEach(() => act(() => view.unmount()));
 const words = () =>
   view.root
     .findAllByType(Text)
-    .map(x => [x.props.children].flat().join(''))
+    .map(x =>
+      [x.props.children]
+        .flat()
+        .map(c => c?.props?.children ?? c)
+        .join(''),
+    )
     .join('|');
 const press = (label: string) =>
   act(() =>
@@ -77,40 +81,41 @@ const press = (label: string) =>
 test('tháng này: tổng, so sánh, cột hôm nay và danh mục', () => {
   show(entries);
   const text = words();
-  expect(text).toContain('Tháng 12/2026');
+  expect(text).toContain('Tháng 12|Chi|Thu');
   expect(text).toMatch(/Đã chi\|800\.000/);
-  expect(text).toMatch(/Ít hơn cùng kỳ tháng 11: 200\.000.*\(−20%\)/);
-  expect(text).toMatch(/Hôm nay, 22\/12\|185\.000/);
-  expect(text).toContain('500k|1tr|1|8|15|22|31');
-  expect(text).toMatch(/Mua sắm\|615\.000.{0,3}\|77%/);
-  press('Mua sắm, 615.000 đ, 77%');
-  expect(history).toHaveBeenCalledWith([entries[1]]);
+  expect(text).toMatch(/Ít hơn 200\.000 đ so với cùng kỳ tháng 11/);
+  expect(text).toMatch(/Mua sắm\|615\.000 đ\|77%/);
+  // The ring has one part for each category, each in a colour of its own.
+  const parts = view.root.findAllByType(Circle).map(x => x.props.stroke);
+  expect(parts).toHaveLength(2);
+  expect(new Set(parts).size).toBe(2);
+  press('Mua sắm, 77%, 615.000 đ');
+  expect(history).toHaveBeenCalledWith([entries[1]], 'Mua sắm · Tháng 12');
 });
 
-test('đổi sang thu nhập, tuần, ngày và kỳ trước', () => {
+test('đổi sang thu và sang tháng khác', () => {
   show(entries);
-  press('Thu nhập');
+  press('Thu');
   expect(words()).toMatch(/Đã thu\|9\.000\.000/);
-  expect(words()).toContain('Chưa có số liệu cùng kỳ tháng 11 để so sánh');
-  press('Chi tiêu');
-  press('Kỳ trước');
-  expect(words()).toMatch(/T3, 10\/11\|1\.000\.000/);
-  press('Kỳ sau');
-  press('Ngày');
-  expect(words()).toMatch(/Đã chi\|185\.000/);
-  press('Tuần');
-  expect(words()).toContain('T2|T3|T4|T5|T6|T7|CN');
+  // Nothing came in a month earlier, so there is nothing to compare with.
+  expect(words()).not.toContain('so với');
+  press('Chi');
+  press('Tháng 12');
+  act(() =>
+    view.root
+      .findAll(
+        x =>
+          typeof x.props.onPress === 'function' &&
+          x.props.label === 'Tháng 11 năm 2026',
+      )[0]
+      .props.onPress(),
+  );
+  expect(words()).toMatch(/Đã chi\|1\.000\.000/);
 });
 
-test('kỳ không có khoản nào vẫn hiện đủ khối', () => {
-  show([entries[2]]);
-  expect(words()).toMatch(/Đã chi\|0 đ/);
-  expect(words()).toContain('Theo danh mục|Chưa có khoản chi nào');
-});
-
-test('chưa ghi gì thì mời ghi giao dịch', () => {
+test('tháng chưa có khoản nào: giữ đầu trang, bên dưới là một dòng chữ', () => {
   show([]);
-  expect(words()).toContain('Chưa có báo cáo');
-  press('Ghi giao dịch');
-  expect(add).toHaveBeenCalled();
+  expect(words()).toBe('Báo cáo|Tháng 12|Chi|Thu|Chưa có khoản chi nào');
+  press('Thu');
+  expect(words()).toContain('Chưa có khoản thu nào');
 });

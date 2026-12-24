@@ -4,7 +4,15 @@
         <item name="android:editTextBackground">@drawable/rn_edit_text_material</item>
         <item name="android:windowBackground">@color/app_background</item>
         <item name="colorAccent">@color/brand</item>
-        <!-- System splash screen: the launcher icon on the app's own background. -->
-        <item name="android:windowSplashScreenBackground">@color/app_background</item>
+    </style>
+
+    <!-- The system splash screen shows first, then the same picture behind the app. -->
+    <style name="AppTheme.Splash">
+        <item name="android:windowBackground">@drawable/splash</item>
+        <item name="android:windowSplashScreenBackground">@color/splash_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/logo</item>
+        <item name="android:windowSplashScreenBrandingImage">@drawable/splash_name</item>
+        <!-- Android 13: also when opened from a notice or the widget. -->
+        <item name="android:windowSplashScreenBehavior">icon_preferred</item>
     </style>
 </resources>

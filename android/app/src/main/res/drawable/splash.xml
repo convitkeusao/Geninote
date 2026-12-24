@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Behind the app until its first screen is ready. The sizes and places are those of
+  the system splash screen of Android 12, so the one changes into the other unseen.
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/splash_background"/>
+    <item android:drawable="@drawable/logo" android:width="288dp" android:height="288dp" android:gravity="center"/>
+    <item android:drawable="@drawable/splash_name" android:width="200dp" android:height="80dp" android:bottom="60dp" android:gravity="bottom|center_horizontal"/>
+</layer-list>

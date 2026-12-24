@@ -1,79 +1,55 @@
 import React from 'react';
-import { Empty } from '../../components/ui/Empty';
+import { EmptyState } from '../../components';
 import type { Entry } from '../../domain/domain';
-import { History, HistoryCalendar, HistoryGroup } from '../../features/entries';
+import { History, HistoryGroup } from '../../features/entries';
 import type { AppModel } from '../hooks/useAppModel';
 
-/** All entries, as a list or, on the tab only, as a calendar. */
+/** All entries by day, as a tab or opened from another page. */
 export function HistoryPage({ app }: { app: AppModel }) {
-  const { today, screen, derived, history, walletName, openEntry } = app;
-  const { filters, calendarDay, setCalendarDay } = history;
-  const report = () => app.go('Báo cáo');
-  if (calendarDay && !screen && derived.entries.length)
-    return (
-      <HistoryCalendar
-        entries={derived.entries}
-        date={calendarDay}
-        setDate={setCalendarDay}
-        today={today}
-        list={() => setCalendarDay(undefined)}
-        report={report}
-        // On the chosen day, but never ahead of today.
-        add={() =>
-          app.add(false, '', calendarDay < today ? calendarDay : today)
-        }
-        walletName={walletName}
-        open={openEntry}
-      />
-    );
+  const { derived, history } = app;
   return (
     <History
-      back={screen ? app.back : undefined}
-      calendar={screen ? undefined : () => setCalendarDay(today)}
-      report={report}
-      add={() => app.add()}
+      back={app.screen ? app.back : undefined}
+      menu={() => app.setMenu(true)}
+      searching={history.searching}
+      setSearching={history.setSearching}
       query={history.query}
       search={history.search}
-      listen={() =>
-        void app.listen(history.search, 'Bạn vẫn có thể gõ từ cần tìm.')
-      }
-      filter={filters}
+      filter={history.filters}
       setFilter={history.setFilters}
       months={derived.months}
+      today={app.today}
       empty={!derived.entries.length}
-      partial={!!history.scope}
+      part={history.part}
       showAll={history.showAll}
     >
-      <HistoryRows
-        app={app}
-        byDate={filters.sort === 'newest' || filters.sort === 'oldest'}
-      />
+      <HistoryRows app={app} />
     </History>
   );
 }
 
-function HistoryRows({ app, byDate }: { app: AppModel; byDate: boolean }) {
+function HistoryRows({ app }: { app: AppModel }) {
   const { paging } = app;
   const list = app.history.visible;
-  if (!list.length) return <Empty title="Không có giao dịch" />;
+  if (!list.length)
+    return (
+      <EmptyState title="Không có giao dịch" chips={!app.history.searching} />
+    );
   let end = Math.min(paging.shown, list.length);
-  // Never cut a day in half, so its total is always the whole day.
-  while (byDate && end < list.length && list[end].date === list[end - 1].date)
-    end++;
+  // Never cut a day in half.
+  while (end < list.length && list[end].date === list[end - 1].date) end++;
   if (end < list.length) paging.hasMore.current = true;
   const groups = new Map<string, Entry[]>();
   for (const e of list.slice(0, end)) {
-    const k = byDate ? e.date : '';
-    if (!groups.has(k)) groups.set(k, []);
-    groups.get(k)!.push(e);
+    if (!groups.has(e.date)) groups.set(e.date, []);
+    groups.get(e.date)!.push(e);
   }
-  return Array.from(groups, ([stamp, items]) => (
+  return Array.from(groups, ([date, items]) => (
     <HistoryGroup
-      key={stamp}
-      date={stamp || undefined}
+      key={date}
+      date={date}
       today={app.today}
       entries={items}
-      walletName={app.walletName}
       open={app.openEntry}
     />
   ));

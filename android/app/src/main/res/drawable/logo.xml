@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The logo: an N for "GeniNote", folded from three bands. Used by the launcher icon and the splash screen; Logo.tsx draws the same. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:strokeWidth="15" android:strokeLineCap="round" android:pathData="M37,35V73">
+        <aapt:attr name="android:strokeColor">
+            <gradient android:type="linear" android:startX="37" android:startY="30" android:endX="37" android:endY="80">
+                <item android:offset="0" android:color="#2F84FF"/>
+                <item android:offset="0.4" android:color="#2F84FF"/>
+                <item android:offset="1" android:color="#A9A6FF"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:strokeWidth="15" android:strokeLineCap="round" android:pathData="M37,35L71,73">
+        <aapt:attr name="android:strokeColor">
+            <gradient android:type="linear" android:startX="37" android:startY="34" android:endX="71" android:endY="74">
+                <item android:offset="0" android:color="#FFC400"/>
+                <item android:offset="0.4" android:color="#FFD00F"/>
+                <item android:offset="1" android:color="#FFE01F"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:strokeWidth="15" android:strokeLineCap="round" android:pathData="M71,35V73">
+        <aapt:attr name="android:strokeColor">
+            <gradient android:type="linear" android:startX="71" android:startY="30" android:endX="71" android:endY="80">
+                <item android:offset="0" android:color="#0ABF5B"/>
+                <item android:offset="0.4" android:color="#0ABF5B"/>
+                <item android:offset="1" android:color="#7CC8FF"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>
