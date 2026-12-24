@@ -13,6 +13,8 @@ jest.mock('@react-native-async-storage/async-storage', () =>
 
 const nothing = () => {};
 const add = jest.fn();
+const menu = jest.fn();
+const searching = jest.fn();
 let view: ReactTestRenderer;
 const show = (page: React.ReactElement) =>
   act(() => {
@@ -22,7 +24,12 @@ afterEach(() => act(() => view.unmount()));
 const words = () =>
   view.root
     .findAllByType(Text)
-    .map(x => [x.props.children].flat().join(''))
+    .map(x =>
+      [x.props.children]
+        .flat()
+        .map(c => c?.props?.children ?? c)
+        .join(''),
+    )
     .join('|');
 const labelled = (label: string) =>
   view.root.findAll(
@@ -31,36 +38,35 @@ const labelled = (label: string) =>
 
 const history = (empty: boolean) => (
   <History
-    report={nothing}
-    add={add}
+    menu={menu}
+    searching={false}
+    setSearching={searching}
     query=""
     search={nothing}
-    listen={nothing}
     filter={noFilter('2026-12')}
     setFilter={nothing}
     months={[]}
+    today="2026-12-22"
     empty={empty}
-    partial={false}
     showAll={nothing}
   >
     <Text>các giao dịch</Text>
   </History>
 );
 
-test('chưa có giao dịch: chỉ còn tiêu đề, nút + và hình', () => {
+test('chưa có giao dịch: giữ nguyên đầu trang, bên dưới là một dòng chữ', () => {
   show(history(true));
-  expect(words()).toBe(
-    'Giao dịch|Chưa có giao dịch|Mọi khoản thu chi sẽ nằm ở đây.',
-  );
-  expect(labelled('Báo cáo')).toHaveLength(0);
-  act(() => labelled('Ghi giao dịch')[0].props.onPress());
-  expect(add).toHaveBeenCalledTimes(1);
+  expect(words()).toBe('Giao dịch|Tháng 12|Tất cả|Thu|Chi|Chưa có giao dịch');
+  expect(labelled('Tìm giao dịch').length).toBeGreaterThan(0);
+  act(() => labelled('Mở menu')[0].props.onPress());
+  expect(menu).toHaveBeenCalledTimes(1);
 });
 
-test('có giao dịch thì tìm kiếm và bộ lọc vẫn ở đó', () => {
+test('có giao dịch thì có tìm kiếm, tháng và loại', () => {
   show(history(false));
-  expect(words()).toContain('Tháng 12/2026|Loại|Danh mục|các giao dịch');
-  expect(labelled('Báo cáo').length).toBeGreaterThan(0);
+  expect(words()).toBe('Giao dịch|Tháng 12|Tất cả|Thu|Chi|các giao dịch');
+  act(() => labelled('Tìm giao dịch')[0].props.onPress());
+  expect(searching).toHaveBeenCalledWith(true);
 });
 
 const budgets = (list: Budget[], setDate: (date: string) => void = nothing) => (
@@ -69,8 +75,8 @@ const budgets = (list: Budget[], setDate: (date: string) => void = nothing) => (
     date="2026-12-22"
     setDate={setDate}
     today="2026-12-22"
+    back={nothing}
     add={add}
-    edit={nothing}
     open={nothing}
   />
 );
@@ -81,11 +87,11 @@ const november: Budget = {
   month: '2026-11',
 };
 
-test('chưa từng có ngân sách: không hiện thanh chọn tháng', () => {
+test('chưa có ngân sách: giữ đầu trang, bên dưới là một dòng chữ', () => {
   show(budgets([]));
-  expect(words()).toBe(
-    'Ngân sách|Chưa có ngân sách|Đặt hạn mức để biết còn được chi bao nhiêu.',
-  );
+  expect(words()).toBe('Ngân sách|Tháng 12|Chưa có ngân sách');
+  act(() => labelled('Thêm ngân sách')[0].props.onPress());
+  expect(add).toHaveBeenCalled();
 });
 
 test('mở ở tháng này, hoặc tháng gần nhất có ngân sách', () => {
@@ -97,14 +103,4 @@ test('mở ở tháng này, hoặc tháng gần nhất có ngân sách', () => {
   expect(at()).toBe('2026-12-22');
   expect(at('2026-11', '2026-12')).toBe('2026-12-22');
   expect(at('2026-11', '2026-09')).toBe('2026-11-01');
-});
-
-test('chỉ tháng khác có ngân sách: vẫn đổi được tháng', () => {
-  const setDate = jest.fn();
-  show(budgets([november], setDate));
-  expect(words()).toBe(
-    'Ngân sách|Tháng 12/2026|Chưa có ngân sách|Đặt hạn mức để biết còn được chi bao nhiêu.',
-  );
-  act(() => labelled('Tháng trước')[0].props.onPress());
-  expect(setDate).toHaveBeenCalled();
 });

@@ -1,13 +1,13 @@
 import React from 'react';
+import { TextInput } from 'react-native';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { PaperProvider, Text } from 'react-native-paper';
 import { Budget, Data, Entry, initial, validate } from '../src/domain/domain';
 import { BudgetDetail } from '../src/features/budgets/screens/BudgetDetail';
-import {
-  BudgetForm,
-  limitPresets,
-} from '../src/features/budgets/screens/BudgetForm';
+import { BudgetForm } from '../src/features/budgets/screens/BudgetForm';
+import Budgets from '../src/features/budgets/screens/Budgets';
+import OverlayHost from '../src/components/overlays/Overlays';
 import { carryBudgets, withBudget, withoutBudget } from '../src/domain/finance';
 import { lightTheme } from '../src/theme';
 
@@ -62,7 +62,12 @@ afterEach(() => {
 const words = () =>
   view.root
     .findAllByType(Text)
-    .map(x => [x.props.children].flat().join(''))
+    .map(x =>
+      [x.props.children]
+        .flat()
+        .map(c => c?.props?.children ?? c)
+        .join(''),
+    )
     .join('|');
 const press = (label: string) =>
   act(() =>
@@ -85,9 +90,10 @@ const form = (value: Data, budget?: Budget) =>
       today={today}
       back={() => {}}
       save={save}
-      remove={remove}
     />,
   );
+const type = (text: string) =>
+  act(() => view.root.findByType(TextInput).props.onChangeText(text));
 const detail = (value: Data) =>
   show(
     <BudgetDetail
@@ -103,16 +109,19 @@ const detail = (value: Data) =>
 
 test('thêm: danh mục đã có thì mờ, lưu kèm lặp lại', () => {
   form(data);
-  expect(words()).toContain('Danh mục bị mờ là đã có ngân sách');
+  expect(words()).toContain('Ngân sách tháng 12');
   const taken = view.root.findAll(
     x => x.props.accessibilityLabel === 'Ăn uống' && !!x.props.onPress,
   )[0];
   expect(taken.props.disabled).toBe(true);
-  press('Lưu ngân sách');
-  expect(save).not.toHaveBeenCalled();
+  const greyedOut = () =>
+    view.root.findAll(x => x.props.children === 'Lưu' && !!x.props.onPress)[0]
+      .props.disabled;
+  expect(greyedOut()).toBe(true);
   press('Giải trí');
-  press('2 tr');
-  press('Lưu ngân sách');
+  type('2.000.000');
+  expect(greyedOut()).toBe(false);
+  press('Lưu');
   const next: Data = save.mock.calls[0][0];
   expect(next.budgets[0]).toMatchObject({
     category: 'entertainment',
@@ -123,42 +132,73 @@ test('thêm: danh mục đã có thì mờ, lưu kèm lặp lại', () => {
   expect(validate(next)).toBe(next);
 });
 
-test('sửa: danh mục cố định, tắt được lặp lại, xóa được', () => {
+test('sửa: danh mục cố định, tắt được lặp lại', () => {
   form(data, food);
-  expect(words()).toMatch(/Ăn uống\|Tháng 12\/2026 · đã chi 3\.240\.000 đ/);
-  expect(words()).toContain('3 tr|4 tr|5 tr|6 tr');
+  expect(words()).toContain('Sửa ngân sách');
+  expect(words()).toContain('Ăn uống');
   expect(words()).not.toContain('Giải trí');
-  press('5 tr');
+  type('5.000.000');
   press('Lặp lại mỗi tháng');
-  press('Xóa ngân sách');
-  expect(remove).toHaveBeenCalledWith(food);
-  act(() =>
-    view.root
-      .findAll(
-        x =>
-          x.props.accessibilityLabel === 'Lặp lại mỗi tháng' && x.props.onPress,
-      )[0]
-      .props.onPress(),
-  );
-  press('Lặp lại mỗi tháng');
-  press('Lưu thay đổi');
+  press('Lưu');
   const next: Data = save.mock.calls[0][0];
   expect(next.budgets).toEqual([{ ...food, limit: 5_000_000 }]);
   expect(next.repeatBudgets).toEqual([]);
 });
 
-test('chi tiết: phần trăm, gợi ý mỗi ngày và các khoản chi', () => {
-  detail(data);
-  expect(words()).toMatch(/Còn lại · Tháng 12\|81%\|760\.000 đ/);
-  expect(words()).toContain('Đã chi 3.240.000 / 4.000.000 đ');
-  expect(words()).toContain('Còn 10 ngày, nên chi ≤ 76.000 đ/ngày');
-  expect(words()).toMatch(/Ăn trưa\|21\/12 · Tiền mặt\|−3\.240\.000 đ/);
+const list = (value: Data, setDate = jest.fn(), open = jest.fn()) =>
+  show(
+    <>
+      <Budgets
+        d={value}
+        date={today}
+        setDate={setDate}
+        today={today}
+        back={() => {}}
+        add={() => {}}
+        open={open}
+      />
+      <OverlayHost />
+    </>,
+  );
+
+test('danh sách: còn lại, đã chi và từng danh mục', () => {
+  const open = jest.fn();
+  list(data, jest.fn(), open);
+  expect(words()).toMatch(
+    /Tháng 12\|Còn lại\|760\.000 đ\|Đã chi 3\.240\.000 \/ 4\.000\.000 đ\|Ăn uống\|Còn 760\.000 đ/,
+  );
+  press('Ăn uống, Còn 760.000 đ');
+  expect(open).toHaveBeenCalledWith(food);
 });
 
-test('chi tiết khi vượt hạn mức', () => {
+test('danh sách khi vượt', () => {
+  list({ ...data, entries: [lunch(4_500_000)] });
+  expect(words()).toMatch(/\|Vượt\|500\.000 đ\|/);
+  expect(words()).toContain('Ăn uống|Vượt 500.000 đ');
+});
+
+test('đổi được sang tháng khác, kể cả khi tháng này chưa có', () => {
+  const setDate = jest.fn();
+  list({ ...data, budgets: [{ ...food, month: '2026-11' }] }, setDate);
+  expect(words()).toContain('Chưa có ngân sách');
+  press('Tháng 12');
+  press('Tháng 11 năm 2026');
+  expect(setDate.mock.calls[0][0]).toMatch(/^2026-11/);
+});
+
+test('chi tiết: còn lại, đã chi và các khoản chi', () => {
+  detail(data);
+  expect(words()).toBe(
+    'Ăn uống|Còn lại|760.000 đ|Đã chi 3.240.000 / 4.000.000 đ|Ăn trưa|Hôm nay|−3.240.000 đ',
+  );
+});
+
+test('chi tiết khi vượt hạn mức, và khi chưa chi gì', () => {
   detail({ ...data, entries: [lunch(4_500_000)] });
-  expect(words()).toMatch(/Vượt hạn mức · Tháng 12\|112%\|500\.000 đ/);
-  expect(words()).toContain('Còn 10 ngày, nên hạn chế chi thêm');
+  expect(words()).toContain('Vượt|500.000 đ');
+  act(() => view.unmount());
+  detail({ ...data, entries: [] });
+  expect(words()).toContain('Chưa có khoản chi nào');
 });
 
 test('lặp lại: tự có ở các tháng sau, mỗi danh mục một lần', () => {
@@ -194,11 +234,4 @@ test('thêm cho tháng cũ có lặp lại thì đủ tới tháng này', () => 
     '2026-11',
     '2026-12',
   ]);
-});
-
-test('mức chọn nhanh quanh hạn mức đang sửa', () => {
-  expect(limitPresets()).toEqual([1e6, 2e6, 3e6, 5e6]);
-  expect(limitPresets(4e6)).toEqual([3e6, 4e6, 5e6, 6e6]);
-  expect(limitPresets(1e6)).toEqual([1e6, 2e6, 3e6, 4e6]);
-  expect(limitPresets(500000)).toEqual([400000, 500000, 600000, 700000]);
 });

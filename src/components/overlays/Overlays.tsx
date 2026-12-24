@@ -1,18 +1,11 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Keyboard, StyleSheet, TextInput, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Keyboard } from 'react-native';
 import { day } from '../../domain/domain';
-import { CategoryTile } from '../ui/CategoryTile';
-import { KeyboardRoom } from '../ui/KeyboardRoom';
-import { Layers } from '../icons/icons';
-import { useAppTheme } from '../../theme';
-import ConfirmSheet from './ConfirmSheet';
+import ConfirmSheet from './ConfirmDialog';
 import Sheet from './Sheet';
-import Dialog from './Dialog';
-import { Options, type Option } from '../ui/Options';
-import { T } from '../ui/T';
-import { TextButton } from '../ui/TextButton';
-import { categoryIcons } from '../ui/categoryIcons';
-import type { Request, Toast, Confirm, Choose, Tone, TimePick } from './types';
+import { Trash } from '../icons/icons';
+import { Options, type Option } from '../forms/Options';
+import type { Request, Toast, Confirm, Choose, Tone } from './types';
 import { Calendar } from './Calendar';
 import { Months } from './Months';
 import { ToastView } from './ToastView';
@@ -23,9 +16,23 @@ let open = false;
 
 function show(value: Request) {
   Keyboard.dismiss();
+  toast();
   request(value);
 }
 export const confirm = (value: Confirm) => show({ kind: 'confirm', ...value });
+export const confirmDelete = (
+  title: string,
+  on: () => void,
+  message = 'Không thể hoàn tác.',
+) =>
+  confirm({
+    title,
+    look: { icon: Trash },
+    message,
+    action: 'Xóa',
+    danger: true,
+    on,
+  });
 export function choose<V extends string>(value: {
   title: string;
   items: Option<V>[];
@@ -47,16 +54,14 @@ export const pickMonth = (
   future = false,
   clear?: () => void,
 ) => show({ kind: 'month', value: value || day(), set, future, clear });
-export const pickTime = (
-  value: string,
-  set: (time: string) => void,
-  remove?: () => void,
-) => show({ kind: 'time', value, set, remove });
 export function notify(title: string, message?: string, tone: Tone = 'error') {
   // The message sits at the bottom, where the keyboard would cover it.
   Keyboard.dismiss();
   toast({ title, message, tone });
 }
+/** Says that something worked. */
+export const notifyDone = (title: string) =>
+  notify(title, undefined, 'success');
 /** For the hardware back button: true when a sheet was open and is now closed. */
 export function closeOverlay() {
   if (!open) return false;
@@ -65,8 +70,11 @@ export function closeOverlay() {
 }
 
 export default function OverlayHost({
+  page,
   above = 0,
 }: {
+  /** What fills the screen: a problem on one page is not shown on the next. */
+  page?: string;
   /** Height to leave free at the bottom, so messages never cover main buttons. */
   above?: number;
 }) {
@@ -90,14 +98,20 @@ export default function OverlayHost({
     );
     return () => clearTimeout(timer);
   }, [message]);
+  useEffect(
+    () => setMessage(now => (now?.tone === 'error' ? undefined : now)),
+    [page],
+  );
   const close = () => setCurrent(undefined);
   return (
     <>
       {current?.kind === 'confirm' && (
         <ConfirmSheet
           title={current.title}
+          look={current.look}
           message={current.message}
           action={current.action}
+          stay={current.stay}
           danger={current.danger}
           cancel={close}
           confirm={() => {
@@ -108,23 +122,18 @@ export default function OverlayHost({
       )}
       {current?.kind === 'choose' && (
         <Sheet title={current.title} closeLabel="Đóng lựa chọn" close={close}>
-          {React.createElement(
-            // Categories alone fit as tiles; as rows they overflow the screen.
-            current.items.some(x => x.cat && !x.detail) ? Tiles : Options,
-            {
-              items: current.items,
-              value: current.value,
-              set: (value: string) => {
-                close();
-                current.set(value);
-              },
-            },
-          )}
+          <Options
+            items={current.items}
+            value={current.value}
+            set={value => {
+              close();
+              current.set(value);
+            }}
+          />
         </Sheet>
       )}
       {current?.kind === 'date' && <Calendar {...current} close={close} />}
       {current?.kind === 'month' && <Months {...current} close={close} />}
-      {current?.kind === 'time' && <Times {...current} close={close} />}
       {message && (
         <ToastView
           key={message.title + message.message}
@@ -136,163 +145,3 @@ export default function OverlayHost({
     </>
   );
 }
-
-function Tiles({
-  items,
-  value,
-  set,
-}: {
-  items: Option<string>[];
-  value?: string;
-  set: (value: string) => void;
-}) {
-  return (
-    <View style={s.tiles}>
-      {items.map(x => (
-        <View key={x.value} style={s.tile}>
-          <CategoryTile
-            icon={(x.cat && categoryIcons[x.cat]) || Layers}
-            label={x.title}
-            selected={x.value === value}
-            onPress={() => set(x.value)}
-          />
-        </View>
-      ))}
-    </View>
-  );
-}
-
-/** Material's time input: hours and minutes are typed. */
-function Times({
-  value,
-  set,
-  remove,
-  close,
-}: TimePick & { close: () => void }) {
-  const { colors } = useAppTheme();
-  const [hour, setHour] = useState(value.slice(0, 2));
-  const [minute, setMinute] = useState(value.slice(3));
-  const [focus, setFocus] = useState<'hour' | 'minute'>();
-  const minutes = useRef<TextInput>(null);
-  const right = !!hour && Number(hour) < 24 && Number(minute) < 60;
-  const done = (then: () => void) => () => {
-    Keyboard.dismiss();
-    close();
-    then();
-  };
-  const box = (name: 'hour' | 'minute') => ({
-    keyboardType: 'number-pad' as const,
-    maxLength: 2,
-    selectTextOnFocus: true,
-    placeholder: '00',
-    placeholderTextColor: colors.onSurfaceVariant,
-    onFocus: () => setFocus(name),
-    style: [
-      s.time,
-      {
-        color: colors.onSurface,
-        backgroundColor:
-          focus === name
-            ? colors.secondaryContainer
-            : colors.surfaceContainerHighest,
-      },
-    ],
-  });
-  return (
-    <KeyboardRoom style={[StyleSheet.absoluteFill, s.above]}>
-      <View style={s.grow}>
-        <Dialog
-          title={value ? 'Sửa giờ nhắc' : 'Thêm giờ nhắc'}
-          close={done(() => {})}
-          actions={
-            <>
-              {remove && <TextButton title="Xóa" on={done(remove)} />}
-              <View style={s.grow} />
-              <TextButton title="Hủy" on={done(() => {})} />
-              <TextButton
-                title="Lưu"
-                on={() =>
-                  right
-                    ? done(() =>
-                        set(
-                          hour.padStart(2, '0') + ':' + minute.padStart(2, '0'),
-                        ),
-                      )()
-                    : notify(
-                        'Giờ chưa đúng',
-                        'Giờ từ 0 đến 23, phút từ 0 đến 59.',
-                      )
-                }
-              />
-            </>
-          }
-        >
-          <View style={s.clock}>
-            <View style={s.timePart}>
-              <TextInput
-                {...box('hour')}
-                autoFocus
-                value={hour}
-                accessibilityLabel="Giờ"
-                onChangeText={text => {
-                  const next = text.replace(/\D/g, '');
-                  setHour(next);
-                  // 3 to 9 cannot be the start of a longer hour.
-                  if (next.length === 2 || Number(next) > 2)
-                    minutes.current?.focus();
-                }}
-              />
-              <T
-                size={13}
-                color={
-                  Number(hour) < 24 ? colors.onSurfaceVariant : colors.error
-                }
-              >
-                Giờ (0–23)
-              </T>
-            </View>
-            <View style={s.colon}>
-              <T size={36}>:</T>
-            </View>
-            <View style={s.timePart}>
-              <TextInput
-                {...box('minute')}
-                ref={minutes}
-                value={minute}
-                accessibilityLabel="Phút"
-                onChangeText={text => setMinute(text.replace(/\D/g, ''))}
-              />
-              <T
-                size={13}
-                color={
-                  Number(minute) < 60 ? colors.onSurfaceVariant : colors.error
-                }
-              >
-                Phút (0–59)
-              </T>
-            </View>
-          </View>
-        </Dialog>
-      </View>
-    </KeyboardRoom>
-  );
-}
-
-const s = StyleSheet.create({
-  above: { zIndex: 10 },
-  clock: { flexDirection: 'row', justifyContent: 'center', gap: 12 },
-  timePart: { gap: 8 },
-  colon: { height: 72, justifyContent: 'center' },
-  time: {
-    width: 96,
-    height: 72,
-    borderRadius: 8,
-    padding: 0,
-    textAlign: 'center',
-    fontFamily: 'Roboto',
-    fontSize: 45,
-  },
-  tiles: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 8 },
-  tile: { width: '25%', alignItems: 'center' },
-  grow: { flex: 1 },
-});

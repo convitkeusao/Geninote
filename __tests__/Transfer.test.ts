@@ -3,8 +3,6 @@ jest.mock('@react-native-async-storage/async-storage', () =>
 );
 import {
   transferBetweenWallets,
-  materializeRecurring,
-  dueRecurring,
   deriveFinanceData,
 } from '../src/domain/finance';
 import { initial, balance, transactions, validate } from '../src/domain/domain';
@@ -25,31 +23,6 @@ test('chuyển tiền bảo toàn tổng số dư và không tính thành thu ch
   ).toThrow();
   expect(data.entries).toEqual([]);
   expect(() => transferBetweenWallets(data, 'cash', 'cash', 100, '')).toThrow();
-});
-test('lặp hàng tháng giữ ngày gốc và không tạo trùng sau khi mở lại', () => {
-  const data = {
-    ...initial,
-    wallets: [{ ...initial.wallets[0], opening: 1000 }],
-    entries: [
-      {
-        id: 'rent',
-        wallet: 'cash',
-        kind: 'expense' as const,
-        amount: 10,
-        date: '2026-01-31',
-        category: 'food',
-        note: '',
-        repeat: 'monthly' as const,
-      },
-    ],
-  };
-  const next = materializeRecurring(data, '2026-03-31');
-  expect(next.entries.map(entry => entry.date)).toEqual([
-    '2026-01-31',
-    '2026-02-28',
-    '2026-03-31',
-  ]);
-  expect(materializeRecurring(next, '2026-03-31').entries).toHaveLength(3);
 });
 describe('ví nợ', () => {
   const cash = { ...initial.wallets[0], opening: 500000 };
@@ -114,31 +87,4 @@ describe('ví nợ', () => {
       }),
     ).toThrow();
   });
-});
-test('khoản lặp lại bị thiếu tiền được chờ, có tiền thì ghi tiếp', () => {
-  const rent = {
-    id: 'rent',
-    wallet: 'cash',
-    kind: 'expense' as const,
-    amount: 400,
-    date: '2026-01-01',
-    category: 'housing',
-    note: '',
-    repeat: 'monthly' as const,
-  };
-  const data = {
-    ...initial,
-    wallets: [{ ...initial.wallets[0], opening: 1000 }],
-    entries: [rent],
-  };
-  const next = materializeRecurring(data, '2026-03-01');
-  expect(next.entries).toHaveLength(2);
-  expect(dueRecurring(next, '2026-03-01').map(e => e.date)).toEqual([
-    '2026-03-01',
-  ]);
-  const funded = {
-    ...next,
-    wallets: [{ ...next.wallets[0], opening: 2000 }],
-  };
-  expect(materializeRecurring(funded, '2026-03-01').entries).toHaveLength(3);
 });

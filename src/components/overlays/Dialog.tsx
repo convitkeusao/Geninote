@@ -1,8 +1,8 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from 'react-native-paper';
-import Rise from './Rise';
-import { T } from '../ui/T';
+import { Rise } from '../motion/Rise';
+import { T } from '../text/T';
 import { useAppTheme } from '../../theme';
 import { scrim } from '../../theme/colors';
 
@@ -34,10 +34,7 @@ export default function Dialog({
           onPress={close}
         />
       </Rise>
-      <Rise
-        from={16}
-        style={[s.dialog, { backgroundColor: colors.surfaceContainerHigh }]}
-      >
+      <Rise from={16} style={[s.dialog, { backgroundColor: colors.surface }]}>
         <View style={[s.title, !!icon && s.centred]}>
           {icon}
           {icon ? (

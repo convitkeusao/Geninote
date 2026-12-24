@@ -8,9 +8,9 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Rise from './Rise';
-import { T } from '../ui/T';
-import { Tap } from '../ui/Tap';
+import { Rise } from '../motion/Rise';
+import { T } from '../text/T';
+import { Tap } from '../buttons/Tap';
 import { spread, useAppTheme } from '../../theme';
 import { scrim } from '../../theme/colors';
 
@@ -62,7 +62,7 @@ export default function Sheet({
           style={[
             s.sheet,
             {
-              backgroundColor: colors.surfaceContainerHigh,
+              backgroundColor: colors.surface,
               paddingBottom: bottom + 16,
             },
           ]}
@@ -76,7 +76,7 @@ export default function Sheet({
                 {title}
               </T>
               {action && (
-                <Tap on={action.on} style={s.action}>
+                <Tap onPress={action.on} style={s.action}>
                   <T bold size={15} color={colors.primary}>
                     {action.title}
                   </T>
@@ -118,7 +118,8 @@ const s = StyleSheet.create({
   },
   grip: { paddingTop: 12, gap: 8 },
   handle: { width: 32, height: 4, borderRadius: 2, alignSelf: 'center' },
-  title: { minHeight: 48 },
+  // In line with the choices below.
+  title: { minHeight: 48, paddingHorizontal: 8 },
   action: { minHeight: 48, justifyContent: 'center', paddingLeft: 16 },
   scroll: { flexGrow: 0, flexShrink: 1 },
   content: { gap: 16, paddingBottom: 8 },

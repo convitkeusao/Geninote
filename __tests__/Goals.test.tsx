@@ -2,12 +2,11 @@ import React from 'react';
 import { TextInput } from 'react-native';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 import { PaperProvider, Text } from 'react-native-paper';
-import { Data, balance, initial, validate } from '../src/domain/domain';
+import { Data, initial, percentOf, validate } from '../src/domain/domain';
 import { GoalDetail } from '../src/features/goals/screens/GoalDetail';
 import { GoalForm } from '../src/features/goals/screens/GoalForm';
-import { GoalSheet } from '../src/features/goals/components/GoalSheet';
 import { Goals } from '../src/features/goals/screens/Goals';
-import { goalPlan, reachedOn } from '../src/features/goals/utils/goalPlan';
+import { goalPlan } from '../src/features/goals/utils/goalPlan';
 import { lightTheme } from '../src/theme';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
@@ -72,7 +71,12 @@ afterEach(() => act(() => view?.unmount()));
 const words = () =>
   view.root
     .findAllByType(Text)
-    .map(x => [x.props.children].flat().join(''))
+    .map(x =>
+      [x.props.children]
+        .flat()
+        .map(c => c?.props?.children ?? c)
+        .join(''),
+    )
     .join('|');
 const press = (label: string) =>
   act(() =>
@@ -94,7 +98,7 @@ const type = (label: string, text: string) =>
       .props.onChangeText(text),
   );
 
-test('danh sách: tổng chỉ tính mục tiêu đang để dành, đã đạt đứng riêng', () => {
+test('danh sách: tổng đã để dành, gần hạn đứng trước, đã đạt đứng cuối', () => {
   show(
     <Goals
       data={validate(data)}
@@ -105,15 +109,14 @@ test('danh sách: tổng chỉ tính mục tiêu đang để dành, đã đạt 
     />,
   );
   const text = words();
-  expect(text).toMatch(/7\.300\.000/);
-  expect(text).toMatch(/trên tổng 25\.000\.000.* của 2 mục tiêu/);
-  expect(text).toContain('Hạn 05/2027 · còn 5 tháng');
-  expect(text).toContain('Hạn 12/2027 · còn 12 tháng');
+  expect(text).toMatch(/Đã để dành\|9\.300\.000/);
+  expect(text).toContain('05/2027 · còn 5 tháng');
+  expect(text).toContain('12/2027 · còn 12 tháng');
   expect(text).toContain('55%');
   expect(text).toContain('12%');
-  expect(text).toContain('Hoàn thành 10/12');
+  expect(text).toContain('Đã đạt');
   expect(text.indexOf('Đà Lạt')).toBeLessThan(text.indexOf('Laptop'));
-  expect(text.indexOf('Đã hoàn thành')).toBeLessThan(text.indexOf('Quà'));
+  expect(text.indexOf('Laptop')).toBeLessThan(text.indexOf('Quà'));
 });
 
 test('danh sách trống mời thêm mục tiêu', () => {
@@ -139,10 +142,6 @@ test('gợi ý mỗi tháng đủ để kịp hạn, quá hạn hay đã đạt 
   expect(plan('2026-11-30')).toBe(0);
   expect(plan()).toBe(0);
   expect(plan('2027-05-31', 5000000)).toBe(0);
-  expect(reachedOn(data, find('qua'))).toBe('2026-12-10');
-  expect(reachedOn(data, { ...find('dalat'), target: 5600000 })).toBe(
-    undefined,
-  );
 });
 
 test('chi tiết: còn thiếu, gợi ý và lịch sử ghi rõ ví', () => {
@@ -154,13 +153,15 @@ test('chi tiết: còn thiếu, gợi ý và lịch sử ghi rõ ví', () => {
       back={nothing}
       edit={nothing}
       remove={nothing}
-      move={nothing}
+      put={nothing}
+      take={nothing}
       openEntry={nothing}
     />,
   );
   const text = words();
-  expect(text).toMatch(/Còn thiếu 4\.500\.000.* \/ 10\.000\.000/);
-  expect(text).toMatch(/Để dành 900\.000.*\/tháng là kịp 05\/2027/);
+  expect(text).toMatch(/55% của 10\.000\.000/);
+  expect(text).toMatch(/Còn thiếu\|4\.500\.000/);
+  expect(text).toMatch(/Mỗi tháng\|900\.000/);
   const cash = initial.wallets[0].name;
   expect(text.indexOf('Rút ra về ' + cash)).toBeLessThan(
     text.indexOf('Để dành từ ' + cash),
@@ -179,13 +180,12 @@ test('thêm và sửa mục tiêu', () => {
     />
   );
   show(form());
-  press('Tạo mục tiêu');
+  press('Lưu');
   expect(save).not.toHaveBeenCalled();
   type('Số tiền cần để dành', '30.000.000');
   type('Tên mục tiêu', 'Xe máy');
   press('Xe cộ');
-  press('Vàng');
-  press('Tạo mục tiêu');
+  press('Lưu');
   const added = validate(save.mock.calls[0][0]).wallets;
   expect(added).toHaveLength(5);
   expect(added[0].id).toBe('cash');
@@ -194,7 +194,6 @@ test('thêm và sửa mục tiêu', () => {
     kind: 'goal',
     type: 'Xe cộ',
     target: 30000000,
-    color: '#FFDEA6',
   });
   act(() => view.unmount());
   show(form({ ...find('dalat'), opening: 300000, note: 'cũ' }));
@@ -210,28 +209,8 @@ test('thêm và sửa mục tiêu', () => {
   });
 });
 
-test('bảng Để dành / Rút ra: gợi ý sẵn, đủ mục tiêu, không rút quá số có', () => {
-  const save = jest.fn();
-  show(
-    <GoalSheet
-      data={data}
-      goal={find('dalat')}
-      today={today}
-      start="save"
-      close={nothing}
-      save={save}
-    />,
-  );
-  expect(words()).toMatch(/Để dành 900\.000/);
-  press('Đủ mục tiêu');
-  press('Để dành 4.500.000 đ');
-  expect(balance(save.mock.calls[0][0], find('dalat'))).toBe(10000000);
-  expect(save.mock.calls[0][1]).toContain('Đã đạt mục tiêu');
-  press('Rút ra');
-  type('Số tiền', '6.000.000');
-  press('Rút ra 6.000.000 đ');
-  expect(save).toHaveBeenCalledTimes(1);
-  press('500k');
-  press('Rút ra 500.000 đ');
-  expect(balance(save.mock.calls[1][0], find('dalat'))).toBe(5000000);
+test('phần trăm không bị hụt vì phép chia, và chỉ đủ mới là 100%', () => {
+  for (let n = 0; n <= 100; n++)
+    expect(percentOf(n * 100_000, 10_000_000)).toBe(n);
+  expect(percentOf(9_999_999, 10_000_000)).toBe(99);
 });

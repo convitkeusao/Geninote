@@ -1,20 +1,23 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { X } from '../icons/icons';
+import { Check, RemoveCircle, X } from '../icons/icons';
 import { useAppTheme, center, row } from '../../theme';
-import Rise from './Rise';
-import { T } from '../ui/T';
-import { Tap } from '../ui/Tap';
+import { toast } from '../../theme/colors';
+import { Rise } from '../motion/Rise';
+import { T } from '../text/T';
+import { Tap } from '../buttons/Tap';
 import type { Toast } from './types';
 
 export function ToastView({
   title,
   message,
+  tone,
   above,
   close,
 }: Toast & { above: number; close: () => void }) {
-  const { colors } = useAppTheme();
+  const { colors, dark } = useAppTheme();
+  const Glyph = tone === 'success' ? Check : RemoveCircle;
   const { bottom } = useSafeAreaInsets();
   return (
     <Rise from={24} style={[s.snackLayer, { bottom: bottom + above + 16 }]}>
@@ -22,6 +25,9 @@ export function ToastView({
         accessibilityLiveRegion="polite"
         style={[s.snack, { backgroundColor: colors.inverseSurface }]}
       >
+        {tone !== 'info' && (
+          <Glyph size={24} color={toast[tone][dark ? 'dark' : 'light']} />
+        )}
         <View style={s.snackCopy}>
           <T size={15} bold={!!message} color={colors.inverseOnSurface}>
             {title}
@@ -33,7 +39,7 @@ export function ToastView({
           )}
         </View>
         {!!message && (
-          <Tap label="Đóng thông báo" on={close} style={s.snackClose}>
+          <Tap label="Đóng thông báo" onPress={close} style={s.snackClose}>
             <X size={20} color={colors.inversePrimary} />
           </Tap>
         )}
@@ -46,7 +52,7 @@ const s = StyleSheet.create({
   snackLayer: { position: 'absolute', left: 16, right: 16, zIndex: 20 },
   snack: {
     ...row,
-    gap: 4,
+    gap: 12,
     minHeight: 48,
     paddingLeft: 16,
     borderRadius: 4,

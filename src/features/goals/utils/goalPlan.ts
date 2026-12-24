@@ -1,4 +1,4 @@
-import { Data, Wallet, balance, plus } from '../../../domain/domain';
+import { Data, Wallet, balance, percentOf } from '../../../domain/domain';
 
 /** Goals end with a month: "05/2027". */
 export const monthOf = (date: string) =>
@@ -30,19 +30,15 @@ export function goalPlan(data: Data, goal: Wallet, today: string) {
     months,
     monthly,
     ratio: target ? saved / target : 0,
-    percent: Math.max(0, Math.min(100, Math.floor((saved / target) * 100))),
+    percent: Math.max(0, Math.min(100, percentOf(saved, target))),
   };
 }
-/** The day the savings last reached the target; none if they did from the start. */
-export function reachedOn(data: Data, goal: Wallet) {
-  let left = goal.opening - (goal.target || 0);
-  let date: string | undefined;
-  for (const e of data.entries
-    .filter(x => x.wallet === goal.id)
-    .sort((a, b) => a.date.localeCompare(b.date))) {
-    const before = left;
-    left += plus(e) ? e.amount : -e.amount;
-    if (before < 0 && left >= 0) date = e.date;
-  }
-  return left >= 0 ? date : undefined;
-}
+/** "05/2027 · còn 5 tháng" */
+export const goalDue = (due: string, months: number) =>
+  monthOf(due) +
+  ' · ' +
+  (months > 0
+    ? 'còn ' + months + ' tháng'
+    : months === 0
+    ? 'trong tháng này'
+    : 'đã quá hạn');

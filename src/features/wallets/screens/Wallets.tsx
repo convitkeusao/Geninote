@@ -1,153 +1,102 @@
-/** Figma row "Ví": 11 Ví của tôi, 13 Tạo ví mới and 15 Lịch sử chuyển tiền. */
+/** "Tài khoản": all the money, then how much is in cash and how much is electronic. */
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Button, Text, TouchableRipple } from 'react-native-paper';
+import { Text } from 'react-native-paper';
 import {
-  ChevronRight,
-  Plus,
-  HistoryIcon,
-  SyncAlt,
-} from '../../../components/icons/icons';
-import { Data, Wallet, balance, money } from '../../../domain/domain';
-import { buttonIcon } from '../../../components/ui/buttonIcon';
-import { PageHeader } from '../../../components/ui/PageHeader';
+  Amount,
+  Card,
+  Header,
+  PageScroll,
+  Rise,
+  Dot,
+  RoundIcon,
+  Total,
+  walletLook,
+} from '../../../components';
+import { PenLine } from '../../../components/icons/icons';
+import { Data, Wallet, balance, money, plain } from '../../../domain/domain';
 import { useAppTheme } from '../../../theme';
-import { WalletAvatar } from '../../../components/ui/WalletAvatar';
 
-/** 11 · Ví của tôi */
 export function Wallets({
   d,
   back,
-  history,
-  transfer,
-  open,
-  add,
+  edit,
 }: {
   d: Data;
   back: () => void;
-  history: () => void;
-  transfer: () => void;
-  open: (wallet: Wallet) => void;
-  add: () => void;
+  edit: (wallet: Wallet) => void;
 }) {
   const { colors } = useAppTheme();
-  const wallets = d.wallets.filter(w => !w.kind);
+  const wallets = plain(d).map(w => ({
+    w,
+    look: walletLook(w.type),
+    left: balance(d, w),
+  }));
+  const total = wallets.reduce((n, x) => n + x.left, 0);
   return (
-    <View>
-      <PageHeader
-        title="Ví của tôi"
-        back={back}
-        actions={[
-          { icon: HistoryIcon, label: 'Lịch sử chuyển tiền', onPress: history },
-        ]}
-      />
-      <View style={s.content}>
-        <View
-          style={[s.total, { backgroundColor: colors.surfaceContainerHigh }]}
-        >
-          <Text variant="bodyMedium">Tổng số dư</Text>
-          <Text variant="headlineLarge" numberOfLines={1} adjustsFontSizeToFit>
-            {money(wallets.reduce((n, w) => n + balance(d, w), 0))}
-          </Text>
-          <Button
-            mode="contained-tonal"
-            icon={buttonIcon(SyncAlt)}
-            onPress={transfer}
-            style={s.transfer}
-            children="Chuyển tiền"
-          />
-        </View>
-        <View style={s.heading}>
-          <Text variant="titleMedium" style={s.grow}>
-            Các ví
-          </Text>
-          <Text
-            variant="titleSmall"
-            style={[s.count, { color: colors.onSurfaceVariant }]}
-          >
-            {wallets.length + ' ví'}
-          </Text>
-        </View>
-        <View style={[s.list, { backgroundColor: colors.surfaceContainerLow }]}>
-          {wallets.map(w => (
-            <TouchableRipple
-              key={w.id}
-              onPress={() => open(w)}
-              accessibilityLabel={w.name + ', ' + money(balance(d, w))}
+    <>
+      <Header title="Tài khoản" back={back} />
+      <PageScroll>
+        <Total label="Tổng số dư" amount={total}>
+          {total > 0 && (
+            <View style={s.shares}>
+              {wallets
+                .filter(x => x.left > 0)
+                .map(({ w, look, left }) => (
+                  <View
+                    key={w.id}
+                    style={[
+                      s.share,
+                      { flex: left, backgroundColor: look.fill },
+                    ]}
+                  />
+                ))}
+            </View>
+          )}
+        </Total>
+        {wallets.map(({ w, look, left }, i) => (
+          <Rise key={w.id} delay={Math.min(i, 6) * 40}>
+            <Card
+              label={w.name + ', ' + money(left) + ', sửa số dư'}
+              onPress={() => edit(w)}
             >
               <View style={s.row}>
-                <WalletAvatar wallet={w} />
-                <View style={s.grow}>
-                  <Text variant="bodyLarge" numberOfLines={1}>
-                    {w.name}
-                  </Text>
-                  {w.type !== w.name && (
+                <RoundIcon {...look} size={56} />
+                <View style={s.words}>
+                  <View style={s.name}>
+                    {left > 0 && <Dot color={look.fill} />}
                     <Text
-                      variant="bodySmall"
+                      variant="bodyLarge"
                       numberOfLines={1}
-                      style={{ color: colors.onSurfaceVariant }}
+                      style={{ color: colors.onSplashMuted }}
                     >
-                      {w.type}
+                      {w.name}
                     </Text>
-                  )}
+                  </View>
+                  <Amount
+                    text={money(left)}
+                    unit={16}
+                    adjustsFontSizeToFit
+                    maxFontSizeMultiplier={1.3}
+                    style={s.amount}
+                  />
                 </View>
-                <Text variant="labelLarge">{money(balance(d, w))}</Text>
-                <ChevronRight size={24} color={colors.onSurfaceVariant} />
+                <PenLine size={24} color={colors.onSplash} />
               </View>
-            </TouchableRipple>
-          ))}
-          <TouchableRipple onPress={add} accessibilityLabel="Tạo ví mới">
-            <View style={s.row}>
-              <View
-                style={[
-                  s.circle,
-                  s.addCircle,
-                  { borderColor: colors.outlineVariant },
-                ]}
-              >
-                <Plus size={22} color={colors.primary} />
-              </View>
-              <Text variant="bodyLarge" style={{ color: colors.primary }}>
-                Tạo ví mới
-              </Text>
-            </View>
-          </TouchableRipple>
-        </View>
-      </View>
-    </View>
+            </Card>
+          </Rise>
+        ))}
+      </PageScroll>
+    </>
   );
 }
 
 const s = StyleSheet.create({
-  grow: { flex: 1 },
-  circle: { alignItems: 'center', justifyContent: 'center' },
-  content: { gap: 16, paddingTop: 16, paddingHorizontal: 16 },
-  total: {
-    gap: 4,
-    borderRadius: 16,
-    paddingTop: 16,
-    paddingLeft: 16,
-    paddingRight: 12,
-    paddingBottom: 12,
-  },
-  transfer: { alignSelf: 'flex-end', marginTop: 8 },
-  heading: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingTop: 8,
-    paddingHorizontal: 8,
-  },
-  // Android cuts the last word off when the box is only as wide as the text.
-  count: { minWidth: 64, textAlign: 'right' },
-  list: { borderRadius: 16, paddingVertical: 4, overflow: 'hidden' },
-  row: {
-    minHeight: 64,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 16,
-    paddingLeft: 16,
-    paddingRight: 12,
-    paddingVertical: 12,
-  },
-  addCircle: { width: 40, height: 40, borderRadius: 20, borderWidth: 1.5 },
+  shares: { flexDirection: 'row', gap: 4, marginTop: 4 },
+  // A small share is still a dot.
+  share: { height: 10, minWidth: 10, borderRadius: 5 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 20 },
+  words: { flex: 1 },
+  name: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  amount: { fontSize: 24, lineHeight: 32, fontFamily: 'sans-serif' },
 });

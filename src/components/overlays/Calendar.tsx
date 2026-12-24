@@ -1,13 +1,11 @@
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { asDate, day, fullDate } from '../../domain/domain';
-import { ChevronLeft, ChevronRight } from '../icons/icons';
-import { useAppTheme, center, spread } from '../../theme';
+import { useAppTheme, center } from '../../theme';
 import Dialog from './Dialog';
-import { IconButton } from '../ui/IconButton';
-import { T } from '../ui/T';
-import { Tap } from '../ui/Tap';
-import { TextButton } from '../ui/TextButton';
+import { T } from '../text/T';
+import { Button } from '../buttons/Button';
+import { Cell, ClearButton, Stepper } from './PickerParts';
 import type { DatePick } from './types';
 
 const weekdays = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
@@ -41,27 +39,21 @@ export function Calendar({
       close={close}
       actions={
         <>
-          <TextButton
+          <Button
+            kind="text"
             title="Hôm nay"
-            on={() => {
+            onPress={() => {
               setPicked(today);
               setMonth(today.slice(0, 7));
             }}
           />
-          {clear && (
-            <TextButton
-              title="Bỏ hạn"
-              on={() => {
-                close();
-                clear();
-              }}
-            />
-          )}
+          <ClearButton clear={clear} close={close} />
           <View style={s.grow} />
-          <TextButton title="Hủy" on={close} />
-          <TextButton
+          <Button kind="text" title="Hủy" onPress={close} />
+          <Button
+            kind="text"
             title="Chọn"
-            on={() => {
+            onPress={() => {
               close();
               set(picked);
             }}
@@ -70,21 +62,12 @@ export function Calendar({
       }
     >
       <View style={s.panel}>
-        <View style={spread}>
-          <IconButton
-            icon={ChevronLeft}
-            label="Tháng trước"
-            on={() => shift(-1)}
-          />
-          <T bold>{`Tháng ${index + 1}, ${year}`}</T>
-          <IconButton
-            icon={ChevronRight}
-            label="Tháng sau"
-            on={
-              future || month < today.slice(0, 7) ? () => shift(1) : undefined
-            }
-          />
-        </View>
+        <Stepper
+          title={`Tháng ${index + 1}, ${year}`}
+          unit="Tháng"
+          step={shift}
+          last={!future && month >= today.slice(0, 7)}
+        />
         <View style={s.week}>
           {weekdays.map(name => (
             <View key={name} style={s.cell}>
@@ -98,40 +81,18 @@ export function Calendar({
           {cells.map((n, i) => {
             if (!n) return <View key={i} style={s.cell} />;
             const date = month + '-' + String(n).padStart(2, '0');
-            const selected = date === picked;
-            const off = !future && date > today;
             return (
               <View key={i} style={s.cell}>
-                <Tap
-                  on={off ? undefined : () => setPicked(date)}
+                <Cell
+                  title={String(n)}
                   label={`Ngày ${n} tháng ${index + 1}`}
-                  selected={selected}
-                  onDark={selected}
-                  style={[
-                    s.day,
-                    {
-                      backgroundColor: selected
-                        ? colors.primary
-                        : date === today
-                        ? colors.secondaryContainer
-                        : colors.surfaceContainerHigh,
-                    },
-                  ]}
-                >
-                  <T
-                    size={16}
-                    bold={selected || date === today}
-                    color={
-                      selected
-                        ? colors.onPrimary
-                        : off
-                        ? colors.outlineVariant
-                        : colors.onSurface
-                    }
-                  >
-                    {n}
-                  </T>
-                </Tap>
+                  selected={date === picked}
+                  now={date === today}
+                  boldNow
+                  off={!future && date > today}
+                  style={s.day}
+                  onPress={() => setPicked(date)}
+                />
               </View>
             );
           })}
@@ -147,10 +108,5 @@ const s = StyleSheet.create({
   week: { flexDirection: 'row' },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   cell: { ...center, width: `${100 / 7}%`, height: 48 },
-  day: {
-    ...center,
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-  },
+  day: { width: 40, height: 40, borderRadius: 20 },
 });
