@@ -8,15 +8,19 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
+  Amount,
   Button,
+  Card,
   FormScroll,
   KeyboardRoom,
+  Logo,
   type Mark,
-  Total,
+  Note,
+  RoundIcon,
   walletLook,
   Text,
 } from '../../../components';
-import { fmt } from '../../../domain/domain';
+import { fmt, money } from '../../../domain/domain';
 import { useKeyboard } from '../../../hooks/useKeyboard';
 import { useAppTheme } from '../../../theme';
 
@@ -41,7 +45,7 @@ function WalletField({
       ? { fontSize: 14, minWidth: 150 }
       : amount.length > 9
       ? { fontSize: 16, minWidth: 128 }
-      : { fontSize: 16, minWidth: 112 };
+      : { fontSize: 18, minWidth: amount.length > 6 ? 112 : 72 };
   const scale = amount.length > 9 ? 1 : 1.3;
   const color = Number(amount) ? colors.onSplash : colors.onSplashMuted;
   return (
@@ -50,15 +54,14 @@ function WalletField({
       onPress={() => input.current?.focus()}
       style={[
         s.field,
-        focused
-          ? [s.focused, { borderColor: colors.primary }]
-          : { borderColor: colors.outline },
+        {
+          backgroundColor: colors.card,
+          borderColor: focused ? colors.onSplash : colors.card,
+        },
       ]}
     >
-      {'icon' in look && <look.icon size={24} color={colors.onSplash} />}
-      <Text variant="bodyLarge" style={[s.name, { color: colors.onSplash }]}>
-        {name}
-      </Text>
+      <RoundIcon {...look} />
+      <Text style={[s.name, { color: colors.onSplash }]}>{name}</Text>
       <TextInput
         ref={input}
         value={amount ? fmt(Number(amount)) : ''}
@@ -84,7 +87,7 @@ function WalletField({
   );
 }
 
-/** 06 · Thiết lập tài khoản: what is in each account now, on the ground of the pages before it. */
+/** 06 · Thiết lập tài khoản: what is in each account now, and the total as on Home. */
 export function CreateWallet({
   cash,
   setCash,
@@ -103,20 +106,45 @@ export function CreateWallet({
   // The button moves down to it.
   const keyboard = useKeyboard();
   const short = useWindowDimensions().height < 720;
+  const low = short || keyboard;
+  const logo = low ? 148 : 240;
   return (
     <KeyboardRoom
       above={top}
       style={[s.grow, { backgroundColor: colors.splash }]}
     >
-      <FormScroll contentStyle={s.page}>
-        <Text
-          variant="headlineSmall"
-          style={[s.title, { color: colors.onSplash }]}
-          accessibilityRole="header"
-        >
-          Thiết lập tài khoản
-        </Text>
-        <Total bare label="Tổng số dư" amount={Number(cash) + Number(online)} />
+      <FormScroll contentStyle={[s.page, short && s.tight]}>
+        <Card strong style={[s.total, { minHeight: low ? 120 : 240 }]}>
+          <View
+            pointerEvents="none"
+            style={{
+              position: 'absolute',
+              right: logo * -0.3,
+              bottom: logo * -0.34,
+            }}
+          >
+            <Logo size={logo} />
+          </View>
+          <Note>Tổng số dư</Note>
+          <Amount
+            text={money(Number(cash) + Number(online))}
+            unit={22}
+            style={s.sum}
+            maxFontSizeMultiplier={1.15}
+            adjustsFontSizeToFit
+          />
+        </Card>
+        <View>
+          <Text
+            style={[s.title, { color: colors.onSplash }]}
+            accessibilityRole="header"
+          >
+            Thiết lập tài khoản
+          </Text>
+          <Text style={[s.why, { color: colors.onSplashMuted }]}>
+            Nhập số tiền bạn đang có
+          </Text>
+        </View>
         <View style={s.wallets}>
           <WalletField
             look={walletLook('Tiền mặt')}
@@ -135,11 +163,11 @@ export function CreateWallet({
       <View
         style={[
           s.footer,
-          // Where the button of the sign-in page is, above its two lines.
-          { paddingBottom: keyboard ? 16 : bottom + (short ? 96 : 156) },
+          // Where the button of the sign-in page is, above the quiet one.
+          { paddingBottom: keyboard ? 16 : bottom + (short ? 24 : 120) },
         ]}
       >
-        <Button title="Hoàn tất" onPress={done} />
+        <Button kind="strong" title="Hoàn tất" onPress={done} />
       </View>
     </KeyboardRoom>
   );
@@ -152,27 +180,34 @@ const s = StyleSheet.create({
     width: '100%',
     maxWidth: 528,
     alignSelf: 'center',
-    justifyContent: 'center',
     gap: 24,
     paddingVertical: 16,
     paddingHorizontal: 16,
   },
-  title: { textAlign: 'center' },
-  wallets: { gap: 16 },
+  // A short phone shows both accounts above the button.
+  tight: { gap: 16, paddingVertical: 8 },
+  total: {
+    marginHorizontal: 0,
+    marginVertical: 0,
+    gap: 4,
+  },
+  sum: { fontSize: 36, lineHeight: 44 },
+  title: { marginBottom: 8, fontSize: 32, lineHeight: 40 },
+  why: { fontSize: 18, lineHeight: 26 },
+  wallets: { gap: 12 },
   field: {
-    minHeight: 56,
+    minHeight: 72,
     flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 1,
-    borderRadius: 4,
-    paddingHorizontal: 15,
+    borderWidth: 2,
+    borderRadius: 20,
+    paddingLeft: 14,
+    paddingRight: 18,
   },
-  // One dp less inside for the thicker line, so nothing moves.
-  focused: { borderWidth: 2, paddingHorizontal: 14 },
-  name: { flexShrink: 1, marginLeft: 16 },
+  name: { flexShrink: 1, marginLeft: 16, fontSize: 18, lineHeight: 26 },
   amount: {
     flex: 1,
-    height: 54,
+    height: 68,
     padding: 0,
     textAlign: 'right',
     fontFamily: 'sans-serif-medium',

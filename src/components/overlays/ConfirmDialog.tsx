@@ -7,7 +7,7 @@ import { useAppTheme } from '../../theme';
 import { T } from '../text/T';
 import { Button } from '../buttons/Button';
 
-/** A question under its icon, with a red button when something is deleted. */
+/** A question under its icon and two wide buttons; the second is red when something is deleted. */
 export default function ConfirmDialog({
   title,
   look,
@@ -35,19 +35,26 @@ export default function ConfirmDialog({
       icon={<RoundIcon {...look} size={48} />}
       actions={
         <>
-          <Button kind="text" title={stay} onPress={cancel} />
           <Button
-            kind={danger ? 'danger' : 'text'}
+            big
+            kind="text"
+            title={stay}
+            onPress={cancel}
+            style={[s.button, { backgroundColor: colors.iconGround }]}
+          />
+          <Button
+            big
+            kind={danger ? 'danger' : 'main'}
             title={action}
             onPress={confirm}
-            style={danger && s.delete}
+            style={s.button}
           />
         </>
       }
     >
       {!!message && (
         <View style={s.message}>
-          <T mid size={14} color={colors.onSurfaceVariant}>
+          <T mid color={colors.onSurfaceVariant}>
             {message}
           </T>
         </View>
@@ -57,5 +64,5 @@ export default function ConfirmDialog({
 }
 const s = StyleSheet.create({
   message: { paddingHorizontal: 24 },
-  delete: { marginLeft: 8, marginRight: 12 },
+  button: { flex: 1, minHeight: 52, borderRadius: 26, paddingHorizontal: 12 },
 });

@@ -4,9 +4,11 @@
  * layers differ by their ground or a thin line, never by a shadow.
  */
 export const lightColors = {
-  /** The logo's green, dark enough to read: the main button and what is chosen. */
-  primary: '#256A47',
+  /** The main button and what is chosen: black, or white on the dark theme. */
+  primary: '#1F1F1F',
   onPrimary: '#FFFFFF',
+  /** Money that came in. */
+  income: '#256A47',
   error: '#B3261E',
   onError: '#FFFFFF',
   /** Dialogs, sheets and the side menu. */
@@ -37,8 +39,9 @@ export const lightColors = {
   menuScrim: '#00000066',
 };
 export const darkColors: typeof lightColors = {
-  primary: '#A9F1C6',
-  onPrimary: '#0B1F14',
+  primary: '#FFFFFF',
+  onPrimary: '#000000',
+  income: '#A9F1C6',
   error: '#F2B8B5',
   onError: '#601410',
   surface: '#1E1E1E',
@@ -72,14 +75,6 @@ export const google = {
   ground: '#FFFFFF',
   line: '#747775',
   text: '#1F1F1F',
-};
-
-/** The + button and what it opens, in the colours of Drive's, the same in both themes. */
-export const recordButton = {
-  fill: '#A9F1C6',
-  ink: '#0B1F14',
-  close: '#256A47',
-  closeInk: '#FFFFFF',
 };
 
 /** Icons of the message bar, which is dark on the light theme and white on the dark one. */

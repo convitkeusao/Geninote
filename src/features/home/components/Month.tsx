@@ -79,7 +79,7 @@ function Tile({
           text={money(value)}
           adjustsFontSizeToFit
           maxFontSizeMultiplier={1.15}
-          variant="titleMedium"
+          variant="heading"
         />
         <ProgressBar value={part} color={color} />
       </View>
@@ -89,7 +89,7 @@ function Tile({
 
 const s = StyleSheet.create({
   tiles: { flexDirection: 'row', gap: 8, marginHorizontal: 16 },
-  tile: { flex: 1, marginHorizontal: 0 },
+  tile: { flex: 1, marginHorizontal: 0, paddingVertical: 20 },
   body: { gap: 8 },
   title: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   grow: { flex: 1 },

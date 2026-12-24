@@ -122,7 +122,9 @@ async function start(data: Data) {
   await act(async () => {
     app = create(<App />);
   });
-  await wait();
+  // The splash picture comes first.
+  expect(texts()).toEqual([]);
+  await wait(1600);
 }
 /** Presses what carries this label, or else this text. */
 async function press(name: string) {
@@ -466,7 +468,7 @@ test('đang nhập dở thì hỏi trước khi thoát', async () => {
 
 test('người mới: tạo ví xong là vào thẳng Tổng quan', async () => {
   await start(initial);
-  see('Đăng nhập', 'để sao lưu dữ liệu Addon GeniNote');
+  see('Đăng nhập', 'để sao lưu dữ liệu lên Google Drive');
   await go('Bỏ qua');
   await type(0, '500000');
   await go('Hoàn tất');

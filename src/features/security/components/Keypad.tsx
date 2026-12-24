@@ -3,10 +3,6 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Tap } from '../../../components';
 import { Delete } from '../../../components/icons/icons';
 import { center, font, row, useAppTheme } from '../../../theme';
-import { logo } from '../../../theme/colors';
-
-/** Each digit typed fills its dot in one of the logo's colours. */
-const dotColors = [logo.left[0], logo.fold[0], logo.right[0], logo.left[2]];
 
 /** How many digits are in; a wrong PIN turns them red. */
 export function PinDots({
@@ -26,13 +22,16 @@ export function PinDots({
       accessibilityLabel={`Đã nhập ${count} trên 4 chữ số`}
       style={[s.dots, short && s.close]}
     >
-      {dotColors.map((color, i) => (
+      {[0, 1, 2, 3].map(i => (
         <View
-          key={color}
+          key={i}
           style={[
             s.dot,
             i < count
-              ? { backgroundColor: color, borderColor: color }
+              ? {
+                  backgroundColor: colors.onSplash,
+                  borderColor: colors.onSplash,
+                }
               : {
                   borderColor: error ? colors.error : colors.outline,
                 },

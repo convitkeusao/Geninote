@@ -6,7 +6,6 @@ import {
   Chip,
   Chips,
   EmptyState,
-  Fab,
   Header,
   MeterRow,
   Note,
@@ -14,7 +13,7 @@ import {
   ProgressBar,
   Total,
 } from '../../../components';
-import { ChevronDown } from '../../../components/icons/icons';
+import { ChevronDown, Plus } from '../../../components/icons/icons';
 import { pickMonth } from '../../../components/overlays/Overlays';
 import { Budget, Data, labels, monthName, spent } from '../../../domain/domain';
 import { deriveBudgetSummary } from '../../../domain/finance';
@@ -45,7 +44,11 @@ export default function Budgets({
   const over = total > max;
   return (
     <>
-      <Header title="Ngân sách" back={back} />
+      <Header
+        title="Ngân sách"
+        back={back}
+        actions={[{ icon: Plus, label: 'Thêm ngân sách', onPress: add }]}
+      />
       <Chips>
         <Chip
           label={monthName(date, today)}
@@ -53,7 +56,7 @@ export default function Budgets({
           onPress={() => pickMonth(date, setDate)}
         />
       </Chips>
-      <PageScroll fab>
+      <PageScroll>
         {!max ? (
           <EmptyState chips title="Chưa có ngân sách" />
         ) : (
@@ -85,7 +88,6 @@ export default function Budgets({
           </>
         )}
       </PageScroll>
-      <Fab label="Thêm ngân sách" onPress={add} />
     </>
   );
 }

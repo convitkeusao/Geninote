@@ -3,13 +3,13 @@ import React from 'react';
 import {
   Card,
   EmptyState,
-  Fab,
   Header,
   MeterRow,
   PageScroll,
   Total,
   walletLook,
 } from '../../../components';
+import { Plus } from '../../../components/icons/icons';
 import { Data, Wallet, balance, fmt, money } from '../../../domain/domain';
 import { goalDue, goalPlan } from '../utils/goalPlan';
 
@@ -34,8 +34,12 @@ export function Goals({
     .sort((a, b) => order(a).localeCompare(order(b)));
   return (
     <>
-      <Header title="Mục tiêu" back={back} />
-      <PageScroll fab>
+      <Header
+        title="Mục tiêu"
+        back={back}
+        actions={[{ icon: Plus, label: 'Thêm mục tiêu', onPress: add }]}
+      />
+      <PageScroll>
         {!goals.length ? (
           <EmptyState title="Chưa có mục tiêu nào" />
         ) : (
@@ -71,7 +75,6 @@ export function Goals({
           </>
         )}
       </PageScroll>
-      <Fab label="Thêm mục tiêu" onPress={add} />
     </>
   );
 }

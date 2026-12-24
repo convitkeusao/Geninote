@@ -19,11 +19,19 @@ const type = (fontSize: number, lineHeight: number, medium = false) => ({
   lineHeight,
   letterSpacing: 0,
 });
-/** The sizes of Material 3 the app keeps to. */
+/** Every size of words the app keeps to. */
 export const fonts = {
   default: { ...font(), letterSpacing: 0 },
+  /** The amount of a form or of one transaction, and that in the strong card. */
+  displayMedium: type(40, 48),
+  displaySmall: type(36, 44),
+  headlineLarge: type(32, 40),
+  /** The title of a page. */
+  headlineMedium: type(28, 36),
   headlineSmall: type(24, 32),
   titleLarge: type(22, 28),
+  /** Over a part of a page. */
+  heading: type(20, 28, true),
   titleMedium: type(16, 24, true),
   bodyLarge: type(16, 24),
   bodyMedium: type(14, 20),
@@ -53,13 +61,15 @@ export const useAppTheme = () => useContext(ThemeContext);
 
 export const componentSize = {
   button: 40,
+  /** "Lưu", at the bottom of a form. */
+  strongButton: 68,
   /** A list row with one line, and with two. */
   row: 56,
   tallRow: 72,
   tabBar: 80,
   rail: 80,
   drawer: 300,
-  fab: 56,
+  fab: 64,
 };
 export const row: ViewStyle = {
   flexDirection: 'row',

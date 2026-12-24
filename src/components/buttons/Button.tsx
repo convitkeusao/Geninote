@@ -16,30 +16,36 @@ export function Button({
   kind = 'main',
   busy = false,
   off = false,
+  big = false,
   style,
 }: {
   title: string;
   onPress: () => void;
   /**
    * main: the one of the page; outline: beside others; soft: the same in the strong card;
-   * text: in a dialog; quiet: the way around the main one; danger: deletes.
+   * text: in a dialog; quiet: the way around the main one; danger: deletes;
+   * strong: the large one at the bottom of a form or of the first pages.
    */
-  kind?: 'main' | 'outline' | 'text' | 'soft' | 'quiet' | 'danger';
+  kind?: 'main' | 'outline' | 'text' | 'soft' | 'quiet' | 'danger' | 'strong';
   /** Working: it keeps its look but cannot be pressed. */
   busy?: boolean;
   /** Cannot be pressed now, and looks faint. */
   off?: boolean;
+  /** Larger words. */
+  big?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
   const { colors } = useAppTheme();
   const [ink, ground] = {
     main: [colors.onPrimary, colors.primary],
-    outline: [colors.primary],
-    text: [colors.primary],
+    outline: [colors.onSplash],
+    text: [colors.onSplash],
     soft: [colors.onSplash],
     quiet: [colors.onSplashMuted],
     danger: [colors.onError, colors.error],
+    strong: [colors.onPrimary, colors.primary],
   }[kind];
+  const strong = kind === 'strong';
   const lined = kind === 'outline' || kind === 'soft';
   const color = off ? colors.onDisabled : ink;
   return (
@@ -56,11 +62,16 @@ export function Button({
         ground
           ? { backgroundColor: off ? colors.disabled : ground }
           : !lined && s.bare,
+        strong && s.strong,
         style,
       ]}
     >
-      {busy && <ActivityIndicator size={16} color={color} />}
-      <Text variant="labelLarge" numberOfLines={1} style={[s.label, { color }]}>
+      {busy && <ActivityIndicator size={strong ? 24 : 16} color={color} />}
+      <Text
+        variant={big ? 'titleMedium' : 'labelLarge'}
+        numberOfLines={1}
+        style={[s.label, strong && s.strongLabel, { color }]}
+      >
         {title}
       </Text>
     </Press>
@@ -79,5 +90,11 @@ const s = StyleSheet.create({
     paddingHorizontal: 24,
   },
   bare: { paddingHorizontal: 12 },
+  strong: {
+    minHeight: componentSize.strongButton,
+    borderRadius: componentSize.strongButton / 2,
+    gap: 12,
+  },
   label: { flexShrink: 1 },
+  strongLabel: { fontSize: 18, lineHeight: 26 },
 });

@@ -12,7 +12,6 @@ import {
 } from '../../components/icons/icons';
 import { useWindowClass } from '../../hooks/useWindowClass';
 import { center, componentSize, row, useAppTheme } from '../../theme';
-import { recordButton } from '../../theme/colors';
 import { fabPlace } from './TabBar';
 
 /**
@@ -41,6 +40,7 @@ export function RecordMenu({
     ['Ghi khoản nợ', Handshake, debt],
   ];
   const Glyph = open ? X : Plus;
+  const ground = { backgroundColor: colors.primary };
   return (
     <View
       pointerEvents="box-none"
@@ -75,12 +75,9 @@ export function RecordMenu({
           open ? 'Đóng menu ghi giao dịch' : 'Mở menu ghi giao dịch'
         }
         onPress={() => setOpen(!open)}
-        style={[s.fab, open && s.close]}
+        style={[s.fab, ground]}
       >
-        <Glyph
-          size={24}
-          color={open ? recordButton.closeInk : recordButton.ink}
-        />
+        <Glyph size={24} color={colors.onPrimary} />
       </Press>
       {open && (
         <Fade style={[compact ? s.low : s.high, s.items]}>
@@ -92,14 +89,14 @@ export function RecordMenu({
                 setOpen(false);
                 run();
               }}
-              style={s.item}
+              style={[s.item, ground]}
             >
-              <Icon size={24} color={recordButton.ink} />
+              <Icon size={24} color={colors.onPrimary} />
               <Text
                 variant="titleMedium"
                 // Else Android may drop the last word when the text is enlarged.
                 textBreakStrategy="simple"
-                style={{ color: recordButton.ink }}
+                style={{ color: colors.onPrimary }}
               >
                 {label}
               </Text>
@@ -126,14 +123,11 @@ const s = StyleSheet.create({
     borderRadius: 28,
     paddingLeft: 20,
     paddingRight: 24,
-    backgroundColor: recordButton.fill,
   },
   fab: {
     ...center,
     width: componentSize.fab,
     height: componentSize.fab,
-    borderRadius: 16,
-    backgroundColor: recordButton.fill,
+    borderRadius: componentSize.fab / 2,
   },
-  close: { backgroundColor: recordButton.close },
 });

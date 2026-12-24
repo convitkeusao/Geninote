@@ -136,6 +136,10 @@ class PinModule(private val ctx: ReactApplicationContext): ReactContextBaseJavaM
     @ReactMethod
     fun keepTheme(value: String) { look.edit().putString("theme", value).apply() }
 
+    /** Milliseconds the window has been open; the splash picture has shown for as long. */
+    @ReactMethod(isBlockingSynchronousMethod = true)
+    fun openFor(): Double = (SystemClock.elapsedRealtime() - MainActivity.opened).toDouble()
+
     /** The first screen is there: the splash picture behind the app gives way to a plain colour. */
     @ReactMethod
     fun started() = UiThreadUtil.runOnUiThread {

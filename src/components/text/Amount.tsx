@@ -19,7 +19,7 @@ export function Amount({ text, unit = 14, late, style, ...rest }: Props) {
   const color = late
     ? colors.error
     : text.startsWith('+')
-    ? colors.primary
+    ? colors.income
     : colors.onSplash;
   return (
     <Text

@@ -1,15 +1,15 @@
 import React from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import { componentSize } from '../../theme';
+import { useAppTheme } from '../../theme';
 import { google } from '../../theme/colors';
 import { Text } from '../text/Text';
 import { Press } from '../buttons/Press';
 
 /** The Google "G", from Google's own file; its colours must not change. */
-function GoogleLogo() {
+function GoogleLogo({ size }: { size: number }) {
   return (
-    <Svg width={20} height={20} viewBox="0 0 118 120">
+    <Svg width={size} height={size} viewBox="0 0 118 120">
       <Path
         fill={google.blue}
         d="M117.6,61.3636364 C117.6,57.1090909 117.218182,53.0181818 116.509091,49.0909091 L60,49.0909091 L60,72.3 L92.2909091,72.3 C90.9,79.8 86.6727273,86.1545455 80.3181818,90.4090909 L80.3181818,105.463636 L99.7090909,105.463636 C111.054545,95.0181818 117.6,79.6363636 117.6,61.3636364 Z"
@@ -33,26 +33,38 @@ function GoogleLogo() {
 /** Google's own button, to link an account. */
 export function GoogleButton({
   busy,
+  strong,
   onPress,
 }: {
   busy: boolean;
+  /** Large, black on a white page and white on a black one: the main button of sign-in. */
+  strong?: boolean;
   onPress: () => void;
 }) {
+  const { colors } = useAppTheme();
+  const ink = strong ? colors.splash : google.text;
+  const size = strong ? 28 : 20;
   return (
     <Press
       onPress={onPress}
       disabled={busy}
       accessibilityRole="button"
       accessibilityState={{ busy, disabled: busy }}
-      style={s.google}
+      style={[
+        s.google,
+        strong && [s.strong, { backgroundColor: colors.onSplash }],
+      ]}
     >
-      <View style={s.googleRow}>
+      <View style={[s.googleRow, strong && s.strongRow]}>
         {busy ? (
-          <ActivityIndicator size={20} color={google.text} />
+          <ActivityIndicator size={size} color={ink} />
         ) : (
-          <GoogleLogo />
+          <GoogleLogo size={size} />
         )}
-        <Text variant="labelLarge" style={s.googleLabel}>
+        <Text
+          variant="titleMedium"
+          style={[{ color: ink }, strong && s.strongLabel]}
+        >
           {busy ? 'Đang kết nối…' : 'Tiếp tục với Google'}
         </Text>
       </View>
@@ -62,12 +74,13 @@ export function GoogleButton({
 
 const s = StyleSheet.create({
   google: {
-    minHeight: componentSize.button,
-    borderRadius: 20,
+    minHeight: 56,
+    borderRadius: 28,
     borderWidth: 1,
     borderColor: google.line,
     backgroundColor: google.ground,
   },
+  strong: { minHeight: 68, borderRadius: 34, borderWidth: 0 },
   googleRow: {
     flex: 1,
     flexDirection: 'row',
@@ -75,5 +88,6 @@ const s = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
   },
-  googleLabel: { color: google.text },
+  strongRow: { gap: 12 },
+  strongLabel: { fontSize: 18, lineHeight: 26 },
 });

@@ -43,8 +43,10 @@ export function Form({
         ]}
       >
         <Button
+          kind="strong"
           title="Lưu"
           off={!ready}
+          style={keyboard && s.low}
           onPress={() => {
             Keyboard.dismiss();
             save();
@@ -64,6 +66,8 @@ const s = StyleSheet.create({
     paddingTop: 8,
     paddingHorizontal: 16,
   },
+  // Leaves more of the form to see while typing.
+  low: { minHeight: 52 },
   page: {
     gap: 16,
     paddingBottom: 16,

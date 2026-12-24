@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing } from 'react-native';
 
 let still = false;
@@ -9,17 +9,14 @@ AccessibilityInfo.isReduceMotionEnabled?.()
   .catch(() => {});
 
 /**
- * Runs from 0 to 1 once, and again only when "id" changes. Drawn by Android itself, so it
+ * Runs from 0 to 1 once. Drawn by Android itself, so it
  * stays smooth while a page loads. Stays at 1 when animations are turned off on the phone.
  */
 export function useProgress({
-  id,
   duration = 180,
   delay = 0,
-}: { id?: string | number; duration?: number; delay?: number } = {}) {
-  // A new value, not a reset one: the first frame is already at the start.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const value = useMemo(() => new Animated.Value(still ? 1 : 0), [id]);
+}: { duration?: number; delay?: number } = {}) {
+  const [value] = useState(() => new Animated.Value(still ? 1 : 0));
   useEffect(() => {
     if (still) return;
     const animation = Animated.timing(value, {

@@ -4,12 +4,12 @@ import {
   Chip,
   Chips,
   EmptyState,
-  Fab,
   Header,
   ItemList,
   PageScroll,
   Total,
 } from '../../../components';
+import { Plus } from '../../../components/icons/icons';
 import { Data, Wallet, dueText, money } from '../../../domain/domain';
 import { debtSides, dueLine, isLate, owed } from '../utils/debtLabels';
 import type { DebtKind } from '../utils/debts';
@@ -40,7 +40,11 @@ export function DebtBook({
   const lent = side === 'lent';
   return (
     <>
-      <Header title="Sổ nợ" back={back} />
+      <Header
+        title="Sổ nợ"
+        back={back}
+        actions={[{ icon: Plus, label: 'Thêm khoản nợ', onPress: add }]}
+      />
       <Chips>
         {debtSides.map(([key, label]) => (
           <Chip
@@ -51,7 +55,7 @@ export function DebtBook({
           />
         ))}
       </Chips>
-      <PageScroll fab>
+      <PageScroll>
         {!people.length ? (
           <EmptyState
             chips
@@ -81,7 +85,6 @@ export function DebtBook({
           </>
         )}
       </PageScroll>
-      <Fab label="Thêm khoản nợ" onPress={add} />
     </>
   );
 }

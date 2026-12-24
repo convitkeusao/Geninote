@@ -201,7 +201,7 @@ const s = StyleSheet.create({
   },
   label: { ...fonts.labelLarge, textAlign: 'center' },
   title: {
-    ...fonts.headlineSmall,
+    ...fonts.headlineLarge,
     marginTop: 16,
     textAlign: 'center',
   },

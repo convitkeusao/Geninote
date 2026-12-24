@@ -136,7 +136,7 @@ export default function Home(p: Props) {
 
 const s = StyleSheet.create({
   avatar: { marginRight: 12, borderRadius: 20 },
-  accounts: { alignSelf: 'flex-start', marginTop: 12 },
+  accounts: { alignSelf: 'flex-start', marginTop: 16 },
   columns: { flexDirection: 'row' },
   column: { flex: 1 },
 });

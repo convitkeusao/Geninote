@@ -1,7 +1,6 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Fade } from '../components';
 import OverlayHost from '../components/overlays/Overlays';
 import { useWindowClass } from '../hooks/useWindowClass';
 import { componentSize, useAppTheme } from '../theme';
@@ -11,9 +10,6 @@ import { EditForm } from './pages/EditForm';
 import { WelcomeSteps } from './pages/WelcomeSteps';
 import { Tabs } from './pages/Tabs';
 import type { Screen } from './types';
-
-/** Pages with a + button at the bottom. */
-const lists: Screen[] = ['Ngân sách', 'Sổ nợ', 'Mục tiêu'];
 
 /** Picks what fills the screen: welcome, a form or the tabs with their pages. */
 export default function Main({
@@ -34,7 +30,7 @@ export default function Main({
   const go = (to: Screen) =>
     to === 'Ngân sách' ? app.openBudgets() : app.go(to);
   const compact = useWindowClass() === 'compact';
-  // What fills the screen now; a change of it is animated.
+  // What fills the screen now.
   const place = !d.ready
     ? 'start' + app.intro + (app.backup.found ? 'found' : '')
     : stack.length + (screen ?? '') + (edit?.type ?? '');
@@ -51,15 +47,14 @@ export default function Main({
           paddingTop: inset.top,
         }}
       >
-        <Fade id={place} style={s.fill}>
-          {!d.ready ? (
-            <WelcomeSteps app={app} />
-          ) : edit ? (
-            <EditForm app={app} edit={edit} />
-          ) : (
-            <Tabs app={app} pin={pin} fab={fab} go={go} />
-          )}
-        </Fade>
+        {/* Swapped at once: fading a page in would leave the screen blank for a moment. */}
+        {!d.ready ? (
+          <WelcomeSteps app={app} />
+        ) : edit ? (
+          <EditForm app={app} edit={edit} />
+        ) : (
+          <Tabs app={app} pin={pin} fab={fab} go={go} />
+        )}
       </View>
       {menu && !locked && <SideMenu close={() => app.setMenu(false)} go={go} />}
       <OverlayHost
@@ -67,14 +62,10 @@ export default function Main({
         above={
           // Above the button of a form; other pages have none at the bottom.
           !d.ready || edit || screen === 'Chuyển tiền'
-            ? componentSize.button + 40
+            ? componentSize.strongButton + 40
             : app.keyboard
             ? 0
-            : screen
-            ? lists.includes(screen)
-              ? componentSize.fab + 16
-              : 0
-            : compact
+            : !screen && compact
             ? componentSize.tabBar + (fab ? componentSize.fab + 16 : 0)
             : 0
         }
@@ -82,5 +73,3 @@ export default function Main({
     </>
   );
 }
-
-const s = StyleSheet.create({ fill: { flex: 1 } });

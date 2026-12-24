@@ -27,6 +27,7 @@ export function Card({
   const box = [
     s.card,
     !list && s.body,
+    strong && s.strong,
     { backgroundColor: strong ? colors.onSplash : colors.card },
     style,
   ];
@@ -53,8 +54,9 @@ const s = StyleSheet.create({
   card: {
     marginHorizontal: 16,
     marginVertical: 8,
-    borderRadius: 12,
+    borderRadius: 24,
     overflow: 'hidden',
   },
   body: { padding: 16, gap: 16 },
+  strong: { padding: 24, borderRadius: 28 },
 });

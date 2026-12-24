@@ -33,9 +33,9 @@ export function Hero({
       </Text>
       <Amount
         text={amount}
-        unit={16}
+        unit={24}
         late={late}
-        variant="headlineSmall"
+        variant="displayMedium"
         adjustsFontSizeToFit
       />
       {children}

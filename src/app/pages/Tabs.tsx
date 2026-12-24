@@ -6,7 +6,7 @@ import {
   type NativeSyntheticEvent,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Fade, PageScrollContext } from '../../components';
+import { PageScrollContext } from '../../components';
 import type { AppModel } from '../hooks/useAppModel';
 import { useWindowClass } from '../../hooks/useWindowClass';
 import { RecordMenu } from '../navigation/RecordMenu';
@@ -31,7 +31,7 @@ export function Tabs({
   const inset = useSafeAreaInsets();
   const size = useWindowClass();
   const compact = size === 'compact';
-  const paddingBottom = screen || !compact ? inset.bottom + 24 : fab ? 88 : 24;
+  const paddingBottom = screen || !compact ? inset.bottom + 24 : fab ? 96 : 24;
   const onScroll = ({
     nativeEvent: view,
   }: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -48,8 +48,7 @@ export function Tabs({
       style={[s.fill, { flexDirection: compact ? 'column' : 'row-reverse' }]}
     >
       <View style={s.fill}>
-        {/* A new view for each tab: a kept one shows for a moment before it fades in. */}
-        <Fade key={tab} style={s.fill}>
+        <View key={tab} style={s.fill}>
           <View
             style={[
               s.page,
@@ -68,7 +67,7 @@ export function Tabs({
               <Page app={app} pin={pin} />
             </PageScrollContext.Provider>
           </View>
-        </Fade>
+        </View>
       </View>
       {!screen && !keyboard && (
         <TabBar

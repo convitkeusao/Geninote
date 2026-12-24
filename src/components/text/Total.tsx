@@ -12,7 +12,6 @@ export function Total({
   label,
   amount,
   late,
-  bare,
   logo,
   children,
 }: {
@@ -20,44 +19,41 @@ export function Total({
   amount: number;
   /** Over the limit. */
   late?: boolean;
-  /** Without the card, in the middle of the page. */
-  bare?: boolean;
   /** The app's logo, large and cut off, in the corner. */
   logo?: boolean;
   children?: React.ReactNode;
 }) {
-  const body = (
-    <View style={[s.total, bare && s.bare]}>
-      <Note>{label}</Note>
-      <Amount
-        text={money(amount)}
-        unit={16}
-        variant="headlineSmall"
-        late={late}
-        maxFontSizeMultiplier={1.15}
-        adjustsFontSizeToFit
-      />
-      {children}
-    </View>
-  );
-  if (bare) return body;
   return (
     <Card strong>
       {logo && (
         <View style={s.logo} pointerEvents="none">
-          <Logo size={148} />
+          <Logo size={200} />
         </View>
       )}
-      {body}
+      <View style={s.total}>
+        <Note big>{label}</Note>
+        <Amount
+          text={money(amount)}
+          unit={22}
+          variant="displaySmall"
+          late={late}
+          maxFontSizeMultiplier={1.15}
+          adjustsFontSizeToFit
+        />
+        {children}
+      </View>
     </Card>
   );
 }
 
-/** The grey line under the amount. */
-export function Note({ children }: { children: string }) {
+/** A grey line in the card: "big" over the amount, else under it. */
+export function Note({ big, children }: { big?: boolean; children: string }) {
   const { colors } = useAppTheme();
   return (
-    <Text variant="bodyMedium" style={{ color: colors.onSplashMuted }}>
+    <Text
+      variant={big ? 'bodyLarge' : 'bodyMedium'}
+      style={{ color: colors.onSplashMuted }}
+    >
       {children}
     </Text>
   );
@@ -68,7 +64,7 @@ export function Heading({ title }: { title: string }) {
   const { colors } = useAppTheme();
   return (
     <Text
-      variant="titleMedium"
+      variant="heading"
       accessibilityRole="header"
       style={[s.heading, { color: colors.onSplash }]}
     >
@@ -78,8 +74,7 @@ export function Heading({ title }: { title: string }) {
 }
 
 const s = StyleSheet.create({
-  total: { gap: 4 },
-  bare: { alignItems: 'center', paddingVertical: 12 },
-  logo: { position: 'absolute', right: -36, bottom: -76 },
+  total: { gap: 8 },
+  logo: { position: 'absolute', right: -48, bottom: -98 },
   heading: { marginTop: 16, marginHorizontal: 16 },
 });

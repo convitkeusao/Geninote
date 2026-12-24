@@ -2,17 +2,17 @@ import React from 'react';
 import { Animated, type StyleProp, type ViewStyle } from 'react-native';
 import { useProgress } from '../../hooks/motion';
 
-/** Fades its children in once, and again when "id" changes. The children are not made anew. */
+/** Fades its children in once. */
 export function Fade({
-  id,
+  delay,
   style,
   children,
 }: {
-  id?: string | number;
+  delay?: number;
   style?: StyleProp<ViewStyle>;
   children?: React.ReactNode;
 }) {
-  const opacity = useProgress({ id });
+  const opacity = useProgress({ delay });
   return (
     <Animated.View
       // Faded as one picture, not piece by piece.

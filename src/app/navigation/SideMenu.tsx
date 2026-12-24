@@ -124,8 +124,8 @@ const s = StyleSheet.create({
   panel: {
     position: 'absolute',
     left: 0,
-    borderTopRightRadius: 16,
-    borderBottomRightRadius: 16,
+    borderTopRightRadius: 28,
+    borderBottomRightRadius: 28,
     overflow: 'hidden',
   },
   name: { height: 64, justifyContent: 'center', paddingHorizontal: 28 },

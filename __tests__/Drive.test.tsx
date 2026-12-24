@@ -187,7 +187,7 @@ test('trang dữ liệu cũ: hiện bản sao lưu, hai nút đúng việc, khó
   await act(async () => button('Bắt đầu mới').props.onPress());
   expect(fresh).toHaveBeenCalledTimes(1);
   await act(async () => tree.update(page(true)));
-  expect(button('Khôi phục').findByType(Press).props.disabled).toBe(true);
+  expect(button('Đang khôi phục…').findByType(Press).props.disabled).toBe(true);
   expect(button('Bắt đầu mới').findByType(Press).props.disabled).toBe(true);
   await act(async () => tree.unmount());
 });

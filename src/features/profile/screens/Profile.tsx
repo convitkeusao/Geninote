@@ -67,10 +67,12 @@ export default function Profile(p: {
             </Text>
           ) : account ? (
             <Button
+              big
               kind="outline"
               title="Hủy liên kết"
               off={google.busy}
               onPress={google.disconnect}
+              style={s.unlink}
             />
           ) : (
             <GoogleButton busy={google.busy} onPress={google.connect} />
@@ -118,6 +120,7 @@ export default function Profile(p: {
 const s = StyleSheet.create({
   person: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   words: { flex: 1 },
+  unlink: { minHeight: 56, borderRadius: 28 },
   drive: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   // The words end where the button above ends.
   actions: {

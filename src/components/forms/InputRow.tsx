@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { StyleSheet, TextInput } from 'react-native';
-import { componentSize, fonts, useAppTheme } from '../../theme';
+import { font, fonts, useAppTheme } from '../../theme';
 import { Field } from './Field';
 
 /** A field that is typed in. */
@@ -35,7 +35,12 @@ export function InputRow({
         selectionColor={colors.selection}
         accessibilityLabel={label}
         maxLength={maxLength}
-        style={[s.input, { color: colors.onSplash }]}
+        style={[
+          s.input,
+          !!value && s.filled,
+          !!children && s.close,
+          { color: colors.onSplash },
+        ]}
       />
       {children}
     </Field>
@@ -48,8 +53,12 @@ const s = StyleSheet.create({
     // Android cuts marks above and below when the line height is set here.
     lineHeight: undefined,
     flex: 1,
-    minHeight: componentSize.row - 2,
+    minHeight: 60,
     padding: 0,
-    paddingRight: 15,
+    paddingRight: 18,
+    textAlign: 'right',
   },
+  filled: font(true),
+  // What comes after has a margin of its own.
+  close: { marginRight: -16, paddingRight: 0 },
 });

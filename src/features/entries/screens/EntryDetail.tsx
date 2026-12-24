@@ -134,6 +134,6 @@ export function TransferDetail({
 }
 
 const s = StyleSheet.create({
-  photo: { marginTop: 8, marginHorizontal: 16, borderRadius: 12 },
-  image: { width: '100%', height: 220, borderRadius: 12 },
+  photo: { marginTop: 8, marginHorizontal: 16, borderRadius: 24 },
+  image: { width: '100%', height: 220, borderRadius: 24 },
 });

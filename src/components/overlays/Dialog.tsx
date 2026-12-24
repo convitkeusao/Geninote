@@ -6,7 +6,7 @@ import { useAppTheme } from '../../theme';
 import { scrim } from '../../theme/colors';
 import { Text } from '../text/Text';
 
-/** Material dialog: centred, 28dp corners, actions at the lower right. */
+/** Material dialog: centred, 28dp corners, actions at the lower right, or as wide as it under an icon. */
 export default function Dialog({
   title,
   headline,
@@ -50,7 +50,7 @@ export default function Dialog({
           </Text>
         </View>
         {children}
-        <View style={s.actions}>{actions}</View>
+        <View style={[s.actions, !!icon && s.wide]}>{actions}</View>
       </Fade>
     </View>
   );
@@ -75,4 +75,5 @@ const s = StyleSheet.create({
     justifyContent: 'flex-end',
     paddingHorizontal: 12,
   },
+  wide: { gap: 8, paddingTop: 8, paddingHorizontal: 24, paddingBottom: 8 },
 });

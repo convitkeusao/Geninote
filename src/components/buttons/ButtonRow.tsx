@@ -13,6 +13,7 @@ export function ButtonRow({
       {items.map(x => (
         <Button
           key={x.title}
+          big
           kind="outline"
           title={x.title}
           onPress={x.onPress}
@@ -30,5 +31,5 @@ const s = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 8,
   },
-  button: { flex: 1 },
+  button: { flex: 1, minHeight: 52, borderRadius: 26 },
 });

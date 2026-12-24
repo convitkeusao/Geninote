@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   NativeModules,
   StatusBar,
@@ -7,13 +7,17 @@ import {
   useColorScheme,
 } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { Button, T } from '../components';
+import { Button, Fade, T } from '../components';
 import { usePin } from '../features/security';
 import { center, darkTheme, lightTheme, ThemeProvider } from '../theme';
 import { useFinance } from './hooks/useFinance';
 import Main from './Main';
 
 const lock = NativeModules.FinanceLock;
+/** How long the splash picture stays, counted from the opening of the window. */
+const SPLASH_MS = 1500;
+/** The first screen is laid out unseen for this long, then fades in over the picture. */
+const SETTLE_MS = 250;
 
 export default function App() {
   return (
@@ -45,28 +49,49 @@ function Finance() {
   }, [known, chosen]);
   const dark = chosen === 'system' ? systemDark : chosen === 'dark';
   const theme = dark ? darkTheme : lightTheme;
-  // Until then nothing is drawn, and the splash picture of Android stays in view.
-  const started = pin.screen ? !pin.checking : known || failed;
+  const [splash, setSplash] = useState(true);
   useEffect(() => {
-    if (started) lock?.started?.();
+    const left = SPLASH_MS - SETTLE_MS - (lock?.openFor?.() ?? 0);
+    const timer = setTimeout(() => setSplash(false), Math.max(0, left));
+    return () => clearTimeout(timer);
+  }, []);
+  // Until then nothing is drawn, and the splash picture of Android stays in view.
+  const shown = useRef(false);
+  if (!splash && (pin.screen ? !pin.checking : known || failed))
+    shown.current = true;
+  const started = shown.current;
+  useEffect(() => {
+    if (!started) return;
+    // The picture goes only once the screen covers it, or there would be a blank moment.
+    const timer = setTimeout(() => lock?.started?.(), SETTLE_MS * 3);
+    return () => clearTimeout(timer);
   }, [started]);
   // The splash picture follows the phone, not the theme chosen in the app.
   const darkBehind = started ? dark : systemDark;
+  const opening = (
+    <View accessible accessibilityLabel="Đang mở" style={s.fill} />
+  );
   return (
     <ThemeProvider theme={theme}>
       <StatusBar barStyle={darkBehind ? 'light-content' : 'dark-content'} />
-      {data ? (
-        <Main {...finance} data={data} dark={dark} pin={pin} />
-      ) : pin.screen ? null : failed ? (
-        <View style={s.failed}>
-          <T>Không thể đọc dữ liệu. Bản lưu vẫn được giữ.</T>
-          <Button title="Thử lại" onPress={finance.load} />
-        </View>
+      {started ? (
+        <Fade delay={SETTLE_MS} style={s.fill}>
+          {data ? (
+            <Main {...finance} data={data} dark={dark} pin={pin} />
+          ) : pin.screen ? null : failed ? (
+            <View style={[s.failed, { backgroundColor: theme.colors.splash }]}>
+              <T>Không thể đọc dữ liệu. Bản lưu vẫn được giữ.</T>
+              <Button title="Thử lại" onPress={finance.load} />
+            </View>
+          ) : (
+            opening
+          )}
+          {pin.screen && !pin.checking && (
+            <View style={StyleSheet.absoluteFill}>{pin.screen}</View>
+          )}
+        </Fade>
       ) : (
-        <View accessible accessibilityLabel="Đang mở" style={s.loading} />
-      )}
-      {pin.screen && !pin.checking && (
-        <View style={StyleSheet.absoluteFill}>{pin.screen}</View>
+        opening
       )}
     </ThemeProvider>
   );
@@ -74,5 +99,5 @@ function Finance() {
 
 const s = StyleSheet.create({
   failed: { ...center, flex: 1, gap: 16 },
-  loading: { flex: 1 },
+  fill: { flex: 1 },
 });

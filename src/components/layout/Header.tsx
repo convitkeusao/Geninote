@@ -43,7 +43,7 @@ export function Header({
         ? button(closing ? X : BackArrow, closing ? 'Đóng' : 'Quay lại', back)
         : menu && button(Menu, 'Mở menu', menu)}
       <Text
-        variant="titleLarge"
+        variant="headlineMedium"
         maxFontSizeMultiplier={1.3}
         adjustsFontSizeToFit
         minimumFontScale={0.75}

@@ -74,9 +74,13 @@ export function AmountInput({
           cursorColor={colors.primary}
           selectionColor={colors.selection}
           accessibilityLabel={label}
-          style={[s.number, ink]}
+          style={[s.number, shown.length > 11 && s.long, ink]}
         />
-        <Text variant="headlineSmall" maxFontSizeMultiplier={1.15} style={ink}>
+        <Text
+          variant="headlineSmall"
+          maxFontSizeMultiplier={1.15}
+          style={[s.unit, ink]}
+        >
           đ
         </Text>
       </View>
@@ -85,7 +89,7 @@ export function AmountInput({
 }
 
 const s = StyleSheet.create({
-  area: { minHeight: 72, alignItems: 'center', justifyContent: 'center' },
+  area: { minHeight: 96, alignItems: 'center', justifyContent: 'center' },
   amount: {
     minHeight: 48,
     flexDirection: 'row',
@@ -94,5 +98,8 @@ const s = StyleSheet.create({
     gap: 8,
     paddingHorizontal: 16,
   },
-  number: { ...font(), fontSize: 24, padding: 0, textAlign: 'right' },
+  number: { ...font(), fontSize: 40, padding: 0, textAlign: 'right' },
+  // From a thousand million on it would not fit a small phone.
+  long: { fontSize: 28 },
+  unit: { marginTop: 8 },
 });

@@ -1,10 +1,10 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { componentSize, useAppTheme } from '../../theme';
+import { useAppTheme } from '../../theme';
 import { Press } from '../buttons/Press';
 import { Text } from '../text/Text';
 
-/** An outlined field: its name stands in the line, its value inside. Pressed, it opens a choice. */
+/** A grey box with its name before and its value at the end. Pressed, it opens a choice. */
 export function Field({
   label,
   value = '',
@@ -29,26 +29,24 @@ export function Field({
       accessible={!children}
       accessibilityRole={onPress ? 'button' : undefined}
       accessibilityLabel={children ? undefined : label + ', ' + shown}
-      style={[s.field, { borderColor: colors.outline }]}
+      style={[
+        s.field,
+        {
+          backgroundColor: colors.card,
+          borderColor: focused ? colors.primary : colors.card,
+        },
+      ]}
     >
-      {focused && <View style={[s.focus, { borderColor: colors.primary }]} />}
       <Text
-        variant="labelMedium"
-        numberOfLines={1}
-        maxFontSizeMultiplier={1.3}
-        style={[
-          s.label,
-          {
-            backgroundColor: colors.splash,
-            color: focused ? colors.primary : colors.onSplashMuted,
-          },
-        ]}
+        variant="bodyLarge"
+        textBreakStrategy="simple"
+        style={{ color: colors.onSplashMuted }}
       >
         {label}
       </Text>
       {children ?? (
         <Text
-          variant="bodyLarge"
+          variant={value ? 'titleMedium' : 'bodyLarge'}
           numberOfLines={1}
           style={[
             s.value,
@@ -68,25 +66,16 @@ export const Fields = ({ children }: { children: React.ReactNode }) => (
 );
 
 const s = StyleSheet.create({
-  fields: { gap: 16, paddingHorizontal: 16, paddingTop: 8 },
+  fields: { gap: 8, paddingHorizontal: 16 },
   field: {
-    minHeight: componentSize.row,
+    minHeight: 64,
     flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 1,
-    borderRadius: 4,
-    paddingLeft: 15,
-  },
-  // Over the thin line, so nothing moves.
-  focus: {
-    position: 'absolute',
-    top: -1,
-    right: -1,
-    bottom: -1,
-    left: -1,
+    gap: 16,
+    // Always there, so nothing moves when it is seen.
     borderWidth: 2,
-    borderRadius: 4,
+    borderRadius: 20,
+    paddingLeft: 18,
   },
-  label: { position: 'absolute', top: -9, left: 11, paddingHorizontal: 4 },
-  value: { flex: 1, paddingRight: 15 },
+  value: { flex: 1, paddingRight: 18, textAlign: 'right' },
 });
