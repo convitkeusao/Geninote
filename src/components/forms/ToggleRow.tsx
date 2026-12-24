@@ -8,15 +8,13 @@ export function ToggleRow({
   label,
   value,
   set,
-  last,
 }: {
   label: string;
   value: boolean;
   set: (value: boolean) => void;
-  last?: boolean;
 }) {
   return (
-    <InfoRow label={label} last={last}>
+    <InfoRow label={label}>
       <View style={s.end}>
         <Toggle label={label} value={value} onValueChange={() => set(!value)} />
       </View>

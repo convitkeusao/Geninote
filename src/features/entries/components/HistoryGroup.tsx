@@ -1,7 +1,6 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Text } from 'react-native-paper';
-import { categoryLook, ItemList } from '../../../components';
+import { categoryLook, ItemList, Text } from '../../../components';
 import {
   type Entry,
   dayHeading,
@@ -31,7 +30,7 @@ function Group({ date, today, entries, open }: GroupProps) {
     <View>
       <View style={s.day}>
         <Text
-          variant="titleSmall"
+          variant="labelLarge"
           accessibilityRole="header"
           style={[s.grow, muted]}
         >
@@ -73,13 +72,11 @@ export const HistoryGroup = React.memo(
 );
 
 const s = StyleSheet.create({
-  // The total ends where the amounts below do.
   day: {
     flexDirection: 'row',
     gap: 12,
-    paddingTop: 12,
-    paddingLeft: 24,
-    paddingRight: 44,
+    paddingTop: 8,
+    paddingHorizontal: 16,
   },
   grow: { flex: 1 },
 });

@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Text } from 'react-native-paper';
 import {
   Card,
   AmountInput,
@@ -10,6 +9,7 @@ import {
   Form,
   RoundIcon,
   ToggleRow,
+  Text,
 } from '../../../components';
 import { notify } from '../../../components/overlays/Overlays';
 import {
@@ -80,7 +80,7 @@ export function BudgetForm({
       <AmountInput label="Hạn mức" value={limit} set={setLimit} />
       {budget ? (
         <View style={s.fixed}>
-          <RoundIcon {...categoryLook(budget.category)} size={52} glyph={24} />
+          <RoundIcon {...categoryLook(budget.category)} size={48} />
           <Text variant="bodyLarge" style={{ color: colors.onSplash }}>
             {labels[budget.category]}
           </Text>
@@ -94,12 +94,7 @@ export function BudgetForm({
         />
       )}
       <Card list>
-        <ToggleRow
-          last
-          label="Lặp lại mỗi tháng"
-          value={repeat}
-          set={setRepeat}
-        />
+        <ToggleRow label="Lặp lại mỗi tháng" value={repeat} set={setRepeat} />
       </Card>
     </Form>
   );

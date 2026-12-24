@@ -1,14 +1,14 @@
 import React from 'react';
 import { TextInput } from 'react-native';
 import { act, create, ReactTestRenderer } from 'react-test-renderer';
-import { Button, PaperProvider, TouchableRipple } from 'react-native-paper';
 import { createEntryDraft, setupWallets } from '../src/domain/finance';
 import { Entry, day, initial, validate } from '../src/domain/domain';
 import { EntryForm } from '../src/features/entries/screens/EntryForm';
 import { newDebt } from '../src/features/debts/screens/DebtForm';
 import { saveDebt } from '../src/features/debts/utils/debts';
 import { CreateWallet } from '../src/features/onboarding/screens/CreateWallet';
-import { lightTheme } from '../src/theme';
+import { lightTheme, ThemeProvider } from '../src/theme';
+import { Button, Press } from '../src/components';
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
@@ -20,7 +20,7 @@ jest.mock('react-native-safe-area-context', () => ({
 let tree: ReactTestRenderer;
 async function show(node: React.ReactElement) {
   await act(async () => {
-    tree = create(<PaperProvider theme={lightTheme}>{node}</PaperProvider>);
+    tree = create(<ThemeProvider theme={lightTheme}>{node}</ThemeProvider>);
   });
 }
 afterEach(async () => {
@@ -37,11 +37,11 @@ const press = (label: string) =>
   act(async () => {
     const button = tree.root
       .findAllByType(Button)
-      .find(x => x.props.children === label);
+      .find(x => x.props.title === label);
     const target =
       button ??
       tree.root
-        .findAllByType(TouchableRipple)
+        .findAllByType(Press)
         .filter(x => x.props.onPress)
         .find(
           x =>
@@ -83,8 +83,8 @@ test('ghi giao dịch: bắt nhập số tiền rồi lưu đúng', async () => 
   const save = jest.fn();
   await show(<EntryForm d={initial} save={save} back={jest.fn()} />);
   const greyedOut = () =>
-    tree.root.findAll(x => x.props.children === 'Lưu' && !!x.props.onPress)[0]
-      .props.disabled;
+    tree.root.findAll(x => x.props.title === 'Lưu' && !!x.props.onPress)[0]
+      .props.off;
   expect(greyedOut()).toBe(true);
   await press('Lưu');
   expect(save).not.toHaveBeenCalled();

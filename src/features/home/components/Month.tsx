@@ -1,7 +1,6 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Text } from 'react-native-paper';
-import { Amount, Card, ProgressBar, RoundIcon } from '../../../components';
+import { Amount, Card, ProgressBar, Text } from '../../../components';
 import {
   type AppIcon,
   ArrowDown,
@@ -48,7 +47,7 @@ export function Month({
 
 function Tile({
   title,
-  icon,
+  icon: Glyph,
   value,
   part,
   color,
@@ -66,7 +65,7 @@ function Tile({
     <Card label={title + ', ' + money(value)} onPress={open} style={s.tile}>
       <View style={s.body}>
         <View style={s.title}>
-          <RoundIcon icon={icon} size={36} glyph={20} />
+          <Glyph size={24} color={colors.onSplash} />
           <Text
             variant="bodyMedium"
             numberOfLines={1}
@@ -80,19 +79,18 @@ function Tile({
           text={money(value)}
           adjustsFontSizeToFit
           maxFontSizeMultiplier={1.15}
-          style={s.value}
+          variant="titleMedium"
         />
-        <ProgressBar value={part} color={color} height={6} />
+        <ProgressBar value={part} color={color} />
       </View>
     </Card>
   );
 }
 
 const s = StyleSheet.create({
-  tiles: { flexDirection: 'row', gap: 12, marginHorizontal: 24 },
-  tile: { flex: 1, marginHorizontal: 0, borderRadius: 28 },
-  body: { gap: 8, marginVertical: -4 },
-  title: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  tiles: { flexDirection: 'row', gap: 8, marginHorizontal: 16 },
+  tile: { flex: 1, marginHorizontal: 0 },
+  body: { gap: 8 },
+  title: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   grow: { flex: 1 },
-  value: { fontSize: 21, lineHeight: 28, fontFamily: 'sans-serif-medium' },
 });

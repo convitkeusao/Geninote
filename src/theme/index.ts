@@ -1,80 +1,66 @@
-import { Platform, type ViewStyle } from 'react-native';
 import {
-  MD3DarkTheme,
-  MD3LightTheme,
-  configureFonts,
-  useTheme,
-  type MD3Theme,
-} from 'react-native-paper';
+  createContext,
+  createElement,
+  useContext,
+  type ReactNode,
+} from 'react';
+import { Platform, type ViewStyle } from 'react-native';
 import { darkColors, lightColors } from './colors';
 
-// Paper already ships the M3 type scale in Roboto; only its small
-// styles are a step larger here: 15 for 14 and 12, 13 for 11.
-const larger = (
-  name: 'bodyMedium' | 'bodySmall' | 'titleSmall' | 'labelLarge' | 'labelSmall',
-  fontSize = 15,
-) => ({
-  [name]: {
-    ...MD3LightTheme.fonts[name],
-    fontSize,
-    lineHeight: 20,
-    letterSpacing: 0.1,
-  },
+/** Roboto, Android's own font, in the two weights Material 3 uses. */
+export function font(medium = false) {
+  if (Platform.OS !== 'android')
+    return { fontWeight: medium ? ('500' as const) : ('400' as const) };
+  return { fontFamily: medium ? 'sans-serif-medium' : 'sans-serif' };
+}
+const type = (fontSize: number, lineHeight: number, medium = false) => ({
+  ...font(medium),
+  fontSize,
+  lineHeight,
+  letterSpacing: 0,
 });
-const fonts = configureFonts({
-  config: {
-    ...larger('bodyMedium'),
-    ...larger('bodySmall'),
-    ...larger('titleSmall'),
-    ...larger('labelLarge'),
-    ...larger('labelSmall', 13),
-    labelMedium: {
-      ...MD3LightTheme.fonts.labelMedium,
-      fontSize: 14,
-      lineHeight: 20,
-      letterSpacing: 0.1,
-    },
-  },
-});
+/** The sizes of Material 3 the app keeps to. */
+export const fonts = {
+  default: { ...font(), letterSpacing: 0 },
+  headlineSmall: type(24, 32),
+  titleLarge: type(22, 28),
+  titleMedium: type(16, 24, true),
+  bodyLarge: type(16, 24),
+  bodyMedium: type(14, 20),
+  labelLarge: type(14, 20, true),
+  labelMedium: type(12, 16, true),
+};
 
-const build = (base: MD3Theme, colors: typeof lightColors) => ({
-  ...base,
-  fonts,
-  colors: {
-    ...base.colors,
-    ...colors,
-    // Paper names the surface containers by elevation level.
-    elevation: {
-      level0: 'transparent',
-      level1: colors.surface,
-      level2: colors.surface,
-      level3: colors.surface,
-      level4: colors.surface,
-      level5: colors.surface,
-    },
-  },
-});
-export const lightTheme = build(MD3LightTheme, lightColors);
-export const darkTheme = build(MD3DarkTheme, darkColors);
+export const lightTheme = { dark: false, colors: lightColors };
+export const darkTheme: AppTheme = { dark: true, colors: darkColors };
 export type AppTheme = typeof lightTheme;
 /** Inside a strong card, whose ground is the text colour of the page: the other theme. */
-export const strongTheme = ({ dark }: AppTheme) => (dark ? onWhite : onBlack);
-const onWhite = lightTheme;
-const onBlack = build(MD3DarkTheme, { ...darkColors, splashLine: '#4A4A4A' });
-/** Paper's useTheme with the roles this app adds. */
-export const useAppTheme = () => useTheme<AppTheme>();
+export const strongTheme = ({ dark }: AppTheme) =>
+  dark ? lightTheme : onBlack;
+const onBlack: AppTheme = {
+  dark: true,
+  colors: { ...darkColors, track: '#4A4A4A' },
+};
+const ThemeContext = createContext(lightTheme);
+export const ThemeProvider = ({
+  theme,
+  children,
+}: {
+  theme: AppTheme;
+  children: ReactNode;
+}) => createElement(ThemeContext.Provider, { value: theme }, children);
+export const useAppTheme = () => useContext(ThemeContext);
 
 export const componentSize = {
-  button: 48,
+  button: 40,
   /** A list row with one line, and with two. */
   row: 56,
+  tallRow: 72,
   tabBar: 80,
-  /** M3's medium FAB, and the round button that closes what it opened. */
-  fab: 80,
-  fabClose: 56,
+  rail: 80,
+  drawer: 300,
+  fab: 56,
 };
-/** The first words of a row in a list. */
-export const rowTitle = { fontSize: 17, lineHeight: 24 };
 export const row: ViewStyle = {
   flexDirection: 'row',
   alignItems: 'center',
@@ -85,9 +71,3 @@ export const center: ViewStyle = {
   alignItems: 'center',
   justifyContent: 'center',
 };
-/** Roboto, Android's own font, in the two weights Material 3 uses. */
-export function font(medium = false) {
-  if (Platform.OS !== 'android')
-    return { fontWeight: medium ? ('500' as const) : ('400' as const) };
-  return { fontFamily: medium ? 'sans-serif-medium' : 'sans-serif' };
-}

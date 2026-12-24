@@ -1,10 +1,10 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Text } from 'react-native-paper';
 import { useAppTheme } from '../../theme';
 import { Amount } from '../text/Amount';
 import type { Mark } from '../media/RoundIcon';
 import { RoundIcon } from '../media/RoundIcon';
+import { Text } from '../text/Text';
 
 /** The top of a detail page: an icon, a name and the amount, all in the middle. */
 export function Hero({
@@ -24,7 +24,7 @@ export function Hero({
   const { colors } = useAppTheme();
   return (
     <View style={s.top}>
-      <RoundIcon {...look} size={64} />
+      <RoundIcon {...look} size={56} />
       <Text
         variant="bodyLarge"
         style={[s.title, { color: colors.onSplashMuted }]}
@@ -33,9 +33,9 @@ export function Hero({
       </Text>
       <Amount
         text={amount}
-        unit={22}
+        unit={16}
         late={late}
-        variant="displaySmall"
+        variant="headlineSmall"
         adjustsFontSizeToFit
       />
       {children}
@@ -49,7 +49,7 @@ const s = StyleSheet.create({
     gap: 4,
     paddingTop: 16,
     paddingBottom: 24,
-    paddingHorizontal: 24,
+    paddingHorizontal: 16,
   },
-  title: { marginTop: 12, textAlign: 'center' },
+  title: { marginTop: 8, textAlign: 'center' },
 });

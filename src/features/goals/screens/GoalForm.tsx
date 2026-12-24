@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import {
-  Card,
   AmountInput,
+  Field,
+  Fields,
   Form,
   goalTypes,
-  InfoRow,
   InputRow,
   TypeChoice,
 } from '../../../components';
@@ -66,7 +66,7 @@ export function GoalForm({
         set={setTarget}
       />
       <TypeChoice types={goalTypes} value={type} set={setType} />
-      <Card list>
+      <Fields>
         <InputRow
           label="Tên mục tiêu"
           value={name}
@@ -74,8 +74,7 @@ export function GoalForm({
           placeholder="Ví dụ: Đà Lạt"
           maxLength={80}
         />
-        <InfoRow
-          last
+        <Field
           label="Hạn"
           value={due ? monthOf(due) : ''}
           onPress={() =>
@@ -87,7 +86,7 @@ export function GoalForm({
             )
           }
         />
-      </Card>
+      </Fields>
     </Form>
   );
 }

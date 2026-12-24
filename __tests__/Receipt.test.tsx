@@ -1,17 +1,16 @@
 import React from 'react';
 import { Image, NativeModules } from 'react-native';
-import { PaperProvider } from 'react-native-paper';
 import { act, create, ReactTestRenderer } from 'react-test-renderer';
 import { ReceiptImage } from '../src/features/entries/components/ReceiptImage';
-import { lightTheme } from '../src/theme';
+import { lightTheme, ThemeProvider } from '../src/theme';
 
 test('ảnh hóa đơn không có trên máy thì nói rõ, không để ô trống', async () => {
   const readAttachment = jest.fn().mockRejectedValue(new Error('gone'));
   NativeModules.FinanceDevice = { readAttachment };
   const page = (uri: string) => (
-    <PaperProvider theme={lightTheme}>
+    <ThemeProvider theme={lightTheme}>
       <ReceiptImage uri={uri} />
-    </PaperProvider>
+    </ThemeProvider>
   );
   let tree!: ReactTestRenderer;
   await act(async () => {

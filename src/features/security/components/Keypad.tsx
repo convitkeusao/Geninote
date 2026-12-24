@@ -1,15 +1,14 @@
 import React from 'react';
-import { Animated, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { Tap } from '../../../components';
 import { Delete } from '../../../components/icons/icons';
-import { useProgress } from '../../../hooks/motion';
 import { center, font, row, useAppTheme } from '../../../theme';
-import { logo, shade } from '../../../theme/colors';
+import { logo } from '../../../theme/colors';
 
 /** Each digit typed fills its dot in one of the logo's colours. */
 const dotColors = [logo.left[0], logo.fold[0], logo.right[0], logo.left[2]];
 
-/** How many digits are in; a wrong PIN shakes the dots. */
+/** How many digits are in; a wrong PIN turns them red. */
 export function PinDots({
   count,
   error,
@@ -21,25 +20,11 @@ export function PinDots({
   short: boolean;
 }) {
   const { colors } = useAppTheme();
-  const shake = useProgress({ id: error, duration: 360 });
   return (
-    <Animated.View
+    <View
       accessible
       accessibilityLabel={`Đã nhập ${count} trên 4 chữ số`}
-      style={[
-        s.dots,
-        short && s.close,
-        !!error && {
-          transform: [
-            {
-              translateX: shake.interpolate({
-                inputRange: [0, 0.2, 0.4, 0.6, 0.8, 1],
-                outputRange: [0, -10, 10, -6, 6, 0],
-              }),
-            },
-          ],
-        },
-      ]}
+      style={[s.dots, short && s.close]}
     >
       {dotColors.map((color, i) => (
         <View
@@ -49,12 +34,12 @@ export function PinDots({
             i < count
               ? { backgroundColor: color, borderColor: color }
               : {
-                  borderColor: error ? colors.error : colors.splashField,
+                  borderColor: error ? colors.error : colors.outline,
                 },
           ]}
         />
       ))}
-    </Animated.View>
+    </View>
   );
 }
 
@@ -85,12 +70,12 @@ export function Keypad({
                 style={[
                   s.key,
                   short && s.shortKey,
-                  k !== 'x' && { ...shade, backgroundColor: colors.card },
+                  k !== 'x' && { backgroundColor: colors.card },
                 ]}
                 onPress={off ? undefined : () => input(k === 'x' ? 'del' : k)}
               >
                 {k === 'x' ? (
-                  <Delete color={colors.onSplashMuted} size={28} />
+                  <Delete color={colors.onSplashMuted} size={24} />
                 ) : (
                   <Text
                     allowFontScaling={false}
@@ -109,14 +94,14 @@ export function Keypad({
 }
 
 const s = StyleSheet.create({
-  dots: { ...row, ...center, gap: 24, height: 16, marginTop: 28 },
+  dots: { ...row, ...center, gap: 24, height: 16, marginTop: 24 },
   dot: { width: 16, height: 16, borderRadius: 8, borderWidth: 2 },
   close: { marginTop: 8 },
   keypad: { alignSelf: 'center', gap: 16, marginTop: 8 },
   shortPad: { gap: 8, marginTop: 0 },
   dimmed: { opacity: 0.35 },
-  keys: { flexDirection: 'row', gap: 28 },
-  key: { ...center, width: 76, height: 76, borderRadius: 38 },
+  keys: { flexDirection: 'row', gap: 24 },
+  key: { ...center, width: 72, height: 72, borderRadius: 36 },
   shortKey: { width: 56, height: 56, borderRadius: 28 },
-  digit: { ...font(false), fontSize: 30 },
+  digit: { ...font(false), fontSize: 24 },
 });

@@ -1,7 +1,7 @@
 import { useWindowDimensions } from 'react-native';
 
-/** Material 3 window size classes, by width in dp. */
+/** Bottom bar below 600 dp, a rail from there and a lasting drawer from 1200. */
 export function useWindowClass() {
   const { width } = useWindowDimensions();
-  return width < 600 ? 'compact' : width < 840 ? 'medium' : 'expanded';
+  return width < 600 ? 'compact' : width < 1200 ? 'medium' : 'expanded';
 }

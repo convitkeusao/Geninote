@@ -5,9 +5,8 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import { Text } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Button, GoogleButton, Legal, Logo } from '../../../components';
+import { Button, GoogleButton, Legal, Logo, Text } from '../../../components';
 import {
   HistoryIcon,
   ReceiptText,
@@ -43,7 +42,7 @@ export function SignIn({
       <View style={s.head}>
         <Logo size={112} />
         <Text
-          variant="displaySmall"
+          variant="headlineSmall"
           style={[s.title, { color: colors.onSplash }]}
         >
           Đăng nhập
@@ -97,7 +96,7 @@ export function FoundBackup({
       <View style={[s.head, s.wide, short && s.tight]}>
         <DriveToApp size={short ? 80 : 104} moving={busy} />
         <Text
-          variant="headlineLarge"
+          variant="headlineSmall"
           style={[s.found, short && s.foundTight, { color: colors.onSplash }]}
           accessibilityRole="header"
         >
@@ -110,7 +109,7 @@ export function FoundBackup({
               style={[
                 s.fact,
                 short && s.factTight,
-                i > 0 && [s.line, { borderColor: colors.splashLine }],
+                i > 0 && [s.line, { borderColor: colors.outline }],
               ]}
             >
               <Glyph size={24} color={colors.onSplashMuted} />
@@ -142,7 +141,7 @@ const s = StyleSheet.create({
     maxWidth: 528,
     alignSelf: 'center',
     alignItems: 'center',
-    paddingHorizontal: 24,
+    paddingHorizontal: 16,
   },
   title: { marginTop: 24, marginBottom: 8, textAlign: 'center' },
   centered: { textAlign: 'center' },

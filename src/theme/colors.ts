@@ -1,79 +1,64 @@
 /**
  * Every colour value of the app. Screens never write one themselves: they
- * read a role through useAppTheme(). The grounds are pure white and pure black
- * with grey lines and text; colour is left to the logo's tones and to icons.
+ * read a role through useAppTheme(). The grounds are pure white and pure black;
+ * layers differ by their ground or a thin line, never by a shadow.
  */
 export const lightColors = {
-  primary: '#1F1F1F',
+  /** The logo's green, dark enough to read: the main button and what is chosen. */
+  primary: '#256A47',
   onPrimary: '#FFFFFF',
-  error: '#BA1A1A',
+  error: '#B3261E',
   onError: '#FFFFFF',
-  background: '#FFFFFF',
-  onBackground: '#1F1F1F',
+  /** Dialogs, sheets and the side menu. */
   surface: '#FFFFFF',
   onSurface: '#1F1F1F',
-  onSurfaceVariant: '#5E5E5E',
+  onSurfaceVariant: '#444746',
+  /** A button that cannot be pressed now, and the words on it. */
+  disabled: '#1C1B1F1F',
+  onDisabled: '#1C1B1F61',
+  /** Around fields, chips and buttons without a ground. */
   outline: '#C4C7C5',
-  outlineVariant: '#C4C7C5',
   inverseSurface: '#1F1F1F',
   inverseOnSurface: '#FFFFFF',
   inversePrimary: '#FFFFFF',
-  /** As splash_background in Android's colors.xml. */
+  /** The page, as splash_background in Android's colors.xml. */
   splash: '#FFFFFF',
-  /** On the splash ground only the logos have a colour; the rest is a plain grey. */
   onSplash: '#1F1F1F',
-  onSplashMuted: '#5E5E5E',
-  splashLine: '#DEDEDE',
-  splashField: '#C4C7C5',
-  /** Cards stand out a little: by a shade of the ground and, on white, a faint shadow. */
-  card: '#F8F8F8',
-  /** Raised buttons and chips, also on a card. */
-  raised: '#F2F2F2',
-  /** The circle behind a coloured icon. */
-  iconGround: '#EDEDED',
-  /** The one button of a page. */
-  main: '#F2F2F2',
-  /** The button inside the strong card. */
-  soft: '#EDEDED',
-  /** An amount that came in. */
-  incoming: '#078743',
-  /** Behind the icon of the tab on screen. */
-  tabOn: '#CFF5DE',
+  onSplashMuted: '#444746',
+  /** The empty part of a bar. */
+  track: '#DDE1E6',
+  /** Behind selected words. */
+  selection: '#C4C7C5',
+  /** Cards and the navigation bar. */
+  card: '#F0F4F9',
+  /** The circle behind an icon. */
+  iconGround: '#E1E3E6',
   /** Beside the open side menu; on a black page only a deeper one shows. */
   menuScrim: '#00000066',
 };
 export const darkColors: typeof lightColors = {
-  primary: '#FFFFFF',
-  onPrimary: '#000000',
-  error: '#FFB4AB',
-  onError: '#690005',
-  background: '#000000',
-  onBackground: '#FFFFFF',
-  surface: '#161616',
+  primary: '#A9F1C6',
+  onPrimary: '#0B1F14',
+  error: '#F2B8B5',
+  onError: '#601410',
+  surface: '#1E1E1E',
   onSurface: '#FFFFFF',
-  onSurfaceVariant: '#B8B8B8',
+  onSurfaceVariant: '#C4C7C5',
+  disabled: '#E6E1E51F',
+  onDisabled: '#E6E1E561',
   outline: '#5E5E5E',
-  outlineVariant: '#5E5E5E',
   inverseSurface: '#FFFFFF',
   inverseOnSurface: '#000000',
   inversePrimary: '#000000',
   splash: '#000000',
   onSplash: '#FFFFFF',
-  onSplashMuted: '#B8B8B8',
-  splashLine: '#2E2E2E',
-  splashField: '#5E5E5E',
+  onSplashMuted: '#C4C7C5',
+  track: '#333333',
+  selection: '#5E5E5E',
   card: '#161616',
-  raised: '#262626',
-  iconGround: '#262626',
-  main: '#FFFFFF',
-  soft: '#3A3A3A',
-  incoming: '#4FD68A',
-  tabOn: '#A9F1C6',
+  iconGround: '#2A2A2A',
   menuScrim: '#000000A6',
 };
-
-/** The faint shadow; on black there is nothing of it to see. */
-export const shade = { elevation: 1, shadowColor: '#00000038' };
 
 /** Black at 32%, behind dialogs and sheets in both themes. */
 export const scrim = '#00000052';

@@ -6,11 +6,12 @@ import {
   type NativeSyntheticEvent,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { PageMotion, PageScrollContext } from '../../components';
+import { Fade, PageScrollContext } from '../../components';
 import type { AppModel } from '../hooks/useAppModel';
 import { useWindowClass } from '../../hooks/useWindowClass';
 import { RecordMenu } from '../navigation/RecordMenu';
 import TabBar from '../navigation/TabBar';
+import type { Screen } from '../types';
 import { Page, type PinSwitch } from './Page';
 
 /** The tabs and the pages opened from them. Each keeps its header and scrolls below it. */
@@ -18,15 +19,19 @@ export function Tabs({
   app,
   pin,
   fab,
+  go,
 }: {
   app: AppModel;
   pin: PinSwitch;
   fab: boolean;
+  /** Opens a page of the menu. */
+  go: (screen: Screen) => void;
 }) {
   const { tab, screen, keyboard, paging, setEdit } = app;
   const inset = useSafeAreaInsets();
-  const compact = useWindowClass() === 'compact';
-  const paddingBottom = screen ? inset.bottom + 24 : fab ? 112 : 24;
+  const size = useWindowClass();
+  const compact = size === 'compact';
+  const paddingBottom = screen || !compact ? inset.bottom + 24 : fab ? 88 : 24;
   const onScroll = ({
     nativeEvent: view,
   }: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -44,8 +49,14 @@ export function Tabs({
     >
       <View style={s.fill}>
         {/* A new view for each tab: a kept one shows for a moment before it fades in. */}
-        <PageMotion key={tab} id={tab}>
-          <View style={s.page}>
+        <Fade key={tab} style={s.fill}>
+          <View
+            style={[
+              s.page,
+              !compact && s.roomy,
+              size === 'expanded' && !screen && s.wide,
+            ]}
+          >
             <PageScrollContext.Provider
               value={{
                 paddingBottom,
@@ -57,9 +68,16 @@ export function Tabs({
               <Page app={app} pin={pin} />
             </PageScrollContext.Provider>
           </View>
-        </PageMotion>
+        </Fade>
       </View>
-      {!screen && !keyboard && <TabBar active={tab} select={app.selectTab} />}
+      {!screen && !keyboard && (
+        <TabBar
+          active={tab}
+          select={app.selectTab}
+          menu={() => app.setMenu(true)}
+          go={go}
+        />
+      )}
       {/* Last, so that it covers the bar too. */}
       {fab && !keyboard && (
         <RecordMenu
@@ -76,5 +94,8 @@ export function Tabs({
 const s = StyleSheet.create({
   fill: { flex: 1 },
   // On a wide window the page, header included, stays a readable column.
-  page: { flex: 1, width: '100%', maxWidth: 640, alignSelf: 'center' },
+  page: { flex: 1, width: '100%', maxWidth: 688, alignSelf: 'center' },
+  // With the 16 that everything keeps, 24 from the edge.
+  roomy: { paddingHorizontal: 8 },
+  wide: { maxWidth: 980 },
 });

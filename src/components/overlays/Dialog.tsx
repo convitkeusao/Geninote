@@ -1,10 +1,10 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Text } from 'react-native-paper';
-import { Rise } from '../motion/Rise';
+import { Fade } from '../motion/Fade';
 import { T } from '../text/T';
 import { useAppTheme } from '../../theme';
 import { scrim } from '../../theme/colors';
+import { Text } from '../text/Text';
 
 /** Material dialog: centred, 28dp corners, actions at the lower right. */
 export default function Dialog({
@@ -27,41 +27,31 @@ export default function Dialog({
   const { colors } = useAppTheme();
   return (
     <View style={[StyleSheet.absoluteFill, s.layer]} accessibilityViewIsModal>
-      <Rise from={0} style={StyleSheet.absoluteFill}>
+      <Fade style={StyleSheet.absoluteFill}>
         <Pressable
           style={[StyleSheet.absoluteFill, s.scrim]}
           accessibilityLabel="Đóng hộp thoại"
           onPress={close}
         />
-      </Rise>
-      <Rise from={16} style={[s.dialog, { backgroundColor: colors.surface }]}>
+      </Fade>
+      <Fade style={[s.dialog, { backgroundColor: colors.surface }]}>
         <View style={[s.title, !!icon && s.centred]}>
           {icon}
-          {icon ? (
-            <Text
-              variant="headlineSmall"
-              style={[s.middle, { color: colors.onSurface }]}
-            >
-              {title}
-            </Text>
-          ) : (
-            <T
-              size={headline ? 15 : 22}
-              color={headline ? colors.onSurfaceVariant : colors.onSurface}
-              bold={!headline}
-            >
-              {title}
-            </T>
-          )}
           {!!headline && (
-            <T bold size={22}>
-              {headline}
+            <T size={14} color={colors.onSurfaceVariant}>
+              {title}
             </T>
           )}
+          <Text
+            variant="headlineSmall"
+            style={[!!icon && s.middle, { color: colors.onSurface }]}
+          >
+            {headline ?? title}
+          </Text>
         </View>
         {children}
         <View style={s.actions}>{actions}</View>
-      </Rise>
+      </Fade>
     </View>
   );
 }
@@ -74,9 +64,8 @@ const s = StyleSheet.create({
     alignSelf: 'center',
     borderRadius: 28,
     paddingTop: 24,
-    paddingBottom: 12,
+    paddingBottom: 16,
     gap: 16,
-    elevation: 6,
   },
   title: { paddingHorizontal: 24, gap: 8 },
   middle: { textAlign: 'center' },

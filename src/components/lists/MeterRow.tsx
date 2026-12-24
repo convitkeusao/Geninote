@@ -1,11 +1,12 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Text, TouchableRipple } from 'react-native-paper';
-import { rowTitle, useAppTheme } from '../../theme';
+import { componentSize, useAppTheme } from '../../theme';
 import { ProgressBar } from './ProgressBar';
 import type { Look } from '../media/looks';
 import { RoundIcon } from '../media/RoundIcon';
 import { Amount } from '../text/Amount';
+import { Text } from '../text/Text';
+import { Press } from '../buttons/Press';
 
 /** One line of a list with a bar: a budget, a category of the report or a goal. */
 export function MeterRow({
@@ -16,7 +17,6 @@ export function MeterRow({
   share,
   detail,
   late,
-  line,
   onPress,
 }: {
   look: Look;
@@ -31,15 +31,13 @@ export function MeterRow({
   detail?: string;
   /** Over the limit, or overdue. */
   late?: boolean;
-  /** Another line follows, with a rule between. */
-  line?: boolean;
   onPress: () => void;
 }) {
   const { colors } = useAppTheme();
   const over = late && !detail;
   const red = { color: colors.error };
   return (
-    <TouchableRipple
+    <Press
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={[title, share, value, detail]
@@ -48,35 +46,20 @@ export function MeterRow({
     >
       <View style={s.row}>
         <RoundIcon {...look} />
-        <View
-          style={[
-            s.body,
-            { borderColor: line ? colors.splashLine : 'transparent' },
-          ]}
-        >
+        <View style={s.body}>
           <View style={s.line}>
             <Text
               variant="bodyLarge"
               numberOfLines={1}
-              style={[s.name, rowTitle, { color: colors.onSplash }]}
+              style={[s.name, { color: colors.onSplash }]}
             >
               {title}
             </Text>
-            <Amount
-              text={value}
-              late={over}
-              variant="titleMedium"
-              style={rowTitle}
-            />
+            <Amount text={value} late={over} variant="labelLarge" />
           </View>
           <View style={s.line}>
             <View style={s.name}>
-              <ProgressBar
-                value={part}
-                color={look.fill}
-                late={over}
-                height={6}
-              />
+              <ProgressBar value={part} color={look.fill} late={over} />
             </View>
             {!!share && (
               <Text
@@ -98,7 +81,7 @@ export function MeterRow({
           )}
         </View>
       </View>
-    </TouchableRipple>
+    </Press>
   );
 }
 
@@ -107,15 +90,14 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 16,
-    paddingHorizontal: 24,
+    paddingHorizontal: 16,
   },
   body: {
     flex: 1,
-    minHeight: 76,
+    minHeight: componentSize.tallRow,
     justifyContent: 'center',
-    gap: 8,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
+    gap: 4,
+    paddingVertical: 6,
   },
   line: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   name: { flex: 1 },

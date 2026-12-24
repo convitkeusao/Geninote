@@ -1,7 +1,6 @@
 /** One budget: what is left, then what was spent on it that month. */
 import React from 'react';
 import { StyleSheet } from 'react-native';
-import { Text } from 'react-native-paper';
 import {
   categoryLook,
   DetailPage,
@@ -9,6 +8,7 @@ import {
   Note,
   ProgressBar,
   Total,
+  Text,
 } from '../../../components';
 import {
   Budget,

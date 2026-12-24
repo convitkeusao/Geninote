@@ -71,7 +71,7 @@ export function Calendar({
         <View style={s.week}>
           {weekdays.map(name => (
             <View key={name} style={s.cell}>
-              <T size={13} color={colors.onSurfaceVariant}>
+              <T size={12} color={colors.onSurfaceVariant}>
                 {name}
               </T>
             </View>

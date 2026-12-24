@@ -1,8 +1,8 @@
 import React from 'react';
 import { NativeModules } from 'react-native';
-import { PaperProvider } from 'react-native-paper';
 import { act, create, ReactTestRenderer } from 'react-test-renderer';
 import { initial, type Data } from '../src/domain/domain';
+import { ThemeProvider } from '../src/theme';
 
 let mockData: Data | undefined;
 let mockPhone: 'light' | 'dark' = 'light';
@@ -38,7 +38,7 @@ const open = () =>
   act(async () => {
     tree = create(<App />);
   });
-const isDark = () => tree.root.findByType(PaperProvider).props.theme.dark;
+const isDark = () => tree.root.findByType(ThemeProvider).props.theme.dark;
 beforeEach(() => {
   mockData = undefined;
   mockPhone = 'light';

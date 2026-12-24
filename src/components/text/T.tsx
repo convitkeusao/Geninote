@@ -2,8 +2,8 @@ import React from 'react';
 import { Text } from 'react-native';
 import { useAppTheme, font } from '../../theme';
 
-/** The sizes in use, each with Material 3's letter spacing: slightly open when small. */
-const spacing = { 13: 0.4, 15: 0.1, 16: 0.15, 22: 0 };
+/** The sizes in use, each with its line height. */
+const lines = { 12: 16, 14: 20, 16: 24, 22: 28 };
 
 /** Words in dialogs, sheets and messages. */
 export function T({
@@ -15,7 +15,7 @@ export function T({
   flex = false,
 }: {
   children?: React.ReactNode;
-  size?: keyof typeof spacing;
+  size?: keyof typeof lines;
   color?: string;
   bold?: boolean;
   mid?: boolean;
@@ -28,7 +28,7 @@ export function T({
         fontSize: size,
         color: color || colors.onSurface,
         ...font(bold),
-        letterSpacing: spacing[size],
+        lineHeight: lines[size],
         fontVariant: ['tabular-nums'],
         textAlign: mid ? 'center' : 'left',
         flexShrink: 1,

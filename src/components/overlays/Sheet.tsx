@@ -8,7 +8,7 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Rise } from '../motion/Rise';
+import { Fade } from '../motion/Fade';
 import { T } from '../text/T';
 import { Tap } from '../buttons/Tap';
 import { spread, useAppTheme } from '../../theme';
@@ -41,24 +41,22 @@ export default function Sheet({
       onPanResponderMove: (_, g) => drag.setValue(Math.max(0, g.dy)),
       onPanResponderRelease: (_, g) => {
         if (g.dy > 90 || g.vy > 0.8) latest.current();
-        else
-          Animated.spring(drag, { toValue: 0, useNativeDriver: true }).start();
+        else drag.setValue(0);
       },
       onPanResponderTerminate: () => drag.setValue(0),
     }),
   ).current;
   return (
     <View style={[StyleSheet.absoluteFill, s.layer]} accessibilityViewIsModal>
-      <Rise from={0} style={StyleSheet.absoluteFill}>
+      <Fade style={StyleSheet.absoluteFill}>
         <Pressable
           style={[StyleSheet.absoluteFill, s.scrim]}
           accessibilityLabel={closeLabel}
           onPress={close}
         />
-      </Rise>
+      </Fade>
       <Animated.View style={[s.place, { transform: [{ translateY: drag }] }]}>
-        <Rise
-          from={60}
+        <Fade
           style={[
             s.sheet,
             {
@@ -68,16 +66,14 @@ export default function Sheet({
           ]}
         >
           <View {...pan.panHandlers} style={s.grip}>
-            <View
-              style={[s.handle, { backgroundColor: colors.outlineVariant }]}
-            />
+            <View style={[s.handle, { backgroundColor: colors.outline }]} />
             <View style={[spread, s.title]}>
               <T flex bold size={22}>
                 {title}
               </T>
               {action && (
                 <Tap onPress={action.on} style={s.action}>
-                  <T bold size={15} color={colors.primary}>
+                  <T bold size={14} color={colors.primary}>
                     {action.title}
                   </T>
                 </Tap>
@@ -94,7 +90,7 @@ export default function Sheet({
             </ScrollView>
           )}
           {footer}
-        </Rise>
+        </Fade>
       </Animated.View>
     </View>
   );
@@ -118,8 +114,7 @@ const s = StyleSheet.create({
   },
   grip: { paddingTop: 12, gap: 8 },
   handle: { width: 32, height: 4, borderRadius: 2, alignSelf: 'center' },
-  // In line with the choices below.
-  title: { minHeight: 48, paddingHorizontal: 8 },
+  title: { minHeight: 48 },
   action: { minHeight: 48, justifyContent: 'center', paddingLeft: 16 },
   scroll: { flexGrow: 0, flexShrink: 1 },
   content: { gap: 16, paddingBottom: 8 },

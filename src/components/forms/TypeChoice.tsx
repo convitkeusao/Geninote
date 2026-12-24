@@ -18,7 +18,7 @@ export function TypeChoice({
         <ChoiceTile
           key={type}
           label={type}
-          {...walletLook(type)}
+          icon={walletLook(type).icon}
           on={type === value}
           onPress={() => set(type)}
         />

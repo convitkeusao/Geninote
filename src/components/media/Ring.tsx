@@ -1,7 +1,6 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
-import { Pop } from '../motion/Pop';
 
 /** Between two parts. */
 const GAP = 4;
@@ -35,12 +34,7 @@ export function Ring({
       accessible
       accessibilityLabel={label}
     >
-      <Pop
-        from={0.85}
-        turn={-90}
-        duration={500}
-        style={StyleSheet.absoluteFill}
-      >
+      <View style={StyleSheet.absoluteFill}>
         <Svg width={size} height={size}>
           {parts.map(x => {
             const from = start;
@@ -64,7 +58,7 @@ export function Ring({
             );
           })}
         </Svg>
-      </Pop>
+      </View>
       {children}
     </View>
   );

@@ -1,24 +1,22 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Text, TouchableRipple } from 'react-native-paper';
-import type { Look } from '../media/looks';
-import { useAppTheme } from '../../theme';
-import { Pop } from '../motion/Pop';
-import { shade } from '../../theme/colors';
+import type { AppIcon } from '../icons/icons';
+import { center, useAppTheme } from '../../theme';
+import { Press } from '../buttons/Press';
+import { Text } from '../text/Text';
 
-/** A raised circle with its name; the chosen one is filled with its colour. */
+/** A grey circle with its name; the chosen one is black, or white on a black page. */
 export function ChoiceTile({
   label,
   icon: Glyph,
-  fill,
-  ink,
   on = false,
   off = false,
   button = false,
   columns = 4,
   onPress,
-}: Look & {
+}: {
   label: string;
+  icon: AppIcon;
   on?: boolean;
   /** Shown faint and cannot be chosen. */
   off?: boolean;
@@ -29,8 +27,7 @@ export function ChoiceTile({
 }) {
   const { colors } = useAppTheme();
   return (
-    <TouchableRipple
-      borderless
+    <Press
       onPress={onPress}
       disabled={off}
       accessibilityRole={button ? 'button' : 'radio'}
@@ -38,35 +35,23 @@ export function ChoiceTile({
       accessibilityLabel={label}
       style={[s.tile, { width: `${100 / columns}%` }, off && s.off]}
     >
-      <View style={s.body}>
-        <Pop
-          // Android loses the round corners of one that only gets its colour later.
-          key={String(on)}
-          from={on ? 0.8 : 1}
-          style={[
-            s.circle,
-            {
-              backgroundColor: on ? fill : colors.iconGround,
-              ...shade,
-            },
-          ]}
-        >
-          <Glyph size={24} color={on ? ink : colors.onSplash} />
-        </Pop>
-        <Text
-          variant="bodySmall"
-          maxFontSizeMultiplier={1.15}
-          numberOfLines={1}
-          style={[
-            s.label,
-            on && s.labelOn,
-            { color: on ? colors.onSplash : colors.onSplashMuted },
-          ]}
-        >
-          {label}
-        </Text>
+      <View
+        style={[
+          s.circle,
+          { backgroundColor: on ? colors.onSplash : colors.iconGround },
+        ]}
+      >
+        <Glyph size={24} color={on ? colors.splash : colors.onSplash} />
       </View>
-    </TouchableRipple>
+      <Text
+        variant="labelMedium"
+        maxFontSizeMultiplier={1.15}
+        numberOfLines={1}
+        style={{ color: on ? colors.onSplash : colors.onSplashMuted }}
+      >
+        {label}
+      </Text>
+    </Press>
   );
 }
 
@@ -79,19 +64,15 @@ const s = StyleSheet.create({
   tiles: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    rowGap: 4,
-    paddingHorizontal: 24,
+    rowGap: 8,
+    paddingHorizontal: 16,
   },
-  tile: { borderRadius: 16 },
-  off: { opacity: 0.38 },
-  body: { alignItems: 'center', gap: 6, paddingVertical: 4 },
-  circle: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
+  tile: {
     alignItems: 'center',
-    justifyContent: 'center',
+    gap: 4,
+    paddingVertical: 4,
+    borderRadius: 12,
   },
-  label: { fontSize: 13, lineHeight: 20, letterSpacing: 0 },
-  labelOn: { fontFamily: 'sans-serif-medium' },
+  off: { opacity: 0.38 },
+  circle: { ...center, width: 48, height: 48, borderRadius: 24 },
 });

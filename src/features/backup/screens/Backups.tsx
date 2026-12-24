@@ -1,7 +1,6 @@
 /** "Các bản sao lưu": what is on Google Drive, to restore or delete. */
 import React, { useCallback, useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
-import { ActivityIndicator } from 'react-native-paper';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import {
   Card,
   ButtonRow,
@@ -131,6 +130,7 @@ export default function Backups(p: {
         ) : (
           <View style={s.wait}>
             <ActivityIndicator
+              size={24}
               color={colors.onSplash}
               accessibilityLabel="Đang tải"
             />

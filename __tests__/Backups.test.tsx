@@ -1,10 +1,10 @@
 import React from 'react';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
-import { PaperProvider, Text } from 'react-native-paper';
 import Backups from '../src/features/backup/screens/Backups';
 import * as overlays from '../src/components/overlays/Overlays';
 import type { DriveBackup } from '../src/services/drive';
-import { lightTheme } from '../src/theme';
+import { lightTheme, ThemeProvider } from '../src/theme';
+import { Text } from '../src/components';
 jest.mock('react-native-safe-area-context', () => ({
   ...jest.requireActual('react-native-safe-area-context'),
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
@@ -24,7 +24,7 @@ const restore = jest.fn();
 const remove = jest.fn(() => Promise.resolve());
 let view: ReactTestRenderer;
 const page = (element: React.ReactElement) => (
-  <PaperProvider theme={lightTheme}>{element}</PaperProvider>
+  <ThemeProvider theme={lightTheme}>{element}</ThemeProvider>
 );
 const open = () =>
   act(async () => {
@@ -98,7 +98,7 @@ test('không tải được thì báo lý do và cho thử lại', async () => {
   expect(words()).toContain('Không kết nối được Google');
   load.mockResolvedValue([mine]);
   const again = view.root.findAll(
-    x => x.props.children === 'Thử lại' && !!x.props.onPress,
+    x => x.props.title === 'Thử lại' && !!x.props.onPress,
   )[0];
   await act(async () => again.props.onPress());
   expect(words()).toContain('20/12/2026, 09:05');

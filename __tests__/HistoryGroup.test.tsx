@@ -1,11 +1,10 @@
 import React from 'react';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
-import { PaperProvider } from 'react-native-paper';
 import { HistoryGroup } from '../src/features/entries';
 import * as item from '../src/components/lists/ItemRow';
-import { Text } from 'react-native-paper';
 import type { Entry } from '../src/domain/domain';
-import { lightTheme } from '../src/theme';
+import { lightTheme, ThemeProvider } from '../src/theme';
+import { Text } from '../src/components';
 
 test('ngày đã hiện chỉ vẽ lại khi giao dịch đổi', () => {
   const drawn = jest.spyOn(item, 'ItemRow');
@@ -20,14 +19,14 @@ test('ngày đã hiện chỉ vẽ lại khi giao dịch đổi', () => {
   });
   const [a, b] = [entry('a'), entry('b')];
   const page = (entries: Entry[]) => (
-    <PaperProvider theme={lightTheme}>
+    <ThemeProvider theme={lightTheme}>
       <HistoryGroup
         date="2026-12-23"
         today="2026-12-23"
         entries={entries}
         open={() => {}}
       />
-    </PaperProvider>
+    </ThemeProvider>
   );
   let view!: ReactTestRenderer;
   act(() => {

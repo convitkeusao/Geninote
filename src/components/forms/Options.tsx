@@ -37,7 +37,7 @@ export function Options<V extends string>({
           <View style={s.copy}>
             <T>{item.title}</T>
             {!!item.detail && (
-              <T size={15} color={colors.onSurfaceVariant}>
+              <T size={14} color={colors.onSurfaceVariant}>
                 {item.detail}
               </T>
             )}
@@ -50,14 +50,11 @@ export function Options<V extends string>({
 }
 
 const s = StyleSheet.create({
-  copy: { flex: 1, gap: 2 },
+  copy: { flex: 1 },
   option: {
     ...row,
     gap: 16,
     minHeight: componentSize.row,
-    // The ripple runs from edge to edge of the sheet.
-    marginHorizontal: -16,
-    paddingHorizontal: 24,
     paddingVertical: 8,
   },
 });

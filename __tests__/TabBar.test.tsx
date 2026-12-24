@@ -1,16 +1,20 @@
 import React from 'react';
 import { act, create, ReactTestRenderer } from 'react-test-renderer';
-import { Text, TouchableRipple } from 'react-native-paper';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { RecordMenu } from '../src/app/navigation/RecordMenu';
 import TabBar from '../src/app/navigation/TabBar';
+import { Text, Press } from '../src/components';
 
 jest.mock(
   '../src/components/icons/icons',
   () => new Proxy({}, { get: () => () => null }),
 );
+let mockWidth = 400;
+afterEach(() => {
+  mockWidth = 400;
+});
 jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({
-  default: () => ({ width: 400, height: 800, scale: 1, fontScale: 1 }),
+  default: () => ({ width: mockWidth, height: 800, scale: 1, fontScale: 1 }),
 }));
 
 async function render(node: React.ReactElement) {
@@ -38,17 +42,17 @@ test('mỗi mục trong menu ghi mở đúng chỗ', async () => {
     <RecordMenu open setOpen={setOpen} add={add} debt={debt} />,
   );
   const items = tree.root
-    .findAllByType(TouchableRipple)
+    .findAllByType(Press)
     .filter(x => x.findAllByType(Text).length === 1);
   const tap = (label: string) =>
     items
       .find(x => x.findByType(Text).props.children === label)!
       .props.onPress();
-  // From the longest to the one nearest the thumb.
+  // The one nearest the button first.
   expect(items.map(x => x.findByType(Text).props.children)).toEqual([
-    'Ghi khoản nợ',
-    'Ghi khoản thu',
     'Ghi khoản chi',
+    'Ghi khoản thu',
+    'Ghi khoản nợ',
   ]);
   tap('Ghi khoản chi');
   tap('Ghi khoản thu');
@@ -62,8 +66,10 @@ test('mỗi mục trong menu ghi mở đúng chỗ', async () => {
 
 test('thanh điều hướng chọn đúng trang', async () => {
   const select = jest.fn();
-  const tree = await render(<TabBar active={0} select={select} />);
-  const tabs = tree.root.findAllByType(TouchableRipple);
+  const tree = await render(
+    <TabBar active={0} select={select} menu={jest.fn()} go={jest.fn()} />,
+  );
+  const tabs = tree.root.findAllByType(Press);
   expect(tabs.map(x => x.props.accessibilityState.selected)).toEqual([
     true,
     false,
@@ -76,5 +82,41 @@ test('thanh điều hướng chọn đúng trang', async () => {
   ]);
   tabs[2].props.onPress();
   expect(select).toHaveBeenCalledWith(2);
+  await act(async () => tree.unmount());
+});
+
+test('màn vừa có nút menu trên thanh bên trái', async () => {
+  mockWidth = 768;
+  const menu = jest.fn();
+  const tree = await render(
+    <TabBar active={0} select={jest.fn()} menu={menu} go={jest.fn()} />,
+  );
+  tree.root
+    .findAllByType(Press)
+    .find(x => x.props.accessibilityLabel === 'Mở menu')!
+    .props.onPress();
+  expect(menu).toHaveBeenCalledTimes(1);
+  await act(async () => tree.unmount());
+});
+
+test('màn rộng có sẵn mọi trang của menu', async () => {
+  mockWidth = 1280;
+  const go = jest.fn();
+  const tree = await render(
+    <TabBar active={1} select={jest.fn()} menu={jest.fn()} go={go} />,
+  );
+  const rows = tree.root.findAllByType(Press);
+  expect(rows.map(x => x.props.accessibilityLabel)).toEqual([
+    'Tổng quan',
+    'Giao dịch',
+    'Báo cáo',
+    'Ngân sách',
+    'Tài khoản',
+    'Sổ nợ',
+    'Mục tiêu tiết kiệm',
+    'Cài đặt',
+  ]);
+  rows[6].props.onPress();
+  expect(go).toHaveBeenCalledWith('Mục tiêu');
   await act(async () => tree.unmount());
 });

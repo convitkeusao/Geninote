@@ -1,7 +1,6 @@
 /** "Hồ sơ", laid out like Google's own account page: the account and its backups. */
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Text } from 'react-native-paper';
 import {
   Avatar,
   Button,
@@ -11,6 +10,7 @@ import {
   Header,
   Legal,
   PageScroll,
+  Text,
 } from '../../../components';
 import { X } from '../../../components/icons/icons';
 import { useAppTheme } from '../../../theme';
@@ -44,7 +44,7 @@ export default function Profile(p: {
       <PageScroll>
         <Card>
           <View style={s.person}>
-            <Avatar name={p.name || account || ''} size={84} />
+            <Avatar name={p.name || account || ''} size={64} />
             <View style={s.words}>
               <Text variant="headlineSmall" numberOfLines={2} style={ink}>
                 {account ? p.name || 'Tài khoản Google' : 'Chưa liên kết'}
@@ -68,7 +68,6 @@ export default function Profile(p: {
           ) : account ? (
             <Button
               kind="outline"
-              tall
               title="Hủy liên kết"
               off={google.busy}
               onPress={google.disconnect}
@@ -82,7 +81,7 @@ export default function Profile(p: {
             <View style={s.drive}>
               <DriveLogo size={40} />
               <View style={s.words}>
-                <Text variant="titleMedium" style={[s.title, ink]}>
+                <Text variant="titleMedium" style={ink}>
                   Sao lưu Google Drive
                 </Text>
                 <Text variant="bodyMedium" style={muted}>
@@ -118,16 +117,15 @@ export default function Profile(p: {
 
 const s = StyleSheet.create({
   person: { flexDirection: 'row', alignItems: 'center', gap: 16 },
-  words: { flex: 1, gap: 4 },
-  drive: { flexDirection: 'row', alignItems: 'center', gap: 20 },
-  title: { fontSize: 18, fontFamily: 'sans-serif' },
+  words: { flex: 1 },
+  drive: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   // The words end where the button above ends.
   actions: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'flex-end',
     marginRight: -12,
-    marginBottom: -12,
+    marginBottom: -8,
   },
   legal: { marginTop: 'auto', paddingTop: 32 },
 });

@@ -1,13 +1,13 @@
 import React from 'react';
 import { TextInput } from 'react-native';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
-import { PaperProvider, Text } from 'react-native-paper';
 import { Data, balance, initial, validate } from '../src/domain/domain';
 import OverlayHost from '../src/components/overlays/Overlays';
-import { lightTheme } from '../src/theme';
+import { lightTheme, ThemeProvider } from '../src/theme';
 import Transfer from '../src/features/wallets/screens/Transfer';
 import { WalletForm } from '../src/features/wallets/screens/WalletForm';
 import { Wallets } from '../src/features/wallets/screens/Wallets';
+import { Text } from '../src/components';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
@@ -36,7 +36,7 @@ const data: Data = {
 let view: ReactTestRenderer;
 const show = (page: React.ReactElement) =>
   act(() => {
-    view = create(<PaperProvider theme={lightTheme}>{page}</PaperProvider>);
+    view = create(<ThemeProvider theme={lightTheme}>{page}</ThemeProvider>);
   });
 afterEach(() => act(() => view.unmount()));
 const words = () =>
@@ -56,6 +56,7 @@ const press = (label: string) =>
         x =>
           !!x.props.onPress &&
           (x.props.accessibilityLabel === label ||
+            x.props.title === label ||
             x.props.children === label ||
             x.props.children?.props?.children === label),
       )[0]

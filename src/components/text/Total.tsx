@@ -1,11 +1,11 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Text } from 'react-native-paper';
 import { money } from '../../domain/domain';
 import { useAppTheme } from '../../theme';
 import { Card } from '../layout/Card';
 import { Logo } from '../media/Logo';
 import { Amount } from './Amount';
+import { Text } from './Text';
 
 /** The main amount of a page in the strong card, with a grey word above and what belongs to it below. */
 export function Total({
@@ -31,11 +31,11 @@ export function Total({
       <Note>{label}</Note>
       <Amount
         text={money(amount)}
-        unit={24}
+        unit={16}
+        variant="headlineSmall"
         late={late}
         maxFontSizeMultiplier={1.15}
         adjustsFontSizeToFit
-        style={s.amount}
       />
       {children}
     </View>
@@ -45,7 +45,7 @@ export function Total({
     <Card strong>
       {logo && (
         <View style={s.logo} pointerEvents="none">
-          <Logo size={236} />
+          <Logo size={148} />
         </View>
       )}
       {body}
@@ -68,7 +68,7 @@ export function Heading({ title }: { title: string }) {
   const { colors } = useAppTheme();
   return (
     <Text
-      variant="titleLarge"
+      variant="titleMedium"
       accessibilityRole="header"
       style={[s.heading, { color: colors.onSplash }]}
     >
@@ -78,21 +78,8 @@ export function Heading({ title }: { title: string }) {
 }
 
 const s = StyleSheet.create({
-  total: { gap: 8 },
+  total: { gap: 4 },
   bare: { alignItems: 'center', paddingVertical: 12 },
-  amount: {
-    marginTop: -8,
-    fontSize: 40,
-    lineHeight: 52,
-    letterSpacing: -1,
-    fontFamily: 'sans-serif-medium',
-  },
-  logo: { position: 'absolute', right: -54, bottom: -118 },
-  heading: {
-    marginTop: 20,
-    marginBottom: 4,
-    marginHorizontal: 24,
-    fontSize: 18,
-    fontFamily: 'sans-serif-medium',
-  },
+  logo: { position: 'absolute', right: -36, bottom: -76 },
+  heading: { marginTop: 16, marginHorizontal: 16 },
 });

@@ -1,14 +1,12 @@
 import React from 'react';
-import { Animated, StyleSheet, View } from 'react-native';
-import { useProgress } from '../../hooks/motion';
+import { StyleSheet, View } from 'react-native';
 import { useAppTheme } from '../../theme';
 
-/** A thin round bar in one colour. Fills up once. */
+/** A thin round bar in one colour. The words beside it say the same, so nothing stops on it. */
 export function ProgressBar({
   value,
   color,
   late,
-  height = 8,
 }: {
   /** 0–1; more is a full bar. */
   value: number;
@@ -16,29 +14,23 @@ export function ProgressBar({
   color?: string;
   /** Over the limit. */
   late?: boolean;
-  height?: number;
 }) {
   const { colors } = useAppTheme();
-  const filled = useProgress({ duration: 500 });
   const part = Math.max(0, Math.min(1, value));
-  const round = { height, borderRadius: height / 2 };
   return (
     <View
-      accessible
       accessibilityRole="progressbar"
       accessibilityValue={{ min: 0, max: 100, now: Math.round(part * 100) }}
-      style={[s.track, round, { backgroundColor: colors.splashLine }]}
+      style={[s.bar, s.track, { backgroundColor: colors.track }]}
     >
       {part > 0 && (
-        <Animated.View
+        <View
           style={[
-            s.fill,
-            round,
+            s.bar,
             {
-              minWidth: height,
+              minWidth: 8,
               width: `${part * 100}%`,
               backgroundColor: late ? colors.error : color ?? colors.onSplash,
-              transform: [{ scaleX: filled }],
             },
           ]}
         />
@@ -48,6 +40,6 @@ export function ProgressBar({
 }
 
 const s = StyleSheet.create({
+  bar: { height: 8, borderRadius: 4 },
   track: { overflow: 'hidden' },
-  fill: { transformOrigin: 'left' },
 });

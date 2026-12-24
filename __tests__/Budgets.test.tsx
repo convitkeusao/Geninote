@@ -2,14 +2,14 @@ import React from 'react';
 import { TextInput } from 'react-native';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { PaperProvider, Text } from 'react-native-paper';
 import { Budget, Data, Entry, initial, validate } from '../src/domain/domain';
 import { BudgetDetail } from '../src/features/budgets/screens/BudgetDetail';
 import { BudgetForm } from '../src/features/budgets/screens/BudgetForm';
 import Budgets from '../src/features/budgets/screens/Budgets';
 import OverlayHost from '../src/components/overlays/Overlays';
 import { carryBudgets, withBudget, withoutBudget } from '../src/domain/finance';
-import { lightTheme } from '../src/theme';
+import { lightTheme, ThemeProvider } from '../src/theme';
+import { Text } from '../src/components';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
@@ -51,7 +51,7 @@ const show = (page: React.ReactElement) =>
           insets: { top: 0, left: 0, right: 0, bottom: 0 },
         }}
       >
-        <PaperProvider theme={lightTheme}>{page}</PaperProvider>
+        <ThemeProvider theme={lightTheme}>{page}</ThemeProvider>
       </SafeAreaProvider>,
     );
   });
@@ -77,6 +77,7 @@ const press = (label: string) =>
           !!x.props.onPress &&
           (x.props.accessibilityLabel === label ||
             x.props.label === label ||
+            x.props.title === label ||
             x.props.children === label),
       )[0]
       .props.onPress(),
@@ -115,8 +116,8 @@ test('thêm: danh mục đã có thì mờ, lưu kèm lặp lại', () => {
   )[0];
   expect(taken.props.disabled).toBe(true);
   const greyedOut = () =>
-    view.root.findAll(x => x.props.children === 'Lưu' && !!x.props.onPress)[0]
-      .props.disabled;
+    view.root.findAll(x => x.props.title === 'Lưu' && !!x.props.onPress)[0]
+      .props.off;
   expect(greyedOut()).toBe(true);
   press('Giải trí');
   type('2.000.000');

@@ -16,8 +16,7 @@ import {
 } from '../../../components/icons/icons';
 import { monthName, monthTitle } from '../../../domain/domain';
 import { choose } from '../../../components/overlays/Overlays';
-import { useAppTheme } from '../../../theme';
-import { shade } from '../../../theme/colors';
+import { font, useAppTheme } from '../../../theme';
 
 export type HistoryFilter = {
   kind: 'all' | 'income' | 'expense';
@@ -81,7 +80,7 @@ export default function History({
   return (
     <>
       {searching ? (
-        <View style={[s.search, shade, { backgroundColor: colors.card }]}>
+        <View style={[s.search, { backgroundColor: colors.card }]}>
           <IconButton
             icon={BackArrow}
             label="Đóng tìm kiếm"
@@ -95,8 +94,8 @@ export default function History({
             maxLength={160}
             placeholder="Tìm giao dịch"
             placeholderTextColor={colors.onSplashMuted}
-            selectionColor={colors.splashField}
-            cursorColor={colors.onSplash}
+            selectionColor={colors.selection}
+            cursorColor={colors.primary}
             style={[s.input, { color: colors.onSplash }]}
           />
           {!!query && (
@@ -176,9 +175,8 @@ export default function History({
 const s = StyleSheet.create({
   search: {
     height: 56,
-    marginTop: 12,
-    marginBottom: 4,
-    marginHorizontal: 24,
+    marginVertical: 4,
+    marginHorizontal: 16,
     paddingHorizontal: 4,
     flexDirection: 'row',
     alignItems: 'center',
@@ -188,17 +186,16 @@ const s = StyleSheet.create({
     flex: 1,
     padding: 0,
     paddingHorizontal: 4,
+    ...font(),
     fontSize: 16,
-    fontFamily: 'sans-serif',
   },
   filters: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
     gap: 8,
-    paddingHorizontal: 24,
-    paddingTop: 8,
-    paddingBottom: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
   },
   kinds: { flexDirection: 'row', gap: 8 },
 });

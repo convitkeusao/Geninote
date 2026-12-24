@@ -7,6 +7,8 @@
         <!-- No white flash before the first screen is drawn. -->
         <item name="android:windowBackground">@color/app_background</item>
         <item name="colorAccent">@color/brand</item>
+        <!-- What Android lays over the thing a keyboard is on. -->
+        <item name="android:selectableItemBackground">@drawable/focus</item>
     </style>
 
     <!-- PinModule.started() takes the picture away once there is a screen to show. -->

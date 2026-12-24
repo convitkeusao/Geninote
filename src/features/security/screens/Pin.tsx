@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, StyleSheet, Text, useWindowDimensions } from 'react-native';
-import { center, font, useAppTheme } from '../../../theme';
+import { center, componentSize, fonts, useAppTheme } from '../../../theme';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Tap } from '../../../components';
 import { Keypad, PinDots } from '../components/Keypad';
@@ -79,7 +79,6 @@ export function PinScreen({
       <View style={s.above} />
       <Tap
         onPress={on}
-        onDark={ground === colors.error}
         style={[
           s.pill,
           { borderColor: color, backgroundColor: ground },
@@ -187,7 +186,7 @@ export function PinScreen({
   );
 }
 const s = StyleSheet.create({
-  page: { flex: 1, paddingHorizontal: 24, overflow: 'hidden' },
+  page: { flex: 1, paddingHorizontal: 16, overflow: 'hidden' },
   grow: { flex: 1 },
   below: { flex: 2 },
   // Keeps the title about as high as it is over the keypad.
@@ -200,34 +199,30 @@ const s = StyleSheet.create({
     paddingHorizontal: 16,
     borderRadius: 24,
   },
-  label: { ...font(true), fontSize: 16, lineHeight: 24, textAlign: 'center' },
+  label: { ...fonts.labelLarge, textAlign: 'center' },
   title: {
-    ...font(false),
-    fontSize: 32,
-    lineHeight: 40,
+    ...fonts.headlineSmall,
     marginTop: 16,
     textAlign: 'center',
   },
   explain: {
-    ...font(false),
-    fontSize: 16,
-    lineHeight: 24,
+    ...fonts.bodyLarge,
     marginTop: 24,
     maxWidth: 340,
     alignSelf: 'center',
     textAlign: 'center',
   },
   message: { ...center, height: 48, marginTop: 12 },
-  messageText: { ...font(false), fontSize: 16, textAlign: 'center' },
+  messageText: { ...fonts.bodyLarge, textAlign: 'center' },
   close: { marginTop: 8 },
   footer: { ...center, height: 48, marginTop: 8 },
   pill: {
     ...center,
     width: '100%',
     maxWidth: 480,
-    minHeight: 56,
+    minHeight: componentSize.button,
     alignSelf: 'center',
-    borderRadius: 28,
+    borderRadius: 20,
     borderWidth: 1,
   },
 });

@@ -1,7 +1,6 @@
 import React from 'react';
 import { TextInput } from 'react-native';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
-import { PaperProvider, Text } from 'react-native-paper';
 import {
   debtProgress,
   debtStart,
@@ -25,7 +24,8 @@ import {
   uid,
   validate,
 } from '../src/domain/domain';
-import { lightTheme } from '../src/theme';
+import { lightTheme, ThemeProvider } from '../src/theme';
+import { Text } from '../src/components';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
@@ -81,7 +81,7 @@ const data: Data = {
 let view: ReactTestRenderer;
 const show = (page: React.ReactElement) =>
   act(() => {
-    view = create(<PaperProvider theme={lightTheme}>{page}</PaperProvider>);
+    view = create(<ThemeProvider theme={lightTheme}>{page}</ThemeProvider>);
   });
 afterEach(() => act(() => view?.unmount()));
 const words = () =>

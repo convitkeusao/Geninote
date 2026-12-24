@@ -1,8 +1,8 @@
 import React from 'react';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
-import { PaperProvider, Text } from 'react-native-paper';
 import { Profile } from '../src/features/profile';
-import { lightTheme } from '../src/theme';
+import { lightTheme, ThemeProvider } from '../src/theme';
+import { Text } from '../src/components';
 
 const google = {
   account: 'minhanh@example.com' as string | null,
@@ -21,9 +21,9 @@ const show = (
 ) =>
   act(() => {
     view = create(
-      <PaperProvider theme={lightTheme}>
+      <ThemeProvider theme={lightTheme}>
         <Profile google={linked} name={name} photos={photos} back={() => {}} />
-      </PaperProvider>,
+      </ThemeProvider>,
     );
   });
 afterEach(() => {

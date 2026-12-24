@@ -64,7 +64,6 @@ export function Cell({
       onPress={off ? undefined : onPress}
       label={label}
       selected={selected}
-      onDark={selected}
       style={[
         s.cell,
         style,
@@ -78,11 +77,7 @@ export function Cell({
         size={16}
         bold={selected || (now && boldNow)}
         color={
-          selected
-            ? colors.onPrimary
-            : off
-            ? colors.outlineVariant
-            : colors.onSurface
+          selected ? colors.onPrimary : off ? colors.outline : colors.onSurface
         }
       >
         {title}

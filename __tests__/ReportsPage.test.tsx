@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
-import { PaperProvider, Text } from 'react-native-paper';
 import { Circle } from 'react-native-svg';
 import { Entry } from '../src/domain/domain';
 import { Reports, thisMonth } from '../src/features/reports/screens/Reports';
 import OverlayHost from '../src/components/overlays/Overlays';
-import { lightTheme } from '../src/theme';
+import { lightTheme, ThemeProvider } from '../src/theme';
+import { Text } from '../src/components';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
@@ -42,7 +42,7 @@ let view: ReactTestRenderer;
 const show = (list: Entry[]) => {
   act(() => {
     view = create(
-      <PaperProvider theme={lightTheme}>
+      <ThemeProvider theme={lightTheme}>
         <Page
           entries={list}
           today="2026-12-22"
@@ -50,7 +50,7 @@ const show = (list: Entry[]) => {
           history={history}
         />
         <OverlayHost />
-      </PaperProvider>,
+      </ThemeProvider>,
     );
   });
 };
@@ -73,6 +73,7 @@ const press = (label: string) =>
           !!x.props.onPress &&
           (x.props.accessibilityLabel === label ||
             x.props.label === label ||
+            x.props.title === label ||
             x.props.children === label),
       )[0]
       .props.onPress(),

@@ -1,8 +1,14 @@
 /** "Cài đặt": the app's own pages, opened from the side menu. */
 import React from 'react';
 import { StyleSheet } from 'react-native';
-import { Text } from 'react-native-paper';
-import { Card, Header, ItemRow, PageScroll, Toggle } from '../../../components';
+import {
+  Card,
+  Header,
+  ItemRow,
+  PageScroll,
+  Toggle,
+  Text,
+} from '../../../components';
 import { LockKeyhole, Palette } from '../../../components/icons/icons';
 import { useAppTheme } from '../../../theme';
 
@@ -52,5 +58,5 @@ export default function Settings(p: {
 }
 
 const s = StyleSheet.create({
-  version: { marginTop: 24, textAlign: 'center' },
+  version: { marginTop: 8, marginHorizontal: 16 },
 });

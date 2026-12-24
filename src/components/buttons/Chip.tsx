@@ -1,11 +1,11 @@
 import React from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
-import { Text, TouchableRipple } from 'react-native-paper';
-import { type AppIcon, Check } from '../icons/icons';
+import { ScrollView, StyleSheet } from 'react-native';
+import type { AppIcon } from '../icons/icons';
 import { useAppTheme } from '../../theme';
-import { shade } from '../../theme/colors';
+import { Text } from '../text/Text';
+import { Press } from './Press';
 
-/** Raised; when it is on, ticked and black, or white on a black page. */
+/** Outlined; when it is on, black, or white on a black page. */
 export function Chip({
   label,
   hint = label,
@@ -23,33 +23,28 @@ export function Chip({
   const { colors } = useAppTheme();
   const ink = on ? colors.splash : colors.onSplash;
   return (
-    <TouchableRipple
-      borderless
-      hitSlop={6}
+    <Press
+      hitSlop={8}
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={hint}
       accessibilityState={{ selected: on }}
       style={[
         s.chip,
-        {
-          backgroundColor: on ? colors.onSplash : colors.raised,
-          ...shade,
-        },
+        !!Glyph && s.chipIcon,
+        { borderColor: on ? colors.onSplash : colors.outline },
+        on && { backgroundColor: colors.onSplash },
       ]}
     >
-      <View style={[s.chipBody, !!Glyph && s.chipIcon, on && s.chipOn]}>
-        {on && <Check size={18} color={ink} />}
-        <Text
-          variant="labelLarge"
-          textBreakStrategy="simple"
-          style={{ color: ink }}
-        >
-          {label}
-        </Text>
-        {Glyph && <Glyph size={20} color={ink} />}
-      </View>
-    </TouchableRipple>
+      <Text
+        variant="labelLarge"
+        textBreakStrategy="simple"
+        style={{ color: ink }}
+      >
+        {label}
+      </Text>
+      {Glyph && <Glyph size={20} color={ink} />}
+    </Press>
   );
 }
 
@@ -67,15 +62,15 @@ export const Chips = ({ children }: { children: React.ReactNode }) => (
 
 const s = StyleSheet.create({
   chips: { flexGrow: 0 },
-  chipsBody: { gap: 8, paddingHorizontal: 24, paddingVertical: 8 },
-  chip: { minHeight: 38, borderRadius: 12 },
-  chipBody: {
-    flex: 1,
+  chipsBody: { gap: 8, paddingHorizontal: 16, paddingVertical: 8 },
+  chip: {
+    minHeight: 32,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
+    borderWidth: 1,
+    borderRadius: 16,
     paddingHorizontal: 16,
   },
-  chipIcon: { paddingRight: 10 },
-  chipOn: { gap: 8, paddingLeft: 10 },
+  chipIcon: { paddingRight: 8 },
 });

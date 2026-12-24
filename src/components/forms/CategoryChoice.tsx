@@ -13,7 +13,7 @@ export const common = [
   'health',
 ];
 
-/** Raised circles; only the chosen one has its colour. */
+/** A circle for each category. */
 export function CategoryChoice({
   kind,
   value,
@@ -43,7 +43,7 @@ export function CategoryChoice({
         <ChoiceTile
           key={key}
           label={labels[key]}
-          {...categoryLook(key, !spending)}
+          icon={categoryLook(key).icon}
           on={key === value}
           off={taken?.has(key)}
           columns={spending ? 4 : 5}
@@ -54,7 +54,7 @@ export function CategoryChoice({
         <ChoiceTile
           button
           label="Xem thêm"
-          {...categoryLook('other_expense')}
+          icon={categoryLook('other_expense').icon}
           onPress={() => setAll(true)}
         />
       )}

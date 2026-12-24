@@ -1,15 +1,8 @@
 import React from 'react';
-import {
-  View,
-  AccessibilityRole,
-  Pressable,
-  ViewStyle,
-  StyleProp,
-  StyleSheet,
-} from 'react-native';
-import { useAppTheme } from '../../theme';
+import { View, AccessibilityRole, ViewStyle, StyleProp } from 'react-native';
+import { Press } from './Press';
 
-/** Anything that can be pressed. Shows Android's ripple and reaches at least 48dp. */
+/** Anything that can be pressed; without onPress it is only a box. */
 export function Tap({
   children,
   onPress,
@@ -17,8 +10,6 @@ export function Tap({
   label,
   role = 'button',
   selected,
-  slop,
-  onDark = false,
 }: {
   children?: React.ReactNode;
   role?: AccessibilityRole;
@@ -26,33 +17,18 @@ export function Tap({
   onPress?: () => void;
   style?: StyleProp<ViewStyle>;
   label?: string;
-  /** Extra reach above and below, for controls drawn smaller than 48dp. */
-  slop?: number;
-  /** Content on primary or error: the ripple is light as well. */
-  onDark?: boolean;
 }) {
-  const { colors } = useAppTheme();
   return onPress ? (
-    <Pressable
+    <Press
       accessibilityRole={role}
       accessibilityState={selected === undefined ? undefined : { selected }}
       accessibilityLabel={label}
       onPress={onPress}
-      hitSlop={slop ? { top: slop, bottom: slop } : undefined}
-      android_ripple={{
-        color: onDark ? colors.onPrimary + '40' : colors.onSurface + '1F',
-        foreground: true,
-      }}
-      style={[s.clip, style]}
+      style={style}
     >
       {children}
-    </Pressable>
+    </Press>
   ) : (
     <View style={style}>{children}</View>
   );
 }
-
-const s = StyleSheet.create({
-  // Keeps the ripple inside rounded corners.
-  clip: { overflow: 'hidden' },
-});

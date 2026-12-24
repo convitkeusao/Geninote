@@ -14,7 +14,7 @@ AccessibilityInfo.isReduceMotionEnabled?.()
  */
 export function useProgress({
   id,
-  duration = 220,
+  duration = 180,
   delay = 0,
 }: { id?: string | number; duration?: number; delay?: number } = {}) {
   // A new value, not a reset one: the first frame is already at the start.
@@ -36,6 +36,3 @@ export function useProgress({
   }, [value]);
   return value;
 }
-/** From "from" to "to" along a progress. */
-export const between = (value: Animated.Value, from: number, to: number) =>
-  value.interpolate({ inputRange: [0, 1], outputRange: [from, to] });

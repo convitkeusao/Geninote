@@ -6,11 +6,10 @@ import {
   View,
   useColorScheme,
 } from 'react-native';
-import { PaperProvider } from 'react-native-paper';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Button, T } from '../components';
 import { usePin } from '../features/security';
-import { center, darkTheme, lightTheme } from '../theme';
+import { center, darkTheme, lightTheme, ThemeProvider } from '../theme';
 import { useFinance } from './hooks/useFinance';
 import Main from './Main';
 
@@ -54,7 +53,7 @@ function Finance() {
   // The splash picture follows the phone, not the theme chosen in the app.
   const darkBehind = started ? dark : systemDark;
   return (
-    <PaperProvider theme={theme}>
+    <ThemeProvider theme={theme}>
       <StatusBar barStyle={darkBehind ? 'light-content' : 'dark-content'} />
       {data ? (
         <Main {...finance} data={data} dark={dark} pin={pin} />
@@ -69,7 +68,7 @@ function Finance() {
       {pin.screen && !pin.checking && (
         <View style={StyleSheet.absoluteFill}>{pin.screen}</View>
       )}
-    </PaperProvider>
+    </ThemeProvider>
   );
 }
 

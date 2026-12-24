@@ -1,13 +1,13 @@
 import React from 'react';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
-import { PaperProvider, Text } from 'react-native-paper';
 import { Settings } from '../src/features/profile';
-import { lightTheme } from '../src/theme';
+import { lightTheme, ThemeProvider } from '../src/theme';
+import { Text } from '../src/components';
 
 let view: ReactTestRenderer;
 const show = (page: React.ReactElement) =>
   act(() => {
-    view = create(<PaperProvider theme={lightTheme}>{page}</PaperProvider>);
+    view = create(<ThemeProvider theme={lightTheme}>{page}</ThemeProvider>);
   });
 afterEach(() => act(() => view.unmount()));
 const words = () =>

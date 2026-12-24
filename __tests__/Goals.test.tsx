@@ -1,13 +1,13 @@
 import React from 'react';
 import { TextInput } from 'react-native';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
-import { PaperProvider, Text } from 'react-native-paper';
 import { Data, initial, percentOf, validate } from '../src/domain/domain';
 import { GoalDetail } from '../src/features/goals/screens/GoalDetail';
 import { GoalForm } from '../src/features/goals/screens/GoalForm';
 import { Goals } from '../src/features/goals/screens/Goals';
 import { goalPlan } from '../src/features/goals/utils/goalPlan';
-import { lightTheme } from '../src/theme';
+import { lightTheme, ThemeProvider } from '../src/theme';
+import { Text } from '../src/components';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
@@ -65,7 +65,7 @@ const find = (id: string) => data.wallets.find(w => w.id === id)!;
 let view: ReactTestRenderer;
 const show = (page: React.ReactElement) =>
   act(() => {
-    view = create(<PaperProvider theme={lightTheme}>{page}</PaperProvider>);
+    view = create(<ThemeProvider theme={lightTheme}>{page}</ThemeProvider>);
   });
 afterEach(() => act(() => view?.unmount()));
 const words = () =>

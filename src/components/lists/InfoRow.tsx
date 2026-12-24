@@ -1,14 +1,14 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Text, TouchableRipple } from 'react-native-paper';
 import { useAppTheme } from '../../theme';
+import { Text } from '../text/Text';
+import { Press } from '../buttons/Press';
 
-/** A grey label, its value at the end, and a line below unless it is the last. */
+/** A grey label and its value at the end. */
 export function InfoRow({
   label,
   value: given = '',
   late,
-  last,
   onPress,
   children,
 }: {
@@ -17,7 +17,6 @@ export function InfoRow({
   value?: string;
   /** The value is overdue. */
   late?: boolean;
-  last?: boolean;
   onPress?: () => void;
   /** In place of the value. */
   children?: React.ReactNode;
@@ -25,19 +24,14 @@ export function InfoRow({
   const { colors } = useAppTheme();
   const value = given || (onPress ? 'Thêm' : '');
   return (
-    <TouchableRipple
+    <Press
       onPress={onPress}
       disabled={!onPress}
       accessible={!children}
       accessibilityRole={onPress ? 'button' : undefined}
       accessibilityLabel={children ? undefined : label + ', ' + value}
     >
-      <View
-        style={[
-          s.row,
-          { borderColor: last ? 'transparent' : colors.splashLine },
-        ]}
-      >
+      <View style={s.row}>
         <Text
           variant="bodyLarge"
           textBreakStrategy="simple"
@@ -64,7 +58,7 @@ export function InfoRow({
           </Text>
         )}
       </View>
-    </TouchableRipple>
+    </Press>
   );
 }
 
@@ -74,8 +68,8 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 16,
-    marginHorizontal: 24,
-    borderBottomWidth: 1,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
   },
   // Android measures a word as short as "Ví" too narrow and cuts it.
   label: { minWidth: 96 },

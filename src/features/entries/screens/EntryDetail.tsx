@@ -1,7 +1,6 @@
 /** One transaction and one transfer: the amount in the middle, the rest in plain rows. */
 import React from 'react';
 import { StyleSheet } from 'react-native';
-import { TouchableRipple } from 'react-native-paper';
 import {
   categoryLook,
   DetailPage,
@@ -9,6 +8,7 @@ import {
   type Info,
   InfoList,
   type Mark,
+  Press,
 } from '../../../components';
 import { SyncAlt } from '../../../components/icons/icons';
 import {
@@ -85,14 +85,13 @@ export function EntryDetail({
       ]}
     >
       {!!e.attachment && !pdf && (
-        <TouchableRipple
-          borderless
+        <Press
           onPress={openImage}
           accessibilityLabel="Xem ảnh đính kèm"
           style={s.photo}
         >
           <ReceiptImage uri={e.attachment} style={s.image} resizeMode="cover" />
-        </TouchableRipple>
+        </Press>
       )}
     </Page>
   );
@@ -135,6 +134,6 @@ export function TransferDetail({
 }
 
 const s = StyleSheet.create({
-  photo: { marginTop: 24, marginHorizontal: 24, borderRadius: 16 },
-  image: { width: '100%', height: 220, borderRadius: 16 },
+  photo: { marginTop: 8, marginHorizontal: 16, borderRadius: 12 },
+  image: { width: '100%', height: 220, borderRadius: 12 },
 });

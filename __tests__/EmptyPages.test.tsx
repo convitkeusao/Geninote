@@ -1,15 +1,20 @@
 import React from 'react';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
-import { PaperProvider, Text } from 'react-native-paper';
 import { type Budget, initial } from '../src/domain/domain';
 import { budgetDay } from '../src/domain/finance';
 import Budgets from '../src/features/budgets/screens/Budgets';
 import History, { noFilter } from '../src/features/entries/screens/History';
-import { lightTheme } from '../src/theme';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { lightTheme, ThemeProvider } from '../src/theme';
+import { Text } from '../src/components';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
+
+jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({
+  default: () => ({ width: 400, height: 800, scale: 1, fontScale: 1 }),
+}));
 
 const nothing = () => {};
 const add = jest.fn();
@@ -18,7 +23,16 @@ const searching = jest.fn();
 let view: ReactTestRenderer;
 const show = (page: React.ReactElement) =>
   act(() => {
-    view = create(<PaperProvider theme={lightTheme}>{page}</PaperProvider>);
+    view = create(
+      <SafeAreaProvider
+        initialMetrics={{
+          frame: { x: 0, y: 0, width: 400, height: 800 },
+          insets: { top: 0, left: 0, right: 0, bottom: 0 },
+        }}
+      >
+        <ThemeProvider theme={lightTheme}>{page}</ThemeProvider>
+      </SafeAreaProvider>,
+    );
   });
 afterEach(() => act(() => view.unmount()));
 const words = () =>

@@ -1,10 +1,9 @@
 import React from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import { ThemeProvider, TouchableRipple } from 'react-native-paper';
-import { strongTheme, useAppTheme } from '../../theme';
-import { shade } from '../../theme/colors';
+import { strongTheme, useAppTheme, ThemeProvider } from '../../theme';
+import { Press } from '../buttons/Press';
 
-/** A large raised box with round corners. */
+/** A flat box with round corners, told apart from the page by its ground. */
 export function Card({
   label,
   onPress,
@@ -27,26 +26,24 @@ export function Card({
   const { colors } = theme;
   const box = [
     s.card,
-    shade,
+    !list && s.body,
     { backgroundColor: strong ? colors.onSplash : colors.card },
     style,
   ];
-  const inside = <View style={list ? s.list : s.body}>{children}</View>;
   const body = strong ? (
-    <ThemeProvider theme={strongTheme(theme)}>{inside}</ThemeProvider>
+    <ThemeProvider theme={strongTheme(theme)}>{children}</ThemeProvider>
   ) : (
-    inside
+    children
   );
   return onPress ? (
-    <TouchableRipple
-      borderless
+    <Press
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
       style={box}
     >
       {body}
-    </TouchableRipple>
+    </Press>
   ) : (
     <View style={box}>{body}</View>
   );
@@ -54,12 +51,10 @@ export function Card({
 
 const s = StyleSheet.create({
   card: {
-    marginHorizontal: 24,
+    marginHorizontal: 16,
     marginVertical: 8,
-    borderRadius: 32,
+    borderRadius: 12,
     overflow: 'hidden',
   },
-  body: { padding: 20, gap: 20 },
-  // Everything in them is 20 from the edge too.
-  list: { marginHorizontal: -4, paddingVertical: 8 },
+  body: { padding: 16, gap: 16 },
 });

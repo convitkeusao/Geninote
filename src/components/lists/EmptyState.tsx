@@ -1,10 +1,10 @@
 import React from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import { Text } from 'react-native-paper';
 import { useAppTheme } from '../../theme';
+import { Text } from '../text/Text';
 
 /** The height of a row of chips. */
-const CHIPS = 54;
+const CHIPS = 48;
 
 /** All that an empty list says. */
 export function EmptyState({
@@ -28,5 +28,5 @@ export function EmptyState({
 }
 
 const s = StyleSheet.create({
-  none: { flexGrow: 1, alignItems: 'center', paddingHorizontal: 24 },
+  none: { flexGrow: 1, alignItems: 'center', paddingHorizontal: 16 },
 });

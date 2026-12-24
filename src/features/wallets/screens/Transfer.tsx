@@ -1,11 +1,11 @@
 /** Pays a debt, collects a loan or saves for a goal, from or to one of the accounts. */
 import React, { useState } from 'react';
 import {
-  Card,
   DateRow,
   AmountInput,
+  Field,
+  Fields,
   Form,
-  InfoRow,
   InputRow,
   walletMark,
 } from '../../../components';
@@ -113,20 +113,20 @@ export default function Transfer({
   return (
     <Form title={action} back={back} ready={Number(amount) > 0} save={submit}>
       <AmountInput label="Số tiền" value={amount} set={setAmount} />
-      <Card list>
-        <InfoRow
+      <Fields>
+        <Field
           label="Từ"
           value={giver.name}
           onPress={() => chooseWallet('Từ', from, setFrom)}
         />
-        <InfoRow
+        <Field
           label="Đến"
           value={receiver.name}
           onPress={() => chooseWallet('Đến', to, setTo)}
         />
         <DateRow value={date} set={setDate} />
-        <InputRow last label="Ghi chú" value={note} set={setNote} />
-      </Card>
+        <InputRow label="Ghi chú" value={note} set={setNote} />
+      </Fields>
     </Form>
   );
 }

@@ -1,8 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Text, TouchableRipple } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Pop, Rise } from '../../components';
+import { Fade, Press, Text } from '../../components';
 import {
   ArrowDown,
   ArrowUp,
@@ -12,12 +11,13 @@ import {
   type AppIcon,
 } from '../../components/icons/icons';
 import { useWindowClass } from '../../hooks/useWindowClass';
-import { componentSize, useAppTheme } from '../../theme';
+import { center, componentSize, row, useAppTheme } from '../../theme';
 import { recordButton } from '../../theme/colors';
+import { fabPlace } from './TabBar';
 
 /**
- * The + button of Tổng quan and Giao dịch. Open, it is a small round close button under a column
- * of pills, and everything behind fades, the navigation bar included.
+ * The + button of Tổng quan and Giao dịch: above the bottom bar, or on the rail or drawer of a
+ * wide window. Open, it closes what it opened, and everything behind fades, the bar included.
  */
 export function RecordMenu({
   open,
@@ -32,25 +32,33 @@ export function RecordMenu({
 }) {
   const { colors } = useAppTheme();
   const { bottom } = useSafeAreaInsets();
-  const compact = useWindowClass() === 'compact';
-  // The longest on top; nearest to the thumb what is used most.
+  const size = useWindowClass();
+  const compact = size === 'compact';
+  // Nearest to the button what is used most.
   const items: [string, AppIcon, () => void][] = [
-    ['Ghi khoản nợ', Handshake, debt],
-    ['Ghi khoản thu', ArrowDown, () => add('income')],
     ['Ghi khoản chi', ArrowUp, () => add('expense')],
+    ['Ghi khoản thu', ArrowDown, () => add('income')],
+    ['Ghi khoản nợ', Handshake, debt],
   ];
+  const Glyph = open ? X : Plus;
   return (
     <View
       pointerEvents="box-none"
       style={[
         StyleSheet.absoluteFill,
-        s.menuRoot,
-        // Above the navigation bar, or else the system's gesture area.
-        { paddingBottom: 16 + bottom + (compact ? componentSize.tabBar : 0) },
+        compact
+          ? [s.low, { paddingBottom: 16 + bottom + componentSize.tabBar }]
+          : [
+              s.high,
+              {
+                paddingTop: fabPlace[size].top,
+                paddingLeft: fabPlace[size].left,
+              },
+            ],
       ]}
     >
       {open && (
-        <Rise from={0} style={StyleSheet.absoluteFill}>
+        <Fade style={StyleSheet.absoluteFill}>
           <Pressable
             accessibilityLabel="Đóng menu ghi giao dịch"
             onPress={() => setOpen(false)}
@@ -59,102 +67,73 @@ export function RecordMenu({
               { backgroundColor: colors.splash + 'EB' },
             ]}
           />
-        </Rise>
+        </Fade>
       )}
+      <Press
+        accessibilityRole="button"
+        accessibilityLabel={
+          open ? 'Đóng menu ghi giao dịch' : 'Mở menu ghi giao dịch'
+        }
+        onPress={() => setOpen(!open)}
+        style={[s.fab, open && s.close]}
+      >
+        <Glyph
+          size={24}
+          color={open ? recordButton.closeInk : recordButton.ink}
+        />
+      </Press>
       {open && (
-        <View style={s.items}>
-          {items.map(([label, Glyph, run], i) => (
-            // The nearest to the button comes first.
-            <Rise key={label} from={16} delay={(items.length - 1 - i) * 30}>
-              <TouchableRipple
-                borderless
-                accessibilityRole="button"
-                onPress={() => {
-                  setOpen(false);
-                  run();
-                }}
-                style={s.item}
+        <Fade style={[compact ? s.low : s.high, s.items]}>
+          {items.map(([label, Icon, run]) => (
+            <Press
+              key={label}
+              accessibilityRole="button"
+              onPress={() => {
+                setOpen(false);
+                run();
+              }}
+              style={s.item}
+            >
+              <Icon size={24} color={recordButton.ink} />
+              <Text
+                variant="titleMedium"
+                // Else Android may drop the last word when the text is enlarged.
+                textBreakStrategy="simple"
+                style={{ color: recordButton.ink }}
               >
-                <View style={s.itemRow}>
-                  <Glyph size={24} color={recordButton.ink} />
-                  <Text
-                    variant="titleMedium"
-                    // Else Android may drop the last word when the text is enlarged.
-                    textBreakStrategy="simple"
-                    style={{ color: recordButton.ink }}
-                  >
-                    {label}
-                  </Text>
-                </View>
-              </TouchableRipple>
-            </Rise>
+                {label}
+              </Text>
+            </Press>
           ))}
-        </View>
+        </Fade>
       )}
-      <View style={[s.fab, open && s.close]}>
-        <TouchableRipple
-          borderless
-          accessibilityRole="button"
-          accessibilityLabel={
-            open ? 'Đóng menu ghi giao dịch' : 'Mở menu ghi giao dịch'
-          }
-          onPress={() => setOpen(!open)}
-          style={[s.fabTouch, open && s.closeTouch]}
-        >
-          {/* + turns into x and back. */}
-          <Pop key={String(open)} turn={open ? -90 : 90}>
-            {open ? (
-              <X size={28} color={recordButton.closeInk} />
-            ) : (
-              <Plus size={34} color={recordButton.ink} />
-            )}
-          </Pop>
-        </TouchableRipple>
-      </View>
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  menuRoot: {
-    justifyContent: 'flex-end',
+  // The items stand above the button, or below it.
+  low: {
+    flexDirection: 'column-reverse',
     alignItems: 'flex-end',
-    paddingHorizontal: 24,
+    paddingRight: 16,
   },
-  items: { alignItems: 'flex-end', gap: 4, marginBottom: 8 },
+  high: { alignItems: 'flex-start' },
+  items: { gap: 8, marginVertical: 8, paddingRight: 0 },
   item: {
+    ...row,
     height: 56,
     borderRadius: 28,
-    backgroundColor: recordButton.fill,
-    justifyContent: 'center',
-  },
-  itemRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
     paddingLeft: 20,
     paddingRight: 24,
+    backgroundColor: recordButton.fill,
   },
   fab: {
+    ...center,
     width: componentSize.fab,
     height: componentSize.fab,
-    borderRadius: 20,
+    borderRadius: 16,
     backgroundColor: recordButton.fill,
-    elevation: 6,
   },
-  fabTouch: {
-    flex: 1,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  // Its top stays where the top of the + button was.
-  close: {
-    width: componentSize.fabClose,
-    height: componentSize.fabClose,
-    marginBottom: componentSize.fab - componentSize.fabClose,
-    borderRadius: componentSize.fabClose / 2,
-    backgroundColor: recordButton.close,
-  },
-  closeTouch: { borderRadius: componentSize.fabClose / 2 },
+  close: { backgroundColor: recordButton.close },
 });

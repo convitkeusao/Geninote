@@ -1,21 +1,21 @@
 /** "Tài khoản": all the money, then how much is in cash and how much is electronic. */
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Text } from 'react-native-paper';
 import {
   Amount,
   Card,
   Header,
   PageScroll,
-  Rise,
+  Press,
   Dot,
   RoundIcon,
   Total,
   walletLook,
+  Text,
 } from '../../../components';
 import { PenLine } from '../../../components/icons/icons';
 import { Data, Wallet, balance, money, plain } from '../../../domain/domain';
-import { useAppTheme } from '../../../theme';
+import { componentSize, row, useAppTheme } from '../../../theme';
 
 export function Wallets({
   d,
@@ -54,38 +54,29 @@ export function Wallets({
             </View>
           )}
         </Total>
-        {wallets.map(({ w, look, left }, i) => (
-          <Rise key={w.id} delay={Math.min(i, 6) * 40}>
-            <Card
-              label={w.name + ', ' + money(left) + ', sửa số dư'}
+        <Card list>
+          {wallets.map(({ w, look, left }) => (
+            <Press
+              key={w.id}
+              accessibilityRole="button"
+              accessibilityLabel={w.name + ', ' + money(left) + ', sửa số dư'}
               onPress={() => edit(w)}
+              style={s.row}
             >
-              <View style={s.row}>
-                <RoundIcon {...look} size={56} />
-                <View style={s.words}>
-                  <View style={s.name}>
-                    {left > 0 && <Dot color={look.fill} />}
-                    <Text
-                      variant="bodyLarge"
-                      numberOfLines={1}
-                      style={{ color: colors.onSplashMuted }}
-                    >
-                      {w.name}
-                    </Text>
-                  </View>
-                  <Amount
-                    text={money(left)}
-                    unit={16}
-                    adjustsFontSizeToFit
-                    maxFontSizeMultiplier={1.3}
-                    style={s.amount}
-                  />
+              <RoundIcon icon={look.icon} />
+              <View style={s.words}>
+                <Text variant="bodyLarge" numberOfLines={1}>
+                  {w.name}
+                </Text>
+                <View style={s.left}>
+                  {left > 0 && <Dot color={look.fill} />}
+                  <Amount text={money(left)} variant="bodyMedium" />
                 </View>
-                <PenLine size={24} color={colors.onSplash} />
               </View>
-            </Card>
-          </Rise>
-        ))}
+              <PenLine size={24} color={colors.onSplash} />
+            </Press>
+          ))}
+        </Card>
       </PageScroll>
     </>
   );
@@ -94,9 +85,13 @@ export function Wallets({
 const s = StyleSheet.create({
   shares: { flexDirection: 'row', gap: 4, marginTop: 4 },
   // A small share is still a dot.
-  share: { height: 10, minWidth: 10, borderRadius: 5 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 20 },
+  share: { height: 8, minWidth: 8, borderRadius: 4 },
+  row: {
+    ...row,
+    gap: 16,
+    minHeight: componentSize.tallRow,
+    paddingHorizontal: 16,
+  },
   words: { flex: 1 },
-  name: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  amount: { fontSize: 24, lineHeight: 32, fontFamily: 'sans-serif' },
+  left: { flexDirection: 'row', alignItems: 'center', gap: 8 },
 });

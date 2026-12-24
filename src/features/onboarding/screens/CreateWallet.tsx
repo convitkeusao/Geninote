@@ -6,21 +6,19 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import { Text } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   Button,
   FormScroll,
   KeyboardRoom,
   type Mark,
-  RoundIcon,
   Total,
   walletLook,
+  Text,
 } from '../../../components';
 import { fmt } from '../../../domain/domain';
 import { useKeyboard } from '../../../hooks/useKeyboard';
 import { useAppTheme } from '../../../theme';
-import { shade } from '../../../theme/colors';
 
 /** One wallet: its icon, its name and what is in it. A tap anywhere starts typing. */
 function WalletField({
@@ -43,7 +41,7 @@ function WalletField({
       ? { fontSize: 14, minWidth: 150 }
       : amount.length > 9
       ? { fontSize: 16, minWidth: 128 }
-      : { fontSize: 20, minWidth: 112 };
+      : { fontSize: 16, minWidth: 112 };
   const scale = amount.length > 9 ? 1 : 1.3;
   const color = Number(amount) ? colors.onSplash : colors.onSplashMuted;
   return (
@@ -52,14 +50,12 @@ function WalletField({
       onPress={() => input.current?.focus()}
       style={[
         s.field,
-        shade,
-        { backgroundColor: colors.card },
         focused
-          ? [s.focused, { borderColor: colors.onSplash }]
-          : { borderColor: 'transparent' },
+          ? [s.focused, { borderColor: colors.primary }]
+          : { borderColor: colors.outline },
       ]}
     >
-      <RoundIcon {...look} />
+      {'icon' in look && <look.icon size={24} color={colors.onSplash} />}
       <Text variant="bodyLarge" style={[s.name, { color: colors.onSplash }]}>
         {name}
       </Text>
@@ -73,8 +69,8 @@ function WalletField({
         maxFontSizeMultiplier={scale}
         placeholder="0"
         placeholderTextColor={colors.onSplashMuted}
-        cursorColor={colors.onSplash}
-        selectionColor={colors.splashField}
+        cursorColor={colors.primary}
+        selectionColor={colors.selection}
         accessibilityLabel={'Số dư ' + name}
         style={[s.amount, size, { color }]}
       />
@@ -114,7 +110,7 @@ export function CreateWallet({
     >
       <FormScroll contentStyle={s.page}>
         <Text
-          variant="headlineLarge"
+          variant="headlineSmall"
           style={[s.title, { color: colors.onSplash }]}
           accessibilityRole="header"
         >
@@ -159,25 +155,24 @@ const s = StyleSheet.create({
     justifyContent: 'center',
     gap: 24,
     paddingVertical: 16,
-    paddingHorizontal: 24,
+    paddingHorizontal: 16,
   },
   title: { textAlign: 'center' },
-  wallets: { gap: 12 },
+  wallets: { gap: 16 },
   field: {
-    minHeight: 72,
+    minHeight: 56,
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderRadius: 24,
-    paddingLeft: 13,
-    paddingRight: 19,
+    borderRadius: 4,
+    paddingHorizontal: 15,
   },
   // One dp less inside for the thicker line, so nothing moves.
-  focused: { borderWidth: 2, paddingLeft: 12, paddingRight: 18 },
+  focused: { borderWidth: 2, paddingHorizontal: 14 },
   name: { flexShrink: 1, marginLeft: 16 },
   amount: {
     flex: 1,
-    height: 56,
+    height: 54,
     padding: 0,
     textAlign: 'right',
     fontFamily: 'sans-serif-medium',
@@ -188,6 +183,6 @@ const s = StyleSheet.create({
     maxWidth: 528,
     alignSelf: 'center',
     paddingTop: 8,
-    paddingHorizontal: 24,
+    paddingHorizontal: 16,
   },
 });

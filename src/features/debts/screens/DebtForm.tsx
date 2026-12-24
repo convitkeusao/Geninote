@@ -2,12 +2,12 @@ import React, { useState } from 'react';
 import { NativeModules, StyleSheet, View } from 'react-native';
 import {
   AccountRow,
-  Card,
   AmountInput,
   Chip,
+  Field,
+  Fields,
   Form,
   IconButton,
-  InfoRow,
   InputRow,
 } from '../../../components';
 import { Contacts } from '../../../components/icons/icons';
@@ -71,7 +71,7 @@ export function DebtForm({
         value={amount}
         set={next => set({ amount: next })}
       />
-      <Card list>
+      <Fields>
         <InputRow
           label="Tên"
           value={name}
@@ -83,7 +83,6 @@ export function DebtForm({
             icon={Contacts}
             label="Chọn từ danh bạ"
             onPress={() => void contact()}
-            style={s.contact}
           />
         </InputRow>
         <AccountRow
@@ -93,7 +92,7 @@ export function DebtForm({
           set={next => set({ account: next })}
           none="Không tính vào số dư"
         />
-        <InfoRow
+        <Field
           label="Hạn trả"
           value={due ? pretty(due) : ''}
           onPress={() =>
@@ -106,12 +105,11 @@ export function DebtForm({
           }
         />
         <InputRow
-          last
           label="Ghi chú"
           value={note}
           set={next => set({ note: next })}
         />
-      </Card>
+      </Fields>
     </Form>
   );
 }
@@ -138,15 +136,8 @@ export function debtDraft(data: Data, w: Wallet): DebtDraft {
 const s = StyleSheet.create({
   sides: {
     flexDirection: 'row',
-    justifyContent: 'center',
     gap: 8,
     paddingTop: 8,
-  },
-  contact: {
-    width: 40,
-    height: 48,
-    margin: 0,
-    marginLeft: -8,
-    marginRight: -8,
+    paddingHorizontal: 16,
   },
 });

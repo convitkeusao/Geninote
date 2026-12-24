@@ -1,12 +1,12 @@
 import React, { useEffect, useRef } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
-import { Text } from 'react-native-paper';
 import { fmt } from '../../domain/domain';
-import { useAppTheme } from '../../theme';
+import { font, useAppTheme } from '../../theme';
+import { Text } from '../text/Text';
 
 const digits = (text: string) => text.replace(/\D/g, '').slice(0, 15);
 
-/** The large amount at the top of a form: grey while there is none. */
+/** The amount at the top of a form: grey while there is none. */
 export function AmountInput({
   label,
   caption,
@@ -43,7 +43,6 @@ export function AmountInput({
       100,
     );
   };
-  const size = value.length > 11 ? 26 : value.length > 8 ? 36 : 48;
   const ink = {
     color: Number(value) > 0 ? colors.onSplash : colors.onSplashMuted,
   };
@@ -72,12 +71,12 @@ export function AmountInput({
           maxFontSizeMultiplier={1.15}
           placeholder="0"
           placeholderTextColor={colors.onSplashMuted}
-          cursorColor={colors.onSplash}
-          selectionColor={colors.splashField}
+          cursorColor={colors.primary}
+          selectionColor={colors.selection}
           accessibilityLabel={label}
-          style={[s.number, { fontSize: size }, ink]}
+          style={[s.number, ink]}
         />
-        <Text maxFontSizeMultiplier={1.15} style={[{ fontSize: size }, ink]}>
+        <Text variant="headlineSmall" maxFontSizeMultiplier={1.15} style={ink}>
           đ
         </Text>
       </View>
@@ -86,14 +85,14 @@ export function AmountInput({
 }
 
 const s = StyleSheet.create({
-  area: { minHeight: 88, alignItems: 'center', justifyContent: 'center' },
+  area: { minHeight: 72, alignItems: 'center', justifyContent: 'center' },
   amount: {
-    height: 64,
+    minHeight: 48,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    paddingHorizontal: 24,
+    paddingHorizontal: 16,
   },
-  number: { padding: 0, textAlign: 'right', fontFamily: 'sans-serif' },
+  number: { ...font(), fontSize: 24, padding: 0, textAlign: 'right' },
 });

@@ -1,8 +1,10 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import { ActivityIndicator, Text, TouchableRipple } from 'react-native-paper';
+import { componentSize } from '../../theme';
 import { google } from '../../theme/colors';
+import { Text } from '../text/Text';
+import { Press } from '../buttons/Press';
 
 /** The Google "G", from Google's own file; its colours must not change. */
 function GoogleLogo() {
@@ -32,20 +34,17 @@ function GoogleLogo() {
 export function GoogleButton({
   busy,
   onPress,
-  height = 56,
 }: {
   busy: boolean;
   onPress: () => void;
-  height?: number;
 }) {
   return (
-    <TouchableRipple
+    <Press
       onPress={onPress}
       disabled={busy}
-      borderless
       accessibilityRole="button"
       accessibilityState={{ busy, disabled: busy }}
-      style={[s.google, { height }]}
+      style={s.google}
     >
       <View style={s.googleRow}>
         {busy ? (
@@ -53,17 +52,18 @@ export function GoogleButton({
         ) : (
           <GoogleLogo />
         )}
-        <Text style={s.googleLabel}>
+        <Text variant="labelLarge" style={s.googleLabel}>
           {busy ? 'Đang kết nối…' : 'Tiếp tục với Google'}
         </Text>
       </View>
-    </TouchableRipple>
+    </Press>
   );
 }
 
 const s = StyleSheet.create({
   google: {
-    borderRadius: 28,
+    minHeight: componentSize.button,
+    borderRadius: 20,
     borderWidth: 1,
     borderColor: google.line,
     backgroundColor: google.ground,
@@ -73,12 +73,7 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 12,
+    gap: 8,
   },
-  googleLabel: {
-    color: google.text,
-    fontFamily: 'sans-serif-medium',
-    fontSize: 16,
-    lineHeight: 20,
-  },
+  googleLabel: { color: google.text },
 });

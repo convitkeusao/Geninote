@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, type StyleProp, type TextStyle } from 'react-native';
-import { Text } from 'react-native-paper';
 import { useAppTheme } from '../../theme';
+import { Text } from './Text';
 
 // Each name stays whole, so large text breaks between the two.
 const legal = ['Điều khoản dịch vụ', 'Chính sách quyền riêng tư']
@@ -13,7 +13,7 @@ export function Legal({ style }: { style?: StyleProp<TextStyle> }) {
   const { colors } = useAppTheme();
   return (
     <Text
-      variant="labelSmall"
+      variant="labelMedium"
       style={[s.legal, { color: colors.onSplashMuted }, style]}
     >
       {legal}

@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import {
   AccountRow,
-  Card,
   DateRow,
   AmountInput,
   CategoryChoice,
+  Fields,
   Form,
   InputRow,
 } from '../../../components';
@@ -71,7 +71,7 @@ export function EntryForm({
           set={setCategory}
         />
       )}
-      <Card list>
+      <Fields>
         <AccountRow
           data={d}
           title="Chọn tài khoản"
@@ -79,8 +79,8 @@ export function EntryForm({
           set={setWallet}
         />
         <DateRow value={date} set={setDate} />
-        <InputRow last label="Ghi chú" value={note} set={setNote} />
-      </Card>
+        <InputRow label="Ghi chú" value={note} set={setNote} />
+      </Fields>
     </Form>
   );
 }

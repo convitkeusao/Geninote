@@ -109,7 +109,6 @@ export function DebtDetail({
           label="Hạn trả"
           value={!w.due ? '' : left ? dueLine(w, today, true) : pretty(w.due)}
           late={isLate(data, w, today)}
-          last={!note}
           onPress={() =>
             pick(
               w.due || today,
@@ -119,7 +118,7 @@ export function DebtDetail({
             )
           }
         />
-        {!!note && <InfoRow label="Ghi chú" value={note} last />}
+        {!!note && <InfoRow label="Ghi chú" value={note} />}
       </Card>
       <Heading title="Lịch sử" />
       <ItemList

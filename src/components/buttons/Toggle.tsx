@@ -1,8 +1,8 @@
-import React, { useEffect, useRef } from 'react';
-import { Animated, View, Pressable, StyleSheet } from 'react-native';
-import { between } from '../../hooks/motion';
+import React from 'react';
+import { View, StyleSheet } from 'react-native';
 import { useAppTheme, center } from '../../theme';
 import { Check } from '../icons/icons';
+import { Press } from './Press';
 
 export function Toggle({
   value,
@@ -14,78 +14,54 @@ export function Toggle({
   label: string;
 }) {
   const { colors } = useAppTheme();
-  const [track, knob, off, offKnob] = [
-    colors.onSplash,
-    colors.splash,
-    colors.splashLine,
-    colors.onSplashMuted,
-  ];
-  // The knob starts where it belongs and only slides when it is switched.
-  const at = useRef(new Animated.Value(value ? 1 : 0)).current;
-  useEffect(() => {
-    const slide = Animated.timing(at, {
-      toValue: value ? 1 : 0,
-      duration: 160,
-      useNativeDriver: true,
-    });
-    slide.start();
-    return () => slide.stop();
-  }, [at, value]);
   return (
-    <Pressable
+    <Press
       accessibilityRole="switch"
       accessibilityLabel={label}
       accessibilityState={{ checked: value }}
       onPress={onValueChange}
-      android_ripple={{
-        color: colors.onSplash + '1F',
-        borderless: true,
-        radius: 28,
-      }}
       style={s.toggle}
     >
       <View
         style={[
           s.track,
-          {
-            backgroundColor: value ? track : off,
-          },
+          value
+            ? { backgroundColor: colors.primary, borderColor: colors.primary }
+            : { borderColor: colors.onSplashMuted },
         ]}
       >
-        <Animated.View
+        <View
           style={[
             s.knob,
-            {
-              backgroundColor: value ? knob : offKnob,
-              transform: [
-                { translateX: between(at, 0, 20) },
-                { scale: between(at, 2 / 3, 1) },
-              ],
-            },
+            value
+              ? [s.on, { backgroundColor: colors.onPrimary }]
+              : { backgroundColor: colors.onSplashMuted },
           ]}
         >
-          {value && <Check size={16} color={track} />}
-        </Animated.View>
+          {value && <Check size={16} color={colors.primary} />}
+        </View>
       </View>
-    </Pressable>
+    </Press>
   );
 }
 
 const s = StyleSheet.create({
-  // Outside the text flow, so choosing never moves a label.
   toggle: { ...center, minWidth: 52, minHeight: 48 },
   track: {
     width: 52,
     height: 32,
     borderRadius: 16,
+    borderWidth: 2,
     justifyContent: 'center',
-    paddingHorizontal: 4,
+    paddingHorizontal: 6,
   },
-  // 24dp when on; off, it is drawn at two thirds of that: 16dp.
-  knob: {
+  knob: { width: 16, height: 16, borderRadius: 8 },
+  on: {
     ...center,
     width: 24,
     height: 24,
     borderRadius: 12,
+    alignSelf: 'flex-end',
+    marginRight: -4,
   },
 });

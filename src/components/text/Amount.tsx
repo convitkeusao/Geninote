@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text as Plain } from 'react-native';
-import { Text } from 'react-native-paper';
 import { useAppTheme } from '../../theme';
+import { Text } from './Text';
 
 type Props = Omit<React.ComponentProps<typeof Text>, 'children'> & {
   /** As money() or signed() write it, maybe with a word before. */
@@ -19,7 +19,7 @@ export function Amount({ text, unit = 14, late, style, ...rest }: Props) {
   const color = late
     ? colors.error
     : text.startsWith('+')
-    ? colors.incoming
+    ? colors.primary
     : colors.onSplash;
   return (
     <Text

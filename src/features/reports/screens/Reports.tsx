@@ -91,8 +91,8 @@ export function Reports({
                 <Ring
                   // Another month or side draws it again.
                   key={date + kind}
-                  size={252}
-                  band={30}
+                  size={240}
+                  band={24}
                   label={side + ', ' + money(total)}
                   parts={slices.map(x => ({
                     key: x.category,
@@ -103,7 +103,8 @@ export function Reports({
                   <Note>{side}</Note>
                   <Amount
                     text={money(total)}
-                    unit={18}
+                    unit={16}
+                    variant="headlineSmall"
                     maxFontSizeMultiplier={1.15}
                     adjustsFontSizeToFit
                     style={s.total}
@@ -124,7 +125,7 @@ export function Reports({
             </Card>
             <Heading title="Theo danh mục" />
             <Card list>
-              {slices.map((x, i) => (
+              {slices.map(x => (
                 <MeterRow
                   key={x.category}
                   look={categoryLook(x.category)}
@@ -132,7 +133,6 @@ export function Reports({
                   value={money(x.amount)}
                   part={x.share}
                   share={percentage(x.share)}
-                  line={i < slices.length - 1}
                   onPress={() =>
                     history(
                       x.items,
@@ -151,12 +151,6 @@ export function Reports({
 
 const s = StyleSheet.create({
   ring: { alignItems: 'center' },
-  total: {
-    width: '100%',
-    textAlign: 'center',
-    fontSize: 28,
-    lineHeight: 38,
-    fontFamily: 'sans-serif-medium',
-  },
+  total: { width: '100%', textAlign: 'center' },
   note: { alignItems: 'center' },
 });

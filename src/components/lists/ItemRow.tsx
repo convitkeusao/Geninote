@@ -1,9 +1,10 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Text, TouchableRipple } from 'react-native-paper';
-import { rowTitle, useAppTheme } from '../../theme';
+import { componentSize, useAppTheme } from '../../theme';
 import { type Mark, RoundIcon } from '../media/RoundIcon';
 import { Amount } from '../text/Amount';
+import { Text } from '../text/Text';
+import { Press } from '../buttons/Press';
 
 /** One line of a list: an icon, a name and an amount, or a switch. */
 export function ItemRow({
@@ -13,8 +14,6 @@ export function ItemRow({
   late,
   amount,
   end,
-  line,
-  low,
   onPress,
 }: {
   /** Left out where every line would have the same one. */
@@ -27,15 +26,11 @@ export function ItemRow({
   amount?: string;
   /** Such as a switch, which screen readers then meet instead of the line. */
   end?: React.ReactNode;
-  /** Another line follows, with a rule between. */
-  line?: boolean;
-  /** Less high, where no line has a detail. */
-  low?: boolean;
   onPress?: () => void;
 }) {
   const { colors } = useAppTheme();
   return (
-    <TouchableRipple
+    <Press
       onPress={onPress}
       disabled={!onPress}
       accessible={!end}
@@ -44,40 +39,30 @@ export function ItemRow({
         end ? undefined : [title, detail, amount].filter(Boolean).join(', ')
       }
     >
-      <View style={s.row}>
+      <View style={[s.row, !!detail && s.tall]}>
         {look && <RoundIcon {...look} />}
-        <View
-          style={[
-            s.body,
-            low && s.low,
-            { borderColor: line ? colors.splashLine : 'transparent' },
-          ]}
-        >
-          <View style={s.grow}>
+        <View style={s.grow}>
+          <Text
+            variant="bodyLarge"
+            numberOfLines={amount ? 1 : 2}
+            style={{ color: colors.onSplash }}
+          >
+            {title}
+          </Text>
+          {!!detail && (
             <Text
-              variant="bodyLarge"
-              numberOfLines={amount ? 1 : 2}
-              style={[rowTitle, { color: colors.onSplash }]}
+              variant="bodyMedium"
+              numberOfLines={1}
+              style={{ color: late ? colors.error : colors.onSplashMuted }}
             >
-              {title}
+              {detail}
             </Text>
-            {!!detail && (
-              <Text
-                variant="bodyMedium"
-                numberOfLines={1}
-                style={{ color: late ? colors.error : colors.onSplashMuted }}
-              >
-                {detail}
-              </Text>
-            )}
-          </View>
-          {!!amount && (
-            <Amount text={amount} variant="titleMedium" style={rowTitle} />
           )}
-          {end}
         </View>
+        {!!amount && <Amount text={amount} variant="labelLarge" />}
+        {end}
       </View>
-    </TouchableRipple>
+    </Press>
   );
 }
 
@@ -87,16 +72,9 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 16,
-    paddingHorizontal: 24,
+    minHeight: componentSize.row,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
   },
-  body: {
-    flex: 1,
-    minHeight: 68,
-    paddingVertical: 10,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    borderBottomWidth: 1,
-  },
-  low: { minHeight: 56, paddingVertical: 4 },
+  tall: { minHeight: componentSize.tallRow },
 });

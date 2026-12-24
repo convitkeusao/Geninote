@@ -1,7 +1,6 @@
 import React from 'react';
 import { AppState, NativeModules } from 'react-native';
 import { act, create, ReactTestRenderer } from 'react-test-renderer';
-import { Button, PaperProvider } from 'react-native-paper';
 import { initial, type Data } from '../src/domain/domain';
 import {
   backupSize,
@@ -11,7 +10,8 @@ import {
   type DriveState,
 } from '../src/services/drive';
 import { FoundBackup, SignIn } from '../src/features/onboarding/screens/SignIn';
-import { lightTheme } from '../src/theme';
+import { lightTheme, ThemeProvider } from '../src/theme';
+import { Button, Press } from '../src/components';
 jest.mock('react-native-safe-area-context', () => ({
   ...jest.requireActual('react-native-safe-area-context'),
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
@@ -139,9 +139,9 @@ test('màn đăng nhập khóa nút khi đang kết nối', async () => {
   let tree!: ReactTestRenderer;
   await act(async () => {
     tree = create(
-      <PaperProvider theme={lightTheme}>
+      <ThemeProvider theme={lightTheme}>
         <SignIn busy google={jest.fn()} skip={jest.fn()} />
-      </PaperProvider>,
+      </ThemeProvider>,
     );
   });
   await act(async () => jest.advanceTimersByTime(1000));
@@ -156,7 +156,7 @@ test('trang dữ liệu cũ: hiện bản sao lưu, hai nút đúng việc, khó
   const fresh = jest.fn();
   const restore = jest.fn();
   const page = (busy: boolean) => (
-    <PaperProvider theme={lightTheme}>
+    <ThemeProvider theme={lightTheme}>
       <FoundBackup
         when="18/12/2026, 09:05"
         wallets={3}
@@ -165,7 +165,7 @@ test('trang dữ liệu cũ: hiện bản sao lưu, hai nút đúng việc, khó
         fresh={fresh}
         restore={restore}
       />
-    </PaperProvider>
+    </ThemeProvider>
   );
   await act(async () => {
     tree = create(page(false));
@@ -180,14 +180,14 @@ test('trang dữ liệu cũ: hiện bản sao lưu, hai nút đúng việc, khó
   ])
     expect(output).toContain(text);
   const button = (label: string) =>
-    tree.root.findAllByType(Button).find(x => x.props.children === label)!;
+    tree.root.findAllByType(Button).find(x => x.props.title === label)!;
   await act(async () => button('Khôi phục').props.onPress());
   expect(restore).toHaveBeenCalledTimes(1);
   expect(fresh).not.toHaveBeenCalled();
   await act(async () => button('Bắt đầu mới').props.onPress());
   expect(fresh).toHaveBeenCalledTimes(1);
   await act(async () => tree.update(page(true)));
-  expect(button('Khôi phục').props.disabled).toBe(true);
-  expect(button('Bắt đầu mới').props.disabled).toBe(true);
+  expect(button('Khôi phục').findByType(Press).props.disabled).toBe(true);
+  expect(button('Bắt đầu mới').findByType(Press).props.disabled).toBe(true);
   await act(async () => tree.unmount());
 });

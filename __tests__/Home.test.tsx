@@ -7,8 +7,7 @@ import {
 } from 'react-test-renderer';
 import { ScrollView, View } from 'react-native';
 import Home from '../src/features/home/screens/Home';
-import { PaperProvider } from 'react-native-paper';
-import { darkTheme, lightTheme } from '../src/theme';
+import { darkTheme, lightTheme, ThemeProvider } from '../src/theme';
 import { ProgressBar } from '../src/components';
 import { Month } from '../src/features/home/components/Month';
 import { homeReminders } from '../src/features/home';
@@ -42,7 +41,7 @@ describe.each([
       let tree!: ReactTestRenderer;
       await act(async () => {
         tree = create(
-          <PaperProvider theme={theme}>
+          <ThemeProvider theme={theme}>
             <Home
               history={action}
               wallets={action}
@@ -67,7 +66,7 @@ describe.each([
               entries={populated ? [sample] : []}
               today="2026-12-17"
             />
-          </PaperProvider>,
+          </ThemeProvider>,
         );
       });
       // A whitespace-only JSX child in a pressable also crashes Android's renderer.
@@ -180,9 +179,9 @@ test.each([
   let tree!: ReactTestRenderer;
   await act(async () => {
     tree = create(
-      <PaperProvider theme={lightTheme}>
+      <ThemeProvider theme={lightTheme}>
         <Month {...{ income, expense, openIncome, openExpense }} />
-      </PaperProvider>,
+      </ThemeProvider>,
     );
   });
   const output = JSON.stringify(tree.toJSON());

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { type Data, balance, day, money, pretty } from '../../domain/domain';
-import { InfoRow } from '../lists/InfoRow';
+import { Field } from './Field';
 import { walletMark } from '../media/looks';
 import { choose, pick } from '../overlays/Overlays';
 
@@ -12,7 +12,7 @@ export const DateRow = ({
   value: string;
   set: (date: string) => void;
 }) => (
-  <InfoRow
+  <Field
     label="Ngày"
     value={value === day() ? 'Hôm nay' : pretty(value)}
     onPress={() => pick(value, set)}
@@ -49,7 +49,7 @@ export function AccountRow({
     }));
   const choices = none ? [...items, { value: '', title: none }] : items;
   return (
-    <InfoRow
+    <Field
       label={label}
       value={
         data.wallets.find(w => w.id === value)?.name ??

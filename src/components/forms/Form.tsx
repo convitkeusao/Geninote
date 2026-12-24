@@ -2,6 +2,7 @@ import React from 'react';
 import { Keyboard, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKeyboard } from '../../hooks/useKeyboard';
+import { useWindowClass } from '../../hooks/useWindowClass';
 import { FormScroll } from './FormScroll';
 import { KeyboardRoom } from './KeyboardRoom';
 import { Header, type HeaderAction } from '../layout/Header';
@@ -26,12 +27,21 @@ export function Form({
 }) {
   // The button moves down to it.
   const keyboard = useKeyboard();
+  const compact = useWindowClass() === 'compact';
   const { top, bottom } = useSafeAreaInsets();
   return (
-    <KeyboardRoom above={top} style={s.grow}>
-      <Header title={title} back={back} closing actions={actions} />
-      <FormScroll contentStyle={s.page}>{children}</FormScroll>
-      <View style={[s.footer, { paddingBottom: keyboard ? 16 : bottom + 40 }]}>
+    <KeyboardRoom above={top} style={[s.grow, !compact && s.roomy]}>
+      <View style={s.width}>
+        <Header title={title} back={back} closing actions={actions} />
+      </View>
+      <FormScroll contentStyle={[s.width, s.page]}>{children}</FormScroll>
+      <View
+        style={[
+          s.width,
+          s.footer,
+          { paddingBottom: keyboard ? 16 : bottom + 24 },
+        ]}
+      >
         <Button
           title="Lưu"
           off={!ready}
@@ -47,18 +57,15 @@ export function Form({
 
 const s = StyleSheet.create({
   grow: { flex: 1 },
+  // As on the pages: 24 from the edge of a wide window.
+  roomy: { paddingHorizontal: 8 },
+  width: { width: '100%', maxWidth: 672, alignSelf: 'center' },
   footer: {
-    width: '100%',
-    maxWidth: 640,
-    alignSelf: 'center',
     paddingTop: 8,
-    paddingHorizontal: 24,
+    paddingHorizontal: 16,
   },
   page: {
-    width: '100%',
-    maxWidth: 640,
-    alignSelf: 'center',
-    gap: 20,
+    gap: 16,
     paddingBottom: 16,
   },
 });

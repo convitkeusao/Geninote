@@ -1,10 +1,10 @@
 import React from 'react';
 import { act, create, ReactTestRenderer } from 'react-test-renderer';
-import { PaperProvider, Text } from 'react-native-paper';
 import { StyleSheet } from 'react-native';
 import { Total } from '../src/components';
 import { Toggle } from '../src/components/buttons/Toggle';
-import { darkTheme, lightTheme } from '../src/theme';
+import { darkTheme, lightTheme, ThemeProvider } from '../src/theme';
+import { Text } from '../src/components';
 
 jest.mock(
   '../src/components/icons/icons',
@@ -19,9 +19,9 @@ describe.each([
     let tree!: ReactTestRenderer;
     await act(async () => {
       tree = create(
-        <PaperProvider theme={theme}>
+        <ThemeProvider theme={theme}>
           <Total label="Tổng" amount={5} />
-        </PaperProvider>,
+        </ThemeProvider>,
       );
     });
     const { colors } = theme;
@@ -43,13 +43,13 @@ describe.each([
     let tree!: ReactTestRenderer;
     await act(async () => {
       tree = create(
-        <PaperProvider theme={theme}>
+        <ThemeProvider theme={theme}>
           <Toggle
             label="Giao diện tối"
             value={theme === darkTheme}
             onValueChange={toggle}
           />
-        </PaperProvider>,
+        </ThemeProvider>,
       );
     });
     const buttons = tree.root.findAll(

@@ -26,8 +26,8 @@ export function ButtonRow({
 const s = StyleSheet.create({
   row: {
     flexDirection: 'row',
-    gap: 12,
-    paddingHorizontal: 24,
+    gap: 8,
+    paddingHorizontal: 16,
     paddingVertical: 8,
   },
   button: { flex: 1 },

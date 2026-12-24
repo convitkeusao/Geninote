@@ -32,7 +32,7 @@ export default function ConfirmDialog({
     <Dialog
       title={title}
       close={cancel}
-      icon={<RoundIcon {...look} size={56} />}
+      icon={<RoundIcon {...look} size={48} />}
       actions={
         <>
           <Button kind="text" title={stay} onPress={cancel} />
@@ -47,7 +47,7 @@ export default function ConfirmDialog({
     >
       {!!message && (
         <View style={s.message}>
-          <T mid size={15} color={colors.onSurfaceVariant}>
+          <T mid size={14} color={colors.onSurfaceVariant}>
             {message}
           </T>
         </View>
