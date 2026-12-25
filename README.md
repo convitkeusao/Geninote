@@ -2,14 +2,6 @@
 
 Ứng dụng Android quản lý chi tiêu cá nhân, viết bằng React Native và TypeScript. Dữ liệu được mã hóa và lưu trên máy; có thể sao lưu lên Google Drive.
 
-Bài tập lớn học phần Phát triển ứng dụng di động đa nền tảng (RIPT1412).
-
-| Thành viên | Mã sinh viên | GitHub |
-| --- | --- | --- |
-| Nguyễn Quốc Việt | B23DCCC179 | convitkeusao |
-| Lê Hoàng Hải | B23DCCC068 | haiionl |
-| Nguyễn Phú Trọng | B23DCCC162 | trongnptr |
-
 ## Chức năng
 
 - Ghi, sửa, xóa, tìm và lọc khoản thu, khoản chi
