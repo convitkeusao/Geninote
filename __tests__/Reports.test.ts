@@ -1,10 +1,10 @@
-import { Entry } from '../src/domain/domain';
+import { Entry } from '../src/utils';
 import {
   compare,
   monthRange,
   percentage,
   reportData,
-} from '../src/features/reports/utils/reportData';
+} from '../src/utils/reportData';
 const entry: Entry = {
   id: 'a',
   kind: 'expense',
@@ -66,7 +66,6 @@ test('so với tháng trước: tháng đang chạy chỉ tính cùng số ngày
     name: 'tháng 11/2026',
     total: 1000,
   });
-  // 31/3 has no match in February: the whole month counts.
   expect(
     compare(
       [{ ...entry, date: '2026-02-28', amount: 7 }],

@@ -1,12 +1,13 @@
 import React from 'react';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
-import { type Budget, initial } from '../src/domain/domain';
-import { budgetDay } from '../src/domain/finance';
-import Budgets from '../src/features/budgets/screens/Budgets';
-import History, { noFilter } from '../src/features/entries/screens/History';
+import { type Budget, initial } from '../src/utils';
+import { budgetDay } from '../src/utils/financeData';
+import BudgetListScreen from '../src/screens/budgets/BudgetListScreen';
+import TransactionListScreen from '../src/screens/transactions/TransactionListScreen';
+import { noFilter } from '../src/utils/transactions';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { lightTheme, ThemeProvider } from '../src/theme';
-import { Text } from '../src/components';
+import { Text } from '../src/components/common';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
@@ -51,7 +52,7 @@ const labelled = (label: string) =>
   );
 
 const history = (empty: boolean) => (
-  <History
+  <TransactionListScreen
     menu={menu}
     searching={false}
     setSearching={searching}
@@ -65,7 +66,7 @@ const history = (empty: boolean) => (
     showAll={nothing}
   >
     <Text>các giao dịch</Text>
-  </History>
+  </TransactionListScreen>
 );
 
 test('chưa có giao dịch: giữ nguyên đầu trang, bên dưới là một dòng chữ', () => {
@@ -84,7 +85,7 @@ test('có giao dịch thì có tìm kiếm, tháng và loại', () => {
 });
 
 const budgets = (list: Budget[], setDate: (date: string) => void = nothing) => (
-  <Budgets
+  <BudgetListScreen
     d={{ ...initial, budgets: list }}
     date="2026-12-22"
     setDate={setDate}

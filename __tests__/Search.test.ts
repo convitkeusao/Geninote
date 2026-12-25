@@ -1,15 +1,10 @@
-import {
-  type Data,
-  type Entry,
-  initial,
-  newestFirst,
-} from '../src/domain/domain';
+import { type Data, type Entry, initial, newestFirst } from '../src/utils';
 import {
   deriveFinanceData,
   filterHistoryEntries,
   transferBetweenWallets,
   withEntry,
-} from '../src/domain/finance';
+} from '../src/utils/financeData';
 
 const entry = (id: string, note: string, date = '2026-12-20'): Entry => ({
   id,
@@ -29,7 +24,6 @@ test('gõ không dấu vẫn tìm ra, gõ có dấu thì tìm đúng dấu', () 
   expect(find(list, ' PHỞ ')).toEqual(['a']);
   expect(find(list, 'do')).toEqual(['c']);
   expect(find(list, 'an uong')).toHaveLength(3);
-  // The account is not searched: "tien" would find all that was paid in cash.
   expect(find(list, 'tien mat')).toEqual([]);
   expect(find(list, '50.000')).toHaveLength(3);
   expect(find(list, 'bún')).toEqual([]);

@@ -1,12 +1,12 @@
 import React from 'react';
 import { act, create, ReactTestRenderer } from 'react-test-renderer';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { RecordMenu } from '../src/app/navigation/RecordMenu';
-import TabBar from '../src/app/navigation/TabBar';
-import { Text, Press } from '../src/components';
+import { AddMenu } from '../src/navigation/AddMenu';
+import TabBar from '../src/navigation/TabBar';
+import { Text, PressableBase } from '../src/components/common';
 
 jest.mock(
-  '../src/components/icons/icons',
+  '../src/components/common/icons/icons',
   () => new Proxy({}, { get: () => () => null }),
 );
 let mockWidth = 400;
@@ -39,16 +39,15 @@ test('mỗi mục trong menu ghi mở đúng chỗ', async () => {
   const debt = jest.fn();
   const setOpen = jest.fn();
   const tree = await render(
-    <RecordMenu open setOpen={setOpen} add={add} debt={debt} />,
+    <AddMenu open setOpen={setOpen} add={add} debt={debt} />,
   );
   const items = tree.root
-    .findAllByType(Press)
+    .findAllByType(PressableBase)
     .filter(x => x.findAllByType(Text).length === 1);
   const tap = (label: string) =>
     items
       .find(x => x.findByType(Text).props.children === label)!
       .props.onPress();
-  // The one nearest the button first.
   expect(items.map(x => x.findByType(Text).props.children)).toEqual([
     'Ghi khoản chi',
     'Ghi khoản thu',
@@ -59,7 +58,6 @@ test('mỗi mục trong menu ghi mở đúng chỗ', async () => {
   tap('Ghi khoản nợ');
   expect(add.mock.calls).toEqual([['expense'], ['income']]);
   expect(debt).toHaveBeenCalledTimes(1);
-  // Every item closes the menu first.
   expect(setOpen.mock.calls).toEqual(Array(3).fill([false]));
   await act(async () => tree.unmount());
 });
@@ -69,7 +67,7 @@ test('thanh điều hướng chọn đúng trang', async () => {
   const tree = await render(
     <TabBar active={0} select={select} menu={jest.fn()} go={jest.fn()} />,
   );
-  const tabs = tree.root.findAllByType(Press);
+  const tabs = tree.root.findAllByType(PressableBase);
   expect(tabs.map(x => x.props.accessibilityState.selected)).toEqual([
     true,
     false,
@@ -92,7 +90,7 @@ test('màn vừa có nút menu trên thanh bên trái', async () => {
     <TabBar active={0} select={jest.fn()} menu={menu} go={jest.fn()} />,
   );
   tree.root
-    .findAllByType(Press)
+    .findAllByType(PressableBase)
     .find(x => x.props.accessibilityLabel === 'Mở menu')!
     .props.onPress();
   expect(menu).toHaveBeenCalledTimes(1);
@@ -105,7 +103,7 @@ test('màn rộng có sẵn mọi trang của menu', async () => {
   const tree = await render(
     <TabBar active={1} select={jest.fn()} menu={jest.fn()} go={go} />,
   );
-  const rows = tree.root.findAllByType(Press);
+  const rows = tree.root.findAllByType(PressableBase);
   expect(rows.map(x => x.props.accessibilityLabel)).toEqual([
     'Tổng quan',
     'Giao dịch',

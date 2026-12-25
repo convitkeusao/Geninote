@@ -1,13 +1,13 @@
 import React from 'react';
 import { TextInput } from 'react-native';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
-import { Data, initial, percentOf, validate } from '../src/domain/domain';
-import { GoalDetail } from '../src/features/goals/screens/GoalDetail';
-import { GoalForm } from '../src/features/goals/screens/GoalForm';
-import { Goals } from '../src/features/goals/screens/Goals';
-import { goalPlan } from '../src/features/goals/utils/goalPlan';
+import { Data, initial, percentOf, validate } from '../src/utils';
+import { GoalDetailScreen } from '../src/screens/goals/GoalDetailScreen';
+import { GoalFormScreen } from '../src/screens/goals/GoalFormScreen';
+import { GoalListScreen } from '../src/screens/goals/GoalListScreen';
+import { goalPlan } from '../src/utils/goalPlan';
 import { lightTheme, ThemeProvider } from '../src/theme';
-import { Text } from '../src/components';
+import { Text } from '../src/components/common';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
@@ -100,7 +100,7 @@ const type = (label: string, text: string) =>
 
 test('danh sách: tổng đã để dành, gần hạn đứng trước, đã đạt đứng cuối', () => {
   show(
-    <Goals
+    <GoalListScreen
       data={validate(data)}
       today={today}
       back={nothing}
@@ -121,7 +121,7 @@ test('danh sách: tổng đã để dành, gần hạn đứng trước, đã đ
 
 test('danh sách trống mời thêm mục tiêu', () => {
   show(
-    <Goals
+    <GoalListScreen
       data={initial}
       today={today}
       back={nothing}
@@ -146,7 +146,7 @@ test('gợi ý mỗi tháng đủ để kịp hạn, quá hạn hay đã đạt 
 
 test('chi tiết: còn thiếu, gợi ý và lịch sử ghi rõ ví', () => {
   show(
-    <GoalDetail
+    <GoalDetailScreen
       data={data}
       goal={find('dalat')}
       today={today}
@@ -171,7 +171,7 @@ test('chi tiết: còn thiếu, gợi ý và lịch sử ghi rõ ví', () => {
 test('thêm và sửa mục tiêu', () => {
   const save = jest.fn();
   const form = (item?: Data['wallets'][number]) => (
-    <GoalForm
+    <GoalFormScreen
       data={data}
       goal={item}
       today={today}

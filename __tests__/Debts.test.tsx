@@ -6,15 +6,15 @@ import {
   debtStart,
   saveDebt,
   withoutWallet,
-} from '../src/features/debts/utils/debts';
-import { DebtBook } from '../src/features/debts/screens/DebtBook';
-import { DebtDetail } from '../src/features/debts/screens/DebtDetail';
+} from '../src/utils/debts';
+import { DebtListScreen } from '../src/screens/debts/DebtListScreen';
+import { DebtDetailScreen } from '../src/screens/debts/DebtDetailScreen';
 import {
-  DebtForm,
+  DebtFormScreen,
   debtDraft,
   newDebt,
-} from '../src/features/debts/screens/DebtForm';
-import { transferBetweenWallets } from '../src/domain/finance';
+} from '../src/screens/debts/DebtFormScreen';
+import { transferBetweenWallets } from '../src/utils/financeData';
 import {
   Data,
   balance,
@@ -23,9 +23,9 @@ import {
   transactions,
   uid,
   validate,
-} from '../src/domain/domain';
+} from '../src/utils';
 import { lightTheme, ThemeProvider } from '../src/theme';
-import { Text } from '../src/components';
+import { Text } from '../src/components/common';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
@@ -114,7 +114,7 @@ const type = (label: string, text: string) =>
       .props.onChangeText(text),
   );
 const book = (d: Data, side: 'lent' | 'debt' = 'lent') => (
-  <DebtBook
+  <DebtListScreen
     data={d}
     today={today}
     side={side}
@@ -141,9 +141,9 @@ test('sổ nợ trống có lời mời ghi', () => {
   expect(words()).not.toContain('Còn nợ');
 });
 
-test('chi tiết: còn nợ, tiến độ, lịch sử; mình nợ thì không có nút nhắc', () => {
+test('chi tiết: còn nợ, tiến độ và lịch sử ở cả hai chiều', () => {
   const detail = (id: string) => (
-    <DebtDetail
+    <DebtDetailScreen
       data={data}
       wallet={data.wallets.find(w => w.id === id)!}
       today={today}
@@ -159,11 +159,9 @@ test('chi tiết: còn nợ, tiến độ, lịch sử; mình nợ thì không c
   expect(words()).toMatch(/Họ còn nợ\|300\.000/);
   expect(words()).toMatch(/Đã trả 200\.000 \/ 500\.000/);
   expect(words()).toContain('Trả một phần');
-  expect(words()).toContain('Nhắc nợ');
   act(() => view.unmount());
   show(detail('lan'));
   expect(words()).toMatch(/Mình còn nợ\|800\.000/);
-  expect(words()).not.toContain('Nhắc nợ');
 });
 
 test('vay thêm làm tăng tổng, trả thì tăng phần đã trả ở cả hai chiều', () => {
@@ -186,7 +184,7 @@ test('vay thêm làm tăng tổng, trả thì tăng phần đã trả ở cả h
 test('thêm khoản nợ, rồi sửa lại', async () => {
   const done = jest.fn();
   show(
-    <DebtForm
+    <DebtFormScreen
       title="Thêm khoản nợ"
       data={initial}
       start={newDebt('lent')}
@@ -226,7 +224,6 @@ test('cho vay và đi vay đi qua tài khoản, thu trả xong thì số dư nh�
     const w = made.wallets[1];
     expect(cash(made)).toBe(held);
     expect(debtProgress(made, w)).toEqual({ paid: 0, total: 700_000 });
-    // Money moved is neither earned nor spent.
     expect(transactions(made)).toEqual([]);
     const ends: [string, string] =
       kind === 'lent' ? [w.id, 'cash'] : ['cash', w.id];
@@ -234,18 +231,15 @@ test('cho vay và đi vay đi qua tài khoản, thu trả xong thì số dư nh�
     expect([cash(paid), balance(paid, paid.wallets[1])]).toEqual([
       1_000_000, 0,
     ]);
-    // Changing the amount changes the first entry, it does not add one.
     const draft = debtDraft(made, w);
     expect(draft).toMatchObject({ amount: '700000', account: 'cash' });
     const less = validate(saveDebt(made, { ...draft, amount: '200000' }, w));
     expect(less.entries).toHaveLength(2);
     expect(cash(less)).toBe(kind === 'lent' ? 800_000 : 1_200_000);
-    // An old debt leaves the account alone, and so does deleting one.
     const old = validate(saveDebt(made, { ...draft, account: '' }, w));
     expect([cash(old), old.entries.length]).toEqual([1_000_000, 0]);
     expect(withoutWallet(made, w.id)).toEqual(start);
   }
-  // No more than there is.
   expect(() =>
     validate(
       saveDebt(start, {

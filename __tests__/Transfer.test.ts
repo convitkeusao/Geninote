@@ -4,8 +4,8 @@ jest.mock('@react-native-async-storage/async-storage', () =>
 import {
   transferBetweenWallets,
   deriveFinanceData,
-} from '../src/domain/finance';
-import { initial, balance, transactions, validate } from '../src/domain/domain';
+} from '../src/utils/financeData';
+import { initial, balance, transactions, validate } from '../src/utils';
 test('chuyển tiền bảo toàn tổng số dư và không tính thành thu chi', () => {
   const data = {
     ...initial,

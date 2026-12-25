@@ -1,12 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The system splash screen shows first, then the same picture behind the app. -->
     <style name="AppTheme.Splash">
         <item name="android:windowBackground">@drawable/splash</item>
         <item name="android:windowSplashScreenBackground">@color/splash_background</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/logo</item>
         <item name="android:windowSplashScreenBrandingImage">@drawable/splash_name</item>
-        <!-- Android 13: also when opened from a notice or the widget. -->
         <item name="android:windowSplashScreenBehavior">icon_preferred</item>
     </style>
 </resources>

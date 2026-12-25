@@ -1,8 +1,8 @@
 import React from 'react';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
-import { Profile } from '../src/features/profile';
+import ProfileScreen from '../src/screens/profile/ProfileScreen';
 import { lightTheme, ThemeProvider } from '../src/theme';
-import { Text } from '../src/components';
+import { Text } from '../src/components/common';
 
 const google = {
   account: 'minhanh@example.com' as string | null,
@@ -22,7 +22,12 @@ const show = (
   act(() => {
     view = create(
       <ThemeProvider theme={lightTheme}>
-        <Profile google={linked} name={name} photos={photos} back={() => {}} />
+        <ProfileScreen
+          google={linked}
+          name={name}
+          photos={photos}
+          back={() => {}}
+        />
       </ThemeProvider>,
     );
   });

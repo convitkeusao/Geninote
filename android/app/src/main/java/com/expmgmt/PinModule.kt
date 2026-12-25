@@ -23,7 +23,6 @@ private const val CREDENTIAL_REQUEST = 7410
 
 class PinModule(private val ctx: ReactApplicationContext): ReactContextBaseJavaModule(ctx) {
     private val prefs = ctx.getSharedPreferences("app_lock", 0)
-    // Apart from the lock, whose values are all cleared together.
     private val look = ctx.getSharedPreferences("look", 0)
     private val alias = "finance.pin.v1"
     private val keyguard get() = ctx.getSystemService(KeyguardManager::class.java)
@@ -36,9 +35,8 @@ class PinModule(private val ctx: ReactApplicationContext): ReactContextBaseJavaM
                 if (requestCode != CREDENTIAL_REQUEST) return
                 val promise = recovering ?: return
                 recovering = null
-                // The lock is removed only here, after Android has verified the owner.
                 if (resultCode == Activity.RESULT_OK) {
-                    if (clearLock()) { hidePreview(); promise.resolve("open"); ReminderWidget.refresh(ctx) }
+                    if (clearLock()) { hidePreview(); promise.resolve("open") }
                     else promise.reject("LOCK", "Không thể truy cập khóa của thiết bị")
                 } else promise.resolve("cancel")
             }
@@ -48,7 +46,6 @@ class PinModule(private val ctx: ReactApplicationContext): ReactContextBaseJavaM
     @Synchronized
     private fun clearLock() = prefs.edit().clear().commit()
 
-    /** While there is a PIN, the list of recent apps shows no picture of the amounts. */
     private fun hidePreview() = UiThreadUtil.runOnUiThread {
         val activity = ctx.currentActivity ?: return@runOnUiThread
         val locked = prefs.contains("tag")
@@ -70,8 +67,6 @@ class PinModule(private val ctx: ReactApplicationContext): ReactContextBaseJavaM
 
     private fun bootCount() = Settings.Global.getInt(ctx.contentResolver, Settings.Global.BOOT_COUNT, 0)
 
-    // Counts time since boot, so changing the phone's clock does not shorten the wait.
-    // That counter restarts with the phone, so after a reboot the wait starts over.
     @Synchronized
     private fun waitMs(): Long {
         val delay = prefs.getLong("delay", 0)
@@ -122,31 +117,23 @@ class PinModule(private val ctx: ReactApplicationContext): ReactContextBaseJavaM
             }
             promise.resolve(result)
             hidePreview()
-            if (mode == "create" || mode == "disable") ReminderWidget.refresh(ctx)
         } catch(e: Exception) { promise.reject("LOCK","Không thể truy cập khóa của thiết bị") }
     }
 
-    /**
-     * The chosen theme, so the PIN screen can use it while the data is still encrypted.
-     * Read at once, or the screen would first show in the wrong colours.
-     */
     @ReactMethod(isBlockingSynchronousMethod = true)
     fun theme(): String = look.getString("theme", null) ?: "system"
 
     @ReactMethod
     fun keepTheme(value: String) { look.edit().putString("theme", value).apply() }
 
-    /** Milliseconds the window has been open; the splash picture has shown for as long. */
     @ReactMethod(isBlockingSynchronousMethod = true)
     fun openFor(): Double = (SystemClock.elapsedRealtime() - MainActivity.opened).toDouble()
 
-    /** The first screen is there: the splash picture behind the app gives way to a plain colour. */
     @ReactMethod
     fun started() = UiThreadUtil.runOnUiThread {
         ctx.currentActivity?.window?.setBackgroundDrawableResource(R.color.app_background)
     }
 
-    /** Milliseconds still to wait, and wrong tries left before the next wait. */
     @ReactMethod
     fun state(promise: Promise) {
         try {
@@ -157,7 +144,6 @@ class PinModule(private val ctx: ReactApplicationContext): ReactContextBaseJavaM
         } catch(e: Exception) { promise.reject("LOCK","Không thể truy cập khóa của thiết bị") }
     }
 
-    /** Forgotten PIN: "open" once the phone's own lock is passed, "cancel", or "none" without one. */
     @ReactMethod
     fun recover(promise: Promise) {
         if (recovering != null) { promise.resolve("cancel"); return }
@@ -176,7 +162,6 @@ class PinModule(private val ctx: ReactApplicationContext): ReactContextBaseJavaM
         }
     }
 
-    /** Last resort when the phone has no lock to verify with: erases the app's data and closes it. */
     @ReactMethod
     fun wipe(promise: Promise) {
         if (keyguard.isDeviceSecure) { promise.reject("LOCK","Hãy xác minh bằng khóa màn hình"); return }

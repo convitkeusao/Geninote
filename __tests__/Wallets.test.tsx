@@ -1,13 +1,13 @@
 import React from 'react';
 import { TextInput } from 'react-native';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
-import { Data, balance, initial, validate } from '../src/domain/domain';
-import OverlayHost from '../src/components/overlays/Overlays';
+import { Data, balance, initial, validate } from '../src/utils';
+import OverlayHost from '../src/components/common/overlays/OverlayHost';
 import { lightTheme, ThemeProvider } from '../src/theme';
-import Transfer from '../src/features/wallets/screens/Transfer';
-import { WalletForm } from '../src/features/wallets/screens/WalletForm';
-import { Wallets } from '../src/features/wallets/screens/Wallets';
-import { Text } from '../src/components';
+import TransferScreen from '../src/screens/wallets/TransferScreen';
+import { WalletFormScreen } from '../src/screens/wallets/WalletFormScreen';
+import { WalletListScreen } from '../src/screens/wallets/WalletListScreen';
+import { Text } from '../src/components/common';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
@@ -72,7 +72,7 @@ const type = (label: string, text: string) =>
 
 test('Tài khoản cộng tổng, không tính khoản nợ', () => {
   show(
-    <Wallets
+    <WalletListScreen
       d={{
         ...data,
         wallets: [
@@ -111,7 +111,7 @@ test('sửa số dư: giao dịch giữ nguyên, kể cả khi đã thu nhiều 
   };
   const save = jest.fn();
   show(
-    <WalletForm
+    <WalletFormScreen
       d={earned}
       wallet={earned.wallets[0]}
       back={nothing}
@@ -145,7 +145,7 @@ test('trả nợ: chọn được tài khoản trả, không trả quá số dư
   };
   show(
     <>
-      <Transfer data={owing} target="h" back={nothing} save={save} />
+      <TransferScreen data={owing} target="h" back={nothing} save={save} />
       <OverlayHost />
     </>,
   );

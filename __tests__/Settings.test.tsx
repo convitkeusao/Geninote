@@ -1,8 +1,8 @@
 import React from 'react';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
-import { Settings } from '../src/features/profile';
+import SettingsScreen from '../src/screens/profile/SettingsScreen';
 import { lightTheme, ThemeProvider } from '../src/theme';
-import { Text } from '../src/components';
+import { Text } from '../src/components/common';
 
 let view: ReactTestRenderer;
 const show = (page: React.ReactElement) =>
@@ -20,7 +20,12 @@ const words = () =>
 
 test('Cài đặt có đủ hai mục và số phiên bản; máy không dùng được PIN thì ẩn mục đó', () => {
   const page = (pin?: { on: boolean; toggle: () => void }) => (
-    <Settings theme="Tối" chooseTheme={() => {}} pin={pin} back={() => {}} />
+    <SettingsScreen
+      theme="Tối"
+      chooseTheme={() => {}}
+      pin={pin}
+      back={() => {}}
+    />
   );
   show(page({ on: false, toggle: () => {} }));
   for (const title of ['Giao diện', 'Khóa bằng mã PIN', 'Phiên bản 1.0'])

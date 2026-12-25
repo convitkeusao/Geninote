@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The name under the logo on the splash screen: "Addon" in Roboto Bold and "GeniNote" in Regular, drawn as shapes. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="200dp" android:height="80dp"
     android:viewportWidth="200" android:viewportHeight="80">

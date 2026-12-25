@@ -1,21 +1,22 @@
 import React, { useState } from 'react';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 import { Circle } from 'react-native-svg';
-import { Entry } from '../src/domain/domain';
-import { Reports, thisMonth } from '../src/features/reports/screens/Reports';
-import OverlayHost from '../src/components/overlays/Overlays';
+import { Entry } from '../src/utils';
+import { ReportsScreen } from '../src/screens/reports/ReportsScreen';
+import { thisMonth } from '../src/utils/reportData';
+import OverlayHost from '../src/components/common/overlays/OverlayHost';
 import { lightTheme, ThemeProvider } from '../src/theme';
-import { Text } from '../src/components';
+import { Text } from '../src/components/common';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
 
 function Page(
-  props: Omit<React.ComponentProps<typeof Reports>, 'view' | 'setView'>,
+  props: Omit<React.ComponentProps<typeof ReportsScreen>, 'view' | 'setView'>,
 ) {
   const [view, setView] = useState(thisMonth(props.today));
-  return <Reports {...props} view={view} setView={setView} />;
+  return <ReportsScreen {...props} view={view} setView={setView} />;
 }
 const entry = (
   id: string,
@@ -86,7 +87,6 @@ test('tháng này: tổng, so sánh, cột hôm nay và danh mục', () => {
   expect(text).toMatch(/Đã chi\|800\.000/);
   expect(text).toMatch(/Ít hơn 200\.000 đ so với cùng kỳ tháng 11/);
   expect(text).toMatch(/Mua sắm\|615\.000 đ\|77%/);
-  // The ring has one part for each category, each in a colour of its own.
   const parts = view.root.findAllByType(Circle).map(x => x.props.stroke);
   expect(parts).toHaveLength(2);
   expect(new Set(parts).size).toBe(2);
@@ -98,7 +98,6 @@ test('đổi sang thu và sang tháng khác', () => {
   show(entries);
   press('Thu');
   expect(words()).toMatch(/Đã thu\|9\.000\.000/);
-  // Nothing came in a month earlier, so there is nothing to compare with.
   expect(words()).not.toContain('so với');
   press('Chi');
   press('Tháng 12');

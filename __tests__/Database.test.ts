@@ -1,14 +1,12 @@
-import type { Data } from '../src/domain/domain';
-import { initial, onlineWallet, validate } from '../src/domain/domain';
+import type { Data } from '../src/utils';
+import { initial, onlineWallet, validate } from '../src/utils';
 
-// Runs the real SQL against Node's built-in SQLite (Node 22.5 or newer).
 const { DatabaseSync } = require('node:sqlite');
 const { Buffer } = require('node:buffer');
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
 
-// Stands in for Vault.kt: "f" always gives the same bytes, "e" different ones.
 let salt = 0;
 const seal = (value: any, how?: string) =>
   value === null || !how || how === 'p'
@@ -29,17 +27,15 @@ const unseal = (value: any) =>
     : value;
 
 let db: any;
-/** The fake native module. NativeModules is read lazily, so after jest.resetModules it must be put back. */
 let fake: any;
 let statements: string[];
-/** A fresh copy of the modules, as after restarting the app. */
 function restart() {
   jest.resetModules();
   const { NativeModules: modules } = require('react-native');
   modules.FinanceDatabase = fake;
   return {
     finance:
-      require('../src/database/finance') as typeof import('../src/database/finance'),
+      require('../src/storage/financeStorage') as typeof import('../src/storage/financeStorage'),
     storage: require('@react-native-async-storage/async-storage'),
   };
 }
@@ -121,7 +117,6 @@ test('lần đầu chép dữ liệu AsyncStorage sang và giữ lại bản cũ
   const data = await finance.loadFinanceData();
   expect(data.entries).toEqual(sample.entries);
   expect(data.wallets[1]).toMatchObject({ kind: 'debt', opening: -50000 });
-  // It had cash alone.
   expect(data.wallets[2]).toEqual(onlineWallet());
   expect(await storage.getItem(finance.FINANCE_STORAGE_KEY)).toBe(raw);
 });
@@ -167,7 +162,6 @@ test('lưu lỗi thì không mất dữ liệu cũ và lần sau lưu lại đư
   expect(await restart().finance.loadFinanceData()).toEqual(next);
 });
 
-/** Every value stored, as SQLite sees it. */
 const inside = () =>
   ['settings', 'wallets', 'entries', 'budgets'].flatMap(table =>
     db
@@ -193,10 +187,9 @@ test('dữ liệu bản cũ được mã hóa khi mở, không mất gì', async
   const first = restart().finance;
   await first.loadFinanceData();
   await first.saveFinanceData(sample);
-  // The same rows as version 1 wrote them.
   db.exec('PRAGMA foreign_keys = OFF');
   const { SCHEMA_VERSION } =
-    require('../src/database/database') as typeof import('../src/database/database');
+    require('../src/storage/database') as typeof import('../src/storage/database');
   expect(SCHEMA_VERSION).toBe(2);
   for (const table of ['settings', 'wallets', 'entries', 'budgets'])
     for (const row of db.prepare('SELECT rowid AS r, * FROM ' + table).all())
@@ -212,7 +205,6 @@ test('dữ liệu bản cũ được mã hóa khi mở, không mất gì', async
   );
   expect(readable().length).toBeGreaterThan(40);
 
-  // Stopping in the middle changes nothing.
   const run = fake.run;
   fake.run = async (list: any[]) =>
     run([...list, ['INSERT INTO missing VALUES (1)', []]]);

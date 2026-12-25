@@ -2,14 +2,18 @@ import React from 'react';
 import { TextInput } from 'react-native';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { Budget, Data, Entry, initial, validate } from '../src/domain/domain';
-import { BudgetDetail } from '../src/features/budgets/screens/BudgetDetail';
-import { BudgetForm } from '../src/features/budgets/screens/BudgetForm';
-import Budgets from '../src/features/budgets/screens/Budgets';
-import OverlayHost from '../src/components/overlays/Overlays';
-import { carryBudgets, withBudget, withoutBudget } from '../src/domain/finance';
+import { Budget, Data, Entry, initial, validate } from '../src/utils';
+import { BudgetDetailScreen } from '../src/screens/budgets/BudgetDetailScreen';
+import { BudgetFormScreen } from '../src/screens/budgets/BudgetFormScreen';
+import BudgetListScreen from '../src/screens/budgets/BudgetListScreen';
+import OverlayHost from '../src/components/common/overlays/OverlayHost';
+import {
+  carryBudgets,
+  withBudget,
+  withoutBudget,
+} from '../src/utils/financeData';
 import { lightTheme, ThemeProvider } from '../src/theme';
-import { Text } from '../src/components';
+import { Text } from '../src/components/common';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
@@ -84,7 +88,7 @@ const press = (label: string) =>
   );
 const form = (value: Data, budget?: Budget) =>
   show(
-    <BudgetForm
+    <BudgetFormScreen
       data={value}
       budget={budget}
       month="2026-12"
@@ -97,7 +101,7 @@ const type = (text: string) =>
   act(() => view.root.findByType(TextInput).props.onChangeText(text));
 const detail = (value: Data) =>
   show(
-    <BudgetDetail
+    <BudgetDetailScreen
       data={value}
       budget={food}
       today={today}
@@ -149,7 +153,7 @@ test('sửa: danh mục cố định, tắt được lặp lại', () => {
 const list = (value: Data, setDate = jest.fn(), open = jest.fn()) =>
   show(
     <>
-      <Budgets
+      <BudgetListScreen
         d={value}
         date={today}
         setDate={setDate}

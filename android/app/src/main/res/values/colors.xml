@@ -3,11 +3,6 @@
     <color name="brand">#4C662B</color>
     <color name="app_background">#FFFFFF</color>
     <bool name="light_page">true</bool>
-    <color name="widget_background">#FFFFFF</color>
-    <color name="widget_text">#1A1C16</color>
-    <color name="widget_muted">#44483D</color>
-    <color name="widget_action">#CDEDA3</color>
-    <color name="widget_on_action">#354E16</color>
     <color name="logo_background">#FFFFFF</color>
     <color name="splash_background">#FFFFFF</color>
     <color name="splash_name">#44483D</color>

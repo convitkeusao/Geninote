@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Keyboard } from 'react-native';
 
-/** Whether the keyboard is open. */
 export function useKeyboard() {
   const [open, setOpen] = useState(false);
   useEffect(() => {

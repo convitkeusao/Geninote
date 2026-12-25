@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Around what a keyboard is on. Android draws it only then, not under a finger. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_focused="true">
         <shape android:shape="rectangle">
-            <!-- Seen on white, on black and on the cards. -->
             <stroke android:width="2dp" android:color="#3E8E63" />
             <corners android:radius="12dp" />
         </shape>

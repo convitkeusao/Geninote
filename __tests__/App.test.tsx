@@ -10,7 +10,7 @@ import {
   transactions,
   day,
   sum,
-} from '../src/domain/domain';
+} from '../src/utils';
 const cash = initial.wallets[0];
 const salary: Entry = {
   id: '1',

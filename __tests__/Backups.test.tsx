@@ -1,10 +1,10 @@
 import React from 'react';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
-import Backups from '../src/features/backup/screens/Backups';
-import * as overlays from '../src/components/overlays/Overlays';
-import type { DriveBackup } from '../src/services/drive';
+import BackupListScreen from '../src/screens/backup/BackupListScreen';
+import * as overlays from '../src/components/common/overlays/OverlayHost';
+import type { DriveBackup } from '../src/api/driveService';
 import { lightTheme, ThemeProvider } from '../src/theme';
-import { Text } from '../src/components';
+import { Text } from '../src/components/common';
 jest.mock('react-native-safe-area-context', () => ({
   ...jest.requireActual('react-native-safe-area-context'),
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
@@ -30,7 +30,7 @@ const open = () =>
   act(async () => {
     view = create(
       page(
-        <Backups
+        <BackupListScreen
           load={load}
           last={1}
           busy={false}

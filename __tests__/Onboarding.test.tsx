@@ -1,14 +1,14 @@
 import React from 'react';
 import { TextInput } from 'react-native';
 import { act, create, ReactTestRenderer } from 'react-test-renderer';
-import { createEntryDraft, setupWallets } from '../src/domain/finance';
-import { Entry, day, initial, validate } from '../src/domain/domain';
-import { EntryForm } from '../src/features/entries/screens/EntryForm';
-import { newDebt } from '../src/features/debts/screens/DebtForm';
-import { saveDebt } from '../src/features/debts/utils/debts';
-import { CreateWallet } from '../src/features/onboarding/screens/CreateWallet';
+import { createEntryDraft, setupWallets } from '../src/utils/financeData';
+import { Entry, day, initial, validate } from '../src/utils';
+import { TransactionFormScreen } from '../src/screens/transactions/TransactionFormScreen';
+import { newDebt } from '../src/screens/debts/DebtFormScreen';
+import { saveDebt } from '../src/utils/debts';
+import { WalletSetupScreen } from '../src/screens/onboarding/WalletSetupScreen';
 import { lightTheme, ThemeProvider } from '../src/theme';
-import { Button, Press } from '../src/components';
+import { Button, PressableBase } from '../src/components/common';
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
@@ -41,7 +41,7 @@ const press = (label: string) =>
     const target =
       button ??
       tree.root
-        .findAllByType(Press)
+        .findAllByType(PressableBase)
         .filter(x => x.props.onPress)
         .find(
           x =>
@@ -50,7 +50,6 @@ const press = (label: string) =>
         )!;
     target.props.onPress();
   });
-/** Every string drawn inside a node. */
 const texts = (node: { children: any[] }): string[] =>
   node.children.flatMap(x => (typeof x === 'string' ? [x] : texts(x)));
 
@@ -61,12 +60,11 @@ test('thiết lập tài khoản: giữ đúng số tiền, dữ liệu hợp l�
     ['Tiền điện tử', 70000],
   ]);
   validate({ ...initial, wallets });
-  // Both are there from the start, even when one is empty.
   expect(setupWallets(initial, '500000', '')).toHaveLength(2);
 
   const done = jest.fn();
   await show(
-    <CreateWallet
+    <WalletSetupScreen
       cash="500000"
       setCash={jest.fn()}
       online="70000"
@@ -81,7 +79,9 @@ test('thiết lập tài khoản: giữ đúng số tiền, dữ liệu hợp l�
 
 test('ghi giao dịch: bắt nhập số tiền rồi lưu đúng', async () => {
   const save = jest.fn();
-  await show(<EntryForm d={initial} save={save} back={jest.fn()} />);
+  await show(
+    <TransactionFormScreen d={initial} save={save} back={jest.fn()} />,
+  );
   const greyedOut = () =>
     tree.root.findAll(x => x.props.title === 'Lưu' && !!x.props.onPress)[0]
       .props.off;
@@ -103,7 +103,6 @@ test('ghi giao dịch: bắt nhập số tiền rồi lưu đúng', async () => 
       wallet: 'cash',
     }),
   );
-  // Nothing on it switches to income, repeats or takes a photo.
   for (const gone of ['Khoản thu', 'Lặp lại', 'Hóa đơn '])
     expect(texts(tree.root)).not.toContain(gone);
 });
@@ -111,7 +110,7 @@ test('ghi giao dịch: bắt nhập số tiền rồi lưu đúng', async () => 
 test('ghi khoản thu: có danh mục thu, không cần "Xem thêm"', async () => {
   const save = jest.fn();
   await show(
-    <EntryForm
+    <TransactionFormScreen
       d={initial}
       entry={createEntryDraft(initial, 'income').item}
       save={save}
@@ -150,7 +149,7 @@ test('cùng một form để sửa: giữ mã, tệp và dữ liệu cũ', async
     attachment: 'file:///a.jpg',
   };
   await show(
-    <EntryForm
+    <TransactionFormScreen
       d={{ ...initial, entries: [old] }}
       entry={old}
       save={save}
@@ -159,9 +158,7 @@ test('cùng một form để sửa: giữ mã, tệp và dữ liệu cũ', async
   );
   const seen = texts(tree.root);
   expect(seen).toContain('Sửa khoản chi');
-  // Kept from an older version, but no longer offered.
   expect(seen).not.toContain('Lặp lại');
-  // Picked outside the common ones, so it takes the last place.
   expect(seen).toContain('Gia đình');
   expect(seen).not.toContain('Sức khỏe');
   await press('Lưu');
@@ -182,7 +179,12 @@ test('giao dịch của mục tiêu cũ không đổi được loại', async ()
   Object.assign(moved, { kind: 'deposit', category: 'deposit', amount: 5000 });
   const save = jest.fn();
   await show(
-    <EntryForm d={initial} entry={moved} save={save} back={jest.fn()} />,
+    <TransactionFormScreen
+      d={initial}
+      entry={moved}
+      save={save}
+      back={jest.fn()}
+    />,
   );
   expect(texts(tree.root)).not.toContain('Danh mục');
   await press('Lưu');

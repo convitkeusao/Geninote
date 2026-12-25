@@ -1,9 +1,9 @@
 import React from 'react';
 import { BackHandler, NativeModules } from 'react-native';
 import { act, create, ReactTestRenderer } from 'react-test-renderer';
-import { Tap } from '../src/components/buttons/Tap';
+import { PressableBox } from '../src/components/common/buttons/PressableBox';
 jest.mock(
-  '../src/components/icons/icons',
+  '../src/components/common/icons/icons',
   () => new Proxy({}, { get: () => () => null }),
 );
 jest.mock('react-native-safe-area-context', () => ({
@@ -15,7 +15,7 @@ const recover = jest.fn();
 const wipe = jest.fn();
 NativeModules.FinanceLock = { action, state, recover, wipe };
 const { usePin } =
-  require('../src/features/security/hooks/usePin') as typeof import('../src/features/security/hooks/usePin');
+  require('../src/hooks/usePin') as typeof import('../src/hooks/usePin');
 let lock: ReturnType<typeof usePin>;
 function Gate() {
   lock = usePin();
@@ -35,7 +35,7 @@ test('PIN phải khớp hai lần, tắt khóa cần nhập đúng', async () =>
     for (const digit of code) {
       await act(async () =>
         tree.root
-          .findAllByType(Tap)
+          .findAllByType(PressableBox)
           .find(x => x.props.label === digit)!
           .props.onPress(),
       );
@@ -92,7 +92,7 @@ describe('quên mã PIN', () => {
   const text = () => JSON.stringify(tree.toJSON());
   const press = async (match: (label?: string, body?: string) => boolean) => {
     const target = tree.root
-      .findAllByType(Tap)
+      .findAllByType(PressableBox)
       .find(node =>
         match(node.props.label, JSON.stringify(node.props.children?.props)),
       );
@@ -140,8 +140,8 @@ describe('quên mã PIN', () => {
   test('bấm nhanh hơn màn hình vẽ lại thì không mất số nào', async () => {
     action.mockResolvedValueOnce('open');
     const key = (label: string) =>
-      tree.root.findAllByType(Tap).find(x => x.props.label === label)!.props
-        .onPress;
+      tree.root.findAllByType(PressableBox).find(x => x.props.label === label)!
+        .props.onPress;
     const taps = ['1', '3', '5', '7'].map(key);
     await act(async () => taps.forEach(tap => tap()));
     expect(action).toHaveBeenLastCalledWith('locked', '1357');
@@ -152,9 +152,8 @@ describe('quên mã PIN', () => {
     state.mockResolvedValue({ wait: 30000, left: 0 });
     for (const key of ['1', '2', '3', '4']) await press(label => label === key);
     expect(text()).toContain('Thử lại sau 0:30');
-    // While waiting, the keypad is locked: no key can be pressed.
     const keys = tree.root
-      .findAllByType(Tap)
+      .findAllByType(PressableBox)
       .filter(x => /^\d$/.test(x.props.label ?? ''));
     expect(keys.length).toBe(10);
     expect(keys.every(x => !x.props.onPress)).toBe(true);

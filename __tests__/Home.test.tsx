@@ -6,19 +6,18 @@ import {
   ReactTestRenderer,
 } from 'react-test-renderer';
 import { ScrollView, View } from 'react-native';
-import Home from '../src/features/home/screens/Home';
+import HomeScreen from '../src/screens/home/HomeScreen';
 import { darkTheme, lightTheme, ThemeProvider } from '../src/theme';
-import { ProgressBar } from '../src/components';
-import { Month } from '../src/features/home/components/Month';
-import { homeReminders } from '../src/features/home';
-import { type Data, Entry, initial, money } from '../src/domain/domain';
+import { ProgressBar } from '../src/components/common';
+import { MonthSummary } from '../src/components/home/MonthSummary';
+import { homeReminders } from '../src/utils/reminders';
+import { type Data, Entry, initial, money } from '../src/utils';
 
 jest.mock(
-  '../src/components/icons/icons',
+  '../src/components/common/icons/icons',
   () => new Proxy({}, { get: () => () => null }),
 );
 
-// Bars that still move when a check fails would end the whole run.
 jest.useFakeTimers();
 
 const sample: Entry = {
@@ -42,7 +41,7 @@ describe.each([
       await act(async () => {
         tree = create(
           <ThemeProvider theme={theme}>
-            <Home
+            <HomeScreen
               history={action}
               wallets={action}
               menu={action}
@@ -69,13 +68,11 @@ describe.each([
           </ThemeProvider>,
         );
       });
-      // A whitespace-only JSX child in a pressable also crashes Android's renderer.
       for (const view of tree.root.findAllByType(View)) {
         expect(
           view.children.filter(child => typeof child === 'string'),
         ).toEqual([]);
       }
-      // The header stays put: only what is below it scrolls.
       const scrolled = tree.root.findByType(ScrollView);
       const inside = (label: string) =>
         scrolled.findAllByProps({ accessibilityLabel: label }).length > 0;
@@ -85,10 +82,8 @@ describe.each([
         tree.root.findAllByProps({ accessibilityLabel: 'Hồ sơ' }).length,
       ).toBeGreaterThan(0);
       const output = JSON.stringify(tree.toJSON());
-      // Every block stays on the page, with zeros when there is no data yet.
       for (const label of ['Tổng quan', 'Tài khoản', 'Đã chi', 'Đã thu'])
         expect(output).toContain(label);
-      // Nothing to remind of and nothing written down: what to do first.
       expect(output.includes('Bắt đầu')).toBe(!populated);
       expect(output.includes('Lời nhắc')).toBe(populated);
       expect(output.includes('Đến hạn hôm nay')).toBe(populated);
@@ -98,9 +93,7 @@ describe.each([
       expect(output.includes('35.000 đ')).toBe(populated);
       expect(output).not.toContain('thiết lập');
       expect(output).toContain(populated ? '"123.456.789.012 "' : '"0 "');
-      // Recording has one entry point, the + button outside this page.
       expect(output).not.toContain('Thêm');
-      // The latest entries and the month's spending live on their own pages.
       expect(output).not.toContain('Ăn uống');
       await act(async () => tree.unmount());
     },
@@ -166,7 +159,6 @@ test('lời nhắc: đủ mọi việc, nợ trước ngân sách', () => {
 const shownPart = (bar: ReactTestInstance) =>
   bar.findAll(x => x.props.accessibilityValue)[0].props.accessibilityValue.now;
 
-// Both bars have the scale of the larger amount.
 test.each([
   [100000, 35000, [35, 100]],
   [55555, 0, [0, 100]],
@@ -180,7 +172,7 @@ test.each([
   await act(async () => {
     tree = create(
       <ThemeProvider theme={lightTheme}>
-        <Month {...{ income, expense, openIncome, openExpense }} />
+        <MonthSummary {...{ income, expense, openIncome, openExpense }} />
       </ThemeProvider>,
     );
   });

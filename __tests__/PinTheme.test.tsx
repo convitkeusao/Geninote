@@ -1,7 +1,7 @@
 import React from 'react';
 import { NativeModules } from 'react-native';
 import { act, create, ReactTestRenderer } from 'react-test-renderer';
-import { initial, type Data } from '../src/domain/domain';
+import { initial, type Data } from '../src/utils';
 import { ThemeProvider } from '../src/theme';
 
 let mockData: Data | undefined;
@@ -19,19 +19,20 @@ jest.mock('react-native-safe-area-context', () => {
     useSafeAreaInsets: () => inset,
   };
 });
-jest.mock('../src/app/Main', () => ({ __esModule: true, default: () => null }));
-jest.mock('../src/app/hooks/useFinance', () => ({
+jest.mock('../src/navigation/MainNavigator', () => ({
+  __esModule: true,
+  default: () => null,
+}));
+jest.mock('../src/hooks/useFinance', () => ({
   useFinance: () => ({ data: mockData, failed: false, load: () => {} }),
 }));
-// Locked for as long as there is no data.
-jest.mock('../src/features/security', () => ({
+jest.mock('../src/hooks/usePin', () => ({
   usePin: () => ({ screen: mockData ? null : 'PIN', enabled: true }),
 }));
 const theme = jest.fn();
 const keepTheme = jest.fn();
 NativeModules.FinanceLock = { theme, keepTheme };
-const App = (require('../src/app/App') as typeof import('../src/app/App'))
-  .default;
+const App = (require('../App') as typeof import('../App')).default;
 
 let tree: ReactTestRenderer;
 const open = () =>
@@ -61,7 +62,6 @@ test.each([
     mockPhone = phone;
     await open();
     expect(isDark()).toBe(dark);
-    // Nothing is known yet, so nothing may be overwritten.
     expect(keepTheme).not.toHaveBeenCalled();
   },
 );

@@ -1,17 +1,20 @@
 import React from 'react';
 import { AppState, NativeModules } from 'react-native';
 import { act, create, ReactTestRenderer } from 'react-test-renderer';
-import { initial, type Data } from '../src/domain/domain';
+import { initial, type Data } from '../src/utils';
 import {
   backupSize,
   backupTime,
   driveProblem,
-  useDrive,
   type DriveState,
-} from '../src/services/drive';
-import { FoundBackup, SignIn } from '../src/features/onboarding/screens/SignIn';
+} from '../src/api/driveService';
+import { useDrive } from '../src/hooks/useDrive';
+import {
+  FoundBackup,
+  SignInScreen,
+} from '../src/screens/onboarding/SignInScreen';
 import { lightTheme, ThemeProvider } from '../src/theme';
-import { Button, Press } from '../src/components';
+import { Button, PressableBase } from '../src/components/common';
 jest.mock('react-native-safe-area-context', () => ({
   ...jest.requireActual('react-native-safe-area-context'),
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
@@ -73,7 +76,6 @@ test('sửa nhiều lần liền nhau chỉ tự sao lưu một lần, bản m�
   await act(async () => tree.update(<Probe data={newer} />));
   await act(async () => jest.advanceTimersByTime(6000));
   expect(native.backup).toHaveBeenCalledTimes(1);
-  // A debt is not counted as a wallet.
   expect(native.backup).toHaveBeenCalledWith(JSON.stringify(newer), 1, 0, true);
   await act(async () => tree.unmount());
 });
@@ -140,7 +142,7 @@ test('màn đăng nhập khóa nút khi đang kết nối', async () => {
   await act(async () => {
     tree = create(
       <ThemeProvider theme={lightTheme}>
-        <SignIn busy google={jest.fn()} skip={jest.fn()} />
+        <SignInScreen busy google={jest.fn()} skip={jest.fn()} />
       </ThemeProvider>,
     );
   });
@@ -187,7 +189,11 @@ test('trang dữ liệu cũ: hiện bản sao lưu, hai nút đúng việc, khó
   await act(async () => button('Bắt đầu mới').props.onPress());
   expect(fresh).toHaveBeenCalledTimes(1);
   await act(async () => tree.update(page(true)));
-  expect(button('Đang khôi phục…').findByType(Press).props.disabled).toBe(true);
-  expect(button('Bắt đầu mới').findByType(Press).props.disabled).toBe(true);
+  expect(
+    button('Đang khôi phục…').findByType(PressableBase).props.disabled,
+  ).toBe(true);
+  expect(button('Bắt đầu mới').findByType(PressableBase).props.disabled).toBe(
+    true,
+  );
   await act(async () => tree.unmount());
 });
