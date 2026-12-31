@@ -113,9 +113,9 @@ export function PinScreen({
       {mode === 'reset' ? (
         <>
           <Text style={[s.explain, { color: colors.onSplashMuted }]}>
-            Điện thoại chưa đặt khóa màn hình nên app không xác minh được bạn.
-            Để vào lại, bạn cần xóa toàn bộ dữ liệu trong app, rồi khôi phục từ
-            bản sao lưu Google nếu có.
+            Thiết bị chưa đặt khóa màn hình nên không thể xác minh danh tính. Để
+            tiếp tục, cần xóa toàn bộ dữ liệu trong ứng dụng, sau đó khôi phục
+            từ bản sao lưu Google (nếu có).
           </Text>
           {!!error && (
             <Text style={[s.explain, { color: colors.error }]}>{error}</Text>

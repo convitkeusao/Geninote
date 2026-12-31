@@ -16,6 +16,7 @@ import {
   Data,
   Entry,
   Wallet,
+  dueText,
   fmt,
   money,
   newestFirst,
@@ -30,6 +31,7 @@ import {
   debtProgress,
   debtStart,
   debtStarts,
+  debtTerms,
 } from '../../utils/debts';
 
 function moveTitle(e: Entry, lent: boolean, returned: boolean, all: boolean) {
@@ -65,7 +67,9 @@ export function DebtDetailScreen({
   const { paid, total } = debtProgress(data, w);
   const { own } = debtStarts(data, w);
   const start = own?.date ?? debtStart(w);
-  const first = own?.amount ?? Math.abs(w.opening);
+  const first = own?.amount ?? Math.abs(w.opening) - (w.interest ?? 0);
+  const terms = w.months ? debtTerms(data, w) : [];
+  const done = terms.filter(x => x.paid >= x.amount).length;
   const history = newestFirst(
     data.entries.filter(e => e.wallet === w.id && e !== own),
   );
@@ -79,7 +83,7 @@ export function DebtDetailScreen({
       remove={remove}
     >
       <TotalAmount
-        label={!left ? 'Đã trả hết' : lent ? 'Họ còn nợ' : 'Mình còn nợ'}
+        label={!left ? 'Đã trả hết' : lent ? 'Còn phải thu' : 'Còn phải trả'}
         amount={left}
       >
         {paid > 0 && (
@@ -96,20 +100,53 @@ export function DebtDetailScreen({
       )}
       <Card list>
         <InfoRow
-          label="Hạn trả"
-          value={!w.due ? '' : left ? dueLine(w, today, true) : pretty(w.due)}
+          label={w.months ? 'Kỳ tới' : 'Hạn trả'}
+          value={!w.due ? '' : left ? dueLine(data, w, today) : pretty(w.due)}
           late={isLate(data, w, today)}
-          onPress={() =>
-            pick(
-              w.due || today,
-              setDue,
-              true,
-              w.due ? () => setDue(undefined) : undefined,
-            )
+          onPress={
+            w.months
+              ? undefined
+              : () =>
+                  pick(
+                    w.due || today,
+                    setDue,
+                    true,
+                    w.due ? () => setDue(undefined) : undefined,
+                  )
           }
         />
+        {!!w.months && (
+          <InfoRow label="Mỗi tháng" value={money(terms[0].amount)} />
+        )}
+        {!!w.interest && (
+          <InfoRow label="Lãi và phí" value={money(w.interest)} />
+        )}
         {!!note && <InfoRow label="Ghi chú" value={note} />}
       </Card>
+      {!!w.months && (
+        <>
+          <Heading title={'Lịch trả (' + done + '/' + w.months + ' kỳ)'} />
+          <ItemList
+            items={terms.map(x => {
+              const late = x.paid < x.amount && x.date! < today;
+              return {
+                id: String(x.number),
+                title: 'Kỳ ' + x.number + ' · ' + pretty(x.date!),
+                detail:
+                  x.paid >= x.amount
+                    ? lent
+                      ? 'Đã thu'
+                      : 'Đã trả'
+                    : x.paid
+                    ? 'Còn ' + money(x.amount - x.paid)
+                    : dueText(x.date!, today),
+                late,
+                amount: money(x.amount),
+              };
+            })}
+          />
+        </>
+      )}
       <Heading title="Lịch sử" />
       <ItemList
         items={[

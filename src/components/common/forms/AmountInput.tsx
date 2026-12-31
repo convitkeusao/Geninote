@@ -1,25 +1,24 @@
 import React, { useEffect, useRef } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { fmt } from '../../../utils';
-import { font, useAppTheme } from '../../../theme';
+import { font, strongTheme, useAppTheme } from '../../../theme';
 import { Text } from '../text/Text';
 
 const digits = (text: string) => text.replace(/\D/g, '').slice(0, 15);
 
 export function AmountInput({
   label,
-  caption,
   typing,
   value,
   set,
 }: {
   label: string;
-  caption?: boolean;
   typing?: boolean;
   value: string;
   set: (value: string) => void;
 }) {
-  const { colors } = useAppTheme();
+  const theme = useAppTheme();
+  const { colors } = strongTheme(theme);
   const number = useRef<TextInput>(null);
   useEffect(() => {
     if (!typing) return;
@@ -44,13 +43,11 @@ export function AmountInput({
     <Pressable
       accessible={false}
       onPress={() => number.current?.focus()}
-      style={s.area}
+      style={[s.area, { backgroundColor: theme.colors.hero }]}
     >
-      {caption && (
-        <Text variant="bodyLarge" style={{ color: colors.onSplashMuted }}>
-          {label}
-        </Text>
-      )}
+      <Text variant="labelLarge" style={{ color: colors.onSplashMuted }}>
+        {label}
+      </Text>
       <View style={s.amount}>
         <TextInput
           ref={number}
@@ -65,7 +62,7 @@ export function AmountInput({
           placeholder="0"
           placeholderTextColor={colors.onSplashMuted}
           cursorColor={colors.primary}
-          selectionColor={colors.selection}
+          selectionColor={colors.track}
           accessibilityLabel={label}
           style={[s.number, shown.length > 11 && s.long, ink]}
         />
@@ -82,7 +79,15 @@ export function AmountInput({
 }
 
 const s = StyleSheet.create({
-  area: { minHeight: 96, alignItems: 'center', justifyContent: 'center' },
+  area: {
+    minHeight: 108,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    marginHorizontal: 16,
+    borderRadius: 28,
+    paddingVertical: 12,
+  },
   amount: {
     minHeight: 48,
     flexDirection: 'row',
@@ -91,7 +96,7 @@ const s = StyleSheet.create({
     gap: 8,
     paddingHorizontal: 16,
   },
-  number: { ...font(), fontSize: 40, padding: 0, textAlign: 'right' },
-  long: { fontSize: 28 },
+  number: { ...font(), fontSize: 44, padding: 0, textAlign: 'right' },
+  long: { fontSize: 30 },
   unit: { marginTop: 8 },
 });

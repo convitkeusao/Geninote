@@ -23,7 +23,11 @@ export function FormSwitch({ app, edit }: { app: AppModel; edit: Edit }) {
         d={d}
         entry={edit.item}
         back={back}
-        save={entry => void save(withEntry(d, entry))}
+        save={entry =>
+          void save(withEntry(d, entry), true, () =>
+            notifyDone('Đã lưu giao dịch'),
+          )
+        }
       />
     );
   if (edit.type === 'budget')
@@ -57,8 +61,9 @@ export function FormSwitch({ app, edit }: { app: AppModel; edit: Edit }) {
   if (kind === 'debt' || kind === 'lent')
     return (
       <DebtFormScreen
-        title={item ? 'Sửa khoản nợ' : 'Thêm khoản nợ'}
-        fixed={!!item}
+        title={
+          (item ? 'Sửa ' : 'Ghi ') + (kind === 'debt' ? 'đi vay' : 'cho vay')
+        }
         data={d}
         start={item ? debtDraft(d, item) : newDebt(kind, 'cash')}
         back={back}

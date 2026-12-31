@@ -14,6 +14,7 @@ export type Screen =
   | 'Tài khoản'
   | 'Ngân sách'
   | 'Báo cáo'
+  | 'Sao kê'
   | 'Lịch sử'
   | 'Chi tiết';
 

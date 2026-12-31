@@ -19,7 +19,7 @@ export function Chip({
   onPress: () => void;
 }) {
   const { colors } = useAppTheme();
-  const ink = on ? colors.splash : colors.onSplash;
+  const ink = on ? colors.onSelection : colors.onSplash;
   return (
     <PressableBase
       hitSlop={8}
@@ -30,13 +30,14 @@ export function Chip({
       style={[
         s.chip,
         !!Glyph && s.chipIcon,
-        { borderColor: on ? colors.onSplash : colors.outline },
-        on && { backgroundColor: colors.onSplash },
+        { borderColor: on ? colors.selection : colors.outline },
+        on && { backgroundColor: colors.selection },
       ]}
     >
       <Text
         variant="labelLarge"
-        textBreakStrategy="simple"
+        numberOfLines={1}
+        maxFontSizeMultiplier={1.3}
         style={{ color: ink }}
       >
         {label}
@@ -61,12 +62,13 @@ const s = StyleSheet.create({
   chips: { flexGrow: 0 },
   chipsBody: { gap: 8, paddingHorizontal: 16, paddingVertical: 8 },
   chip: {
+    flexShrink: 0,
     minHeight: 32,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
     borderWidth: 1,
-    borderRadius: 16,
+    borderRadius: 8,
     paddingHorizontal: 16,
   },
   chipIcon: { paddingRight: 8 },

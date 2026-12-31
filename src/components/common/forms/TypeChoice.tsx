@@ -18,6 +18,7 @@ export function TypeChoice({
           key={type}
           label={type}
           icon={walletLook(type).icon}
+          tone={walletLook(type)}
           on={type === value}
           onPress={() => set(type)}
         />

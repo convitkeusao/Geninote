@@ -92,15 +92,16 @@ export function useBackup(
       }),
     disconnect: () =>
       confirm({
-        title: 'Hủy liên kết Google?',
+        title: 'Đăng xuất khỏi Google?',
         look: { icon: CloudDone },
         message:
-          'App sẽ ngừng tự sao lưu. Các bản đã sao lưu vẫn còn trên Drive.',
-        action: 'Hủy liên kết',
+          'Ứng dụng sẽ ngừng tự sao lưu. Dữ liệu trên thiết bị và các bản sao lưu trên Drive được giữ nguyên.',
+        action: 'Đăng xuất',
         stay: 'Giữ lại',
         on: () => {
           void onDrive(async () => {
             await drive.disconnect();
+            notifyDone('Đã đăng xuất');
           });
         },
       }),

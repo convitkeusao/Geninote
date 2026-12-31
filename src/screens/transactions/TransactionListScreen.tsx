@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import {
   Chip,
   EmptyState,
@@ -22,6 +22,7 @@ const kinds = [
   ['all', 'Tất cả'],
   ['income', 'Thu'],
   ['expense', 'Chi'],
+  ['debt', 'Vay nợ'],
 ] as const;
 
 export default function TransactionListScreen({
@@ -134,7 +135,12 @@ export default function TransactionListScreen({
             />
           )}
           {!part && (
-            <View style={s.kinds}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={s.kinds}
+              contentContainerStyle={s.kindsBody}
+            >
               {kinds.map(([value, label]) => (
                 <Chip
                   key={value}
@@ -143,7 +149,7 @@ export default function TransactionListScreen({
                   onPress={() => setFilter({ ...filter, kind: value })}
                 />
               ))}
-            </View>
+            </ScrollView>
           )}
         </View>
       )}
@@ -183,5 +189,6 @@ const s = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 8,
   },
-  kinds: { flexDirection: 'row', gap: 8 },
+  kinds: { flexGrow: 0, width: '100%' },
+  kindsBody: { gap: 8 },
 });

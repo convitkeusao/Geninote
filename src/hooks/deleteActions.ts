@@ -1,11 +1,15 @@
-import { NativeModules } from 'react-native';
+import { dropPhotos } from '../api/photoService';
 import {
   confirmDelete,
   notify,
   notifyDone,
 } from '../components/common/overlays/OverlayHost';
 import type { Budget, Data, Entry, Wallet } from '../utils';
-import { ownPhotos, withoutBudget, withoutEntries } from '../utils/financeData';
+import {
+  unusedPhotos,
+  withoutBudget,
+  withoutEntries,
+} from '../utils/financeData';
 import { isStart, withoutWallet } from '../utils/debts';
 
 const debt = {
@@ -43,36 +47,30 @@ export function deleteActions(
   ) =>
     confirmDelete(
       'Xóa ' + what + ' này?',
-      () =>
+      () => {
+        const next = changed();
         void save(
-          changed(),
+          next,
           true,
           () => {
             after();
+            dropPhotos(unusedPhotos(d, next));
             notifyDone('Đã xóa ' + what);
           },
           'Chưa xóa được',
-        ),
+        );
+      },
       note,
     );
   return {
     removeEntry: ({ id }: Entry) =>
-      remove('giao dịch', () => withoutEntries(d, [id]), {
-        after: () => {
-          for (const uri of ownPhotos(d, [id]))
-            NativeModules.FinanceDevice.deleteAttachment(uri);
-        },
-      }),
-    removeMove: (halves: Entry[], name: string) =>
-      remove(
-        'lần ' + name.toLowerCase(),
-        () =>
-          withoutEntries(
-            d,
-            halves.map(e => e.id),
-          ),
-        { note: back },
-      ),
+      remove('giao dịch', () => withoutEntries(d, [id]), { after: () => {} }),
+    removeMove: (halves: Entry[], name: string) => {
+      const ids = halves.map(e => e.id);
+      remove('lần ' + name.toLowerCase(), () => withoutEntries(d, ids), {
+        note: back,
+      });
+    },
     removeWallet: (wallet: Wallet) => {
       const { what, why } = wallets[wallet.kind ?? 'account'];
       const own = d.entries.filter(e => e.wallet === wallet.id);

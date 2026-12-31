@@ -194,7 +194,7 @@ test('mở từng màn từ menu rồi quay lại', async () => {
     expect(texts()).not.toContain('Mục tiêu tiết kiệm');
   }
   await go('Hồ sơ');
-  see('Chưa liên kết', 'Máy này không dùng được Google Drive');
+  see('Chưa đăng nhập', 'Máy này không dùng được Google Drive');
   await go('Đóng');
   see('Tổng số dư');
   await go('Báo cáo');
@@ -247,11 +247,11 @@ test('menu và nút + cũng có ở Giao dịch', async () => {
 test('nút + mở ba cách ghi, đóng lại khi quay lại', async () => {
   await start(sample());
   await go('Mở menu ghi giao dịch');
-  see('Ghi khoản nợ');
+  see('Ghi đi vay', 'Ghi cho vay');
   expect(texts().join()).not.toContain('Chuyển tiền');
   see('Ghi khoản thu', 'Ghi khoản chi');
   await go('<');
-  expect(texts()).not.toContain('Ghi khoản nợ');
+  expect(texts()).not.toContain('Ghi đi vay');
   await go('Mở menu ghi giao dịch', 'Ghi khoản chi');
   see('Ghi khoản chi', 'Ăn uống');
   await type(0, '45.000');
@@ -276,28 +276,24 @@ test('menu đóng bằng nút quay lại và khi chạm ra ngoài', async () => 
   }
 });
 
-test('lời nhắc ở Tổng quan mở đúng khoản nợ và ngân sách', async () => {
+test('Tổng quan chỉ có số dư và thu chi, kể cả khi có nợ đến hạn', async () => {
   await start(sample());
-  see('Lời nhắc', 'Đến hạn hôm nay', 'Đã dùng 90%');
-  await go('Bạn nợ Anh Hùng 300.000 đ, Đến hạn hôm nay');
-  see('Trả nợ');
-  await go('Trả nợ');
-  see('Từ', 'Đến', 'Anh Hùng');
-  await go('<', '<');
-  see('Tổng số dư');
-  await go('Ngân sách Ăn uống, Đã dùng 90%');
-  see('50.000 đ');
-  expect(texts()).not.toContain('Lời nhắc');
-  await go('<');
-  see('Tổng số dư');
+  see('Tổng số dư', 'Đã chi', 'Đã thu');
+  for (const gone of [
+    'Lời nhắc',
+    'Bắt đầu',
+    'Khoản đi vay',
+    'Khoản cho vay',
+    'Giao dịch gần đây',
+  ])
+    expect(texts()).not.toContain(gone);
 });
 
-test('không có gì cần nhắc: khen một câu, người mới thì hiện việc nên làm', async () => {
+test('người mới thì hiện việc nên làm', async () => {
   const wallets = sample().wallets.filter(w => w.id !== 'b1');
   const calm = (change: Partial<Data>) =>
     start({ ...sample(), budgets: [], wallets, ...change });
   await calm({});
-  see('Lời nhắc', 'Bạn đang làm rất tốt');
   expect(texts()).not.toContain('Bắt đầu');
   for (const [step, form] of [
     ['Ghi khoản chi đầu tiên', 'Ghi khoản chi'],
@@ -306,7 +302,6 @@ test('không có gì cần nhắc: khen một câu, người mới thì hiện v
   ]) {
     await calm({ entries: [] });
     see('Bắt đầu');
-    expect(texts()).not.toContain('Bạn đang làm rất tốt');
     await go(step);
     if (form === 'Hạn mức')
       expect(
@@ -316,9 +311,8 @@ test('không có gì cần nhắc: khen một câu, người mới thì hiện v
   }
 });
 
-test('nợ đến hạn vẫn hiện ở Tổng quan dù trước đây đã tắt thông báo', async () => {
+test('ghi giao dịch không đổi cài đặt thông báo cũ', async () => {
   await start({ ...sample(), dueNotices: false, silent: ['b1'] });
-  see('Lời nhắc', 'Đến hạn hôm nay');
   await go('Mở menu ghi giao dịch', 'Ghi khoản chi');
   await type(0, '1.000');
   await go('Lưu');
@@ -331,7 +325,7 @@ test('tài khoản, khoản nợ và mục tiêu mở đúng trang', async () =>
   see('Tài khoản', '1.100.000 đ');
   await go('Ngân hàng, 1.100.000 đ, sửa số dư');
   see('Số dư hiện tại');
-  await go('<', '<', 'Mở menu', 'Sổ nợ', 'Mình nợ', 'Anh Hùng');
+  await go('<', '<', 'Mở menu', 'Sổ nợ', 'Đi vay', 'Anh Hùng');
   see('Trả nợ');
   await go('<', '<', 'Mở menu', 'Mục tiêu tiết kiệm', 'Mua xe', 'Để dành', '<');
   see('Rút ra');
@@ -435,9 +429,9 @@ test('để dành và trả nợ đi qua cùng một trang chuyển tiền', asy
     ['g1', 500000],
   ]);
   see('Đã để dành', '500.000 đ');
-  await go('<', '<', 'Mở menu', 'Sổ nợ', 'Mình nợ', 'Anh Hùng', 'Trả nợ');
+  await go('<', '<', 'Mở menu', 'Sổ nợ', 'Đi vay', 'Anh Hùng', 'Trả nợ');
   await go('Lưu');
-  see('Đã trả nợ', 'Đã trả hết');
+  see('Đã tất toán Anh Hùng', 'Đã trả hết');
 });
 
 test('đang nhập dở thì hỏi trước khi thoát', async () => {
@@ -576,7 +570,7 @@ test('xóa giao dịch thì xóa ảnh của nó, trừ khi khoản khác còn d
   expect(deleteAttachment).toHaveBeenLastCalledWith('file:///a/two.jpg');
 });
 
-test('tên theo tài khoản Google: hủy liên kết thì đi theo, tên tự gõ thì ở lại', async () => {
+test('tên theo tài khoản Google: đăng xuất thì đi theo, tên tự gõ thì ở lại', async () => {
   const none = { account: null, name: null, last: 0, expired: false };
   const linked = { ...none, account: 'a@b.c', name: 'Minh Anh' };
   let state: typeof none | typeof linked = linked;
@@ -596,10 +590,10 @@ test('tên theo tài khoản Google: hủy liên kết thì đi theo, tên tự 
       await start({ ...sample(), profileName: typed });
       await go('Hồ sơ');
       see(typed ?? 'Minh Anh', 'a@b.c');
-      await go('Hủy liên kết');
-      see('Hủy liên kết Google?');
-      await go('Hủy liên kết');
-      see('Chưa liên kết');
+      await go('Đăng xuất');
+      see('Đăng xuất khỏi Google?');
+      await go('Đăng xuất');
+      see('Chưa đăng nhập');
       const last = mockSaved.pop();
       if (last) expect(last.profileName).toBe(left);
       expect(!!last).toBe(!typed);
@@ -607,4 +601,33 @@ test('tên theo tài khoản Google: hủy liên kết thì đi theo, tên tự 
   } finally {
     delete NativeModules.FinanceDrive;
   }
+});
+
+test('trả nợ hiện trong Giao dịch, có bộ lọc riêng và không tính vào chi tiêu', async () => {
+  await start(sample());
+  await go('Mở menu', 'Sổ nợ', 'Đi vay', 'Anh Hùng', 'Trả nợ');
+  await type(0, '100000');
+  await go('Lưu', '<', '<', 'Giao dịch');
+  see('Trả nợ · Anh Hùng', '−100.000 đ', 'Bún bò');
+  await go('Vay nợ');
+  see('Trả nợ · Anh Hùng');
+  expect(texts()).not.toContain('Bún bò');
+  await go('Chi');
+  expect(texts()).not.toContain('Trả nợ · Anh Hùng');
+  await go('Vay nợ', 'Trả nợ · Anh Hùng, Sổ nợ, −100.000 đ');
+  see('Ví chính', 'Anh Hùng');
+  await go('<', 'Tổng quan');
+  await go('Đã chi, 45.000 đ');
+});
+
+test('Ghi đi vay mở đúng loại, khoản vay hiện trong Giao dịch', async () => {
+  await start(sample());
+  await go('Mở menu ghi giao dịch', 'Ghi đi vay', '6 tháng');
+  await type(0, '6000000');
+  await type(1, 'MoMo');
+  await go('Lưu');
+  const made = last().wallets.find(w => w.name === 'MoMo')!;
+  expect(made).toMatchObject({ kind: 'debt', months: 6 });
+  await go('Giao dịch', 'Đi vay · MoMo, Sổ nợ, +6.000.000 đ');
+  see('Lịch trả (0/6 kỳ)', '1.000.000 đ');
 });

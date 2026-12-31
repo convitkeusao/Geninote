@@ -16,6 +16,8 @@ function dateOK(s: string) {
   if (ok) realDates.add(s);
   return ok;
 }
+const photoOK = (uri?: string) =>
+  uri === undefined || (typeof uri === 'string' && /^file:\/\//.test(uri));
 const expenseKeys = new Set(Object.keys(expense));
 const incomeKeys = new Set(Object.keys(income));
 const repeats = new Set(['daily', 'weekly', 'monthly', 'yearly']);
@@ -57,6 +59,11 @@ export function validate(d: Data) {
         d.reminderTimes.every(x => /^([01]\d|2[0-3]):[0-5]\d$/.test(x))),
   );
   check(
+    d.noticeTime === undefined ||
+      (typeof d.noticeTime === 'string' &&
+        /^([01]\d|2[0-3]):[0-5]\d$/.test(d.noticeTime)),
+  );
+  check(
     [d.monthly, d.dueNotices].every(
       v => v === undefined || typeof v === 'boolean',
     ),
@@ -88,10 +95,7 @@ export function validate(d: Data) {
   const walletIds = new Set(d.wallets.map(w => w.id));
   const goalIds = new Set(d.goals.map(g => g.id));
   for (const e of d.entries) {
-    check(
-      e.attachment === undefined ||
-        (typeof e.attachment === 'string' && /^file:\/\//.test(e.attachment)),
-    );
+    check(photoOK(e.attachment));
     check(e.repeat === undefined || repeats.has(e.repeat));
     check(e.repeatUntil === undefined || dateOK(e.repeatUntil));
     check(valid(e.amount), 'Nhập số tiền lớn hơn 0');
@@ -112,6 +116,13 @@ export function validate(d: Data) {
       (w.kind === undefined ||
         (['debt', 'lent', 'goal'].includes(w.kind) && w.id !== 'cash')) &&
         (w.kind === 'goal' ? valid(w.target ?? 0) : w.target === undefined) &&
+        (w.months === undefined ||
+          ((w.kind === 'debt' || w.kind === 'lent') &&
+            !!w.due &&
+            Number.isInteger(w.months) &&
+            w.months >= 2 &&
+            w.months <= 120)) &&
+        (w.interest === undefined || (!!w.months && valid(w.interest))) &&
         (w.due === undefined || (!!w.kind && dateOK(w.due))) &&
         (w.opening === 0 ||
           valid(
@@ -131,9 +142,9 @@ export function validate(d: Data) {
     check(
       w.kind === 'debt' ? left <= 0 : left >= 0,
       w.kind === 'debt'
-        ? 'Số tiền vượt quá khoản còn nợ ' + w.name + '.'
+        ? 'Số tiền vượt quá khoản còn phải trả ' + w.name + '.'
         : w.kind === 'lent'
-        ? 'Số tiền vượt quá khoản ' + w.name + ' còn nợ bạn.'
+        ? 'Số tiền vượt quá khoản còn phải thu ' + w.name + '.'
         : 'Tài khoản ' + w.name + ' không đủ tiền.',
     );
   }

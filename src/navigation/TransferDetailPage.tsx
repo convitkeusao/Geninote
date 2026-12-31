@@ -1,5 +1,5 @@
 import React from 'react';
-import { moveName } from '../utils/financeData';
+import { moveName, moveNote, startedWallet } from '../utils/financeData';
 import { TransferDetail } from '../screens/transactions/TransactionDetailScreen';
 import type { AppModel } from '../hooks/useAppModel';
 
@@ -18,7 +18,7 @@ export function TransferDetailPage({
     d.wallets.find(w => w.id === e?.wallet),
   );
   if (!from || !to || !giver || !receiver) return gone;
-  const name = moveName(giver, receiver);
+  const name = moveName(giver, receiver, !!startedWallet(from));
   return (
     <TransferDetail
       from={giver.name}
@@ -26,7 +26,7 @@ export function TransferDetailPage({
       name={name}
       amount={from.amount}
       date={from.date}
-      note={from.note.replace(/^Chuyển tiền · /, '').trim()}
+      note={moveNote(from.note)}
       back={app.back}
       remove={() => app.removeMove([from, to], name)}
     />

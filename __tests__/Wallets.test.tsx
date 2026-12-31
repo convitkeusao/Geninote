@@ -1,8 +1,10 @@
 import React from 'react';
-import { TextInput } from 'react-native';
+import { StyleSheet, TextInput } from 'react-native';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 import { Data, balance, initial, validate } from '../src/utils';
-import OverlayHost from '../src/components/common/overlays/OverlayHost';
+import OverlayHost, {
+  notifyDone,
+} from '../src/components/common/overlays/OverlayHost';
 import { lightTheme, ThemeProvider } from '../src/theme';
 import TransferScreen from '../src/screens/wallets/TransferScreen';
 import { WalletFormScreen } from '../src/screens/wallets/WalletFormScreen';
@@ -163,7 +165,7 @@ test('trả nợ: chọn được tài khoản trả, không trả quá số dư
   type('Số tiền', '600.000');
   press('Lưu');
   expect(JSON.stringify(view.toJSON())).toContain(
-    'Bạn chỉ còn nợ Hùng 500.000 đ',
+    'Chỉ còn phải trả Hùng 500.000 đ',
   );
   type('Số tiền', '200.000');
   press('Lưu');
@@ -174,4 +176,59 @@ test('trả nợ: chọn được tài khoản trả, không trả quá số dư
   const [out, into] = save.mock.calls[0][0].entries;
   expect([out.wallet, into.wallet, out.amount]).toEqual(['bank', 'h', 100000]);
   expect(save.mock.calls[0][1]).toBe('Đã trả nợ');
+});
+
+test.each([
+  ['debt', 'Trả từng phần', 'Trả hết 500.000 đ', -500000],
+  ['lent', 'Thu từng phần', 'Thu hết 500.000 đ', 500000],
+] as const)(
+  'sổ nợ %s: chọn tất toán hết hoặc chia nhỏ ra',
+  (kind, inParts, whole, opening) => {
+    const save = jest.fn();
+    const book: Data = {
+      ...data,
+      wallets: [
+        { ...data.wallets[0], opening: 9000000 },
+        { ...initial.wallets[0], id: 'h', name: 'Hùng', kind, opening },
+      ],
+      entries: [],
+    };
+    const ends = kind === 'debt' ? { target: 'h' } : { source: 'h' };
+    show(<TransferScreen data={book} {...ends} back={nothing} save={save} />);
+    const amount = () =>
+      view.root.findByProps({ label: 'Số tiền' }).props.value;
+    expect(amount()).toBe('500000');
+    expect(words()).toContain(whole);
+    press(inParts);
+    expect(amount()).toBe('250000');
+    press('Chia 4, 125.000 đ');
+    expect(words()).toContain('Còn lại sau lần này 375.000 đ');
+    press('Lưu');
+    const part: Data = save.mock.calls[0][0];
+    expect(Math.abs(balance(part, part.wallets[1]))).toBe(375000);
+    press('Tất toán');
+    press('Lưu');
+    const [paid, message] = save.mock.calls[1];
+    expect(balance(paid, paid.wallets[1])).toBe(0);
+    expect(message).toBe('Đã tất toán Hùng');
+  },
+);
+
+test('thông báo hiện ở đầu màn hình, không chặn nút và tự tắt nhanh', () => {
+  jest.useFakeTimers();
+  try {
+    show(<OverlayHost />);
+    const shown = () => JSON.stringify(view.toJSON()) ?? '';
+    act(() => notifyDone('Đã lưu giao dịch'));
+    expect(shown()).toContain('Đã lưu giao dịch');
+    const layer = view.root
+      .findAll(x => StyleSheet.flatten(x.props.style)?.position === 'absolute')
+      .map(x => StyleSheet.flatten(x.props.style))[0];
+    expect(layer).toMatchObject({ top: 8, pointerEvents: 'none' });
+    expect(layer.bottom).toBeUndefined();
+    act(() => jest.advanceTimersByTime(1600));
+    expect(shown()).not.toContain('Đã lưu giao dịch');
+  } finally {
+    jest.useRealTimers();
+  }
 });

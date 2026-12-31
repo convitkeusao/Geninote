@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="brand">#4C662B</color>
+    <color name="brand">#0B57D0</color>
     <color name="app_background">#FFFFFF</color>
     <bool name="light_page">true</bool>
     <color name="logo_background">#FFFFFF</color>

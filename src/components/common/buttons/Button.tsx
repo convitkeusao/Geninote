@@ -29,9 +29,9 @@ export function Button({
   const { colors } = useAppTheme();
   const [ink, ground] = {
     main: [colors.onPrimary, colors.primary],
-    outline: [colors.onSplash],
-    text: [colors.onSplash],
-    soft: [colors.onSplash],
+    outline: [colors.primary],
+    text: [colors.primary],
+    soft: [colors.primary],
     quiet: [colors.onSplashMuted],
     danger: [colors.onError, colors.error],
     strong: [colors.onPrimary, colors.primary],

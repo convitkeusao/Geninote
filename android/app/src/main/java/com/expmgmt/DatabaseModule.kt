@@ -119,6 +119,7 @@ class DatabaseModule(private val ctx: ReactApplicationContext): ReactContextBase
         worker.execute {
             try {
                 ctx.deleteDatabase("RKStorage")
+                File(ctx.cacheDir, "statements").deleteRecursively()
                 File(ctx.noBackupFilesDir, "attachments").listFiles()?.forEach {
                     if (it.name.endsWith(".part")) it.delete() else DataEncryption.sealFile(ctx, it)
                 }

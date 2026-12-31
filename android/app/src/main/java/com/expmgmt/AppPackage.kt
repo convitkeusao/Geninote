@@ -7,7 +7,14 @@ import com.facebook.react.uimanager.ViewManager
 
 class AppPackage : ReactPackage {
   override fun createNativeModules(context: ReactApplicationContext): List<NativeModule> =
-    listOf(AttachmentModule(context), PinModule(context), DatabaseModule(context), DriveModule(context))
+    listOf(
+      AttachmentModule(context),
+      PinModule(context),
+      DatabaseModule(context),
+      DriveModule(context),
+      StatementModule(context),
+      NoticeModule(context),
+    )
 
   override fun createViewManagers(context: ReactApplicationContext): List<ViewManager<*, *>> = emptyList()
 }

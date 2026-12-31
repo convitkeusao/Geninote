@@ -3,8 +3,12 @@ import { day } from './format';
 import { uid } from './balances';
 import { validate } from './validators';
 
-export const moveName = (from: Wallet, to: Wallet) =>
-  to.kind === 'debt'
+export const moveName = (from: Wallet, to: Wallet, first = false) =>
+  first && from.kind === 'debt'
+    ? 'Đi vay'
+    : first && to.kind === 'lent'
+    ? 'Cho vay'
+    : to.kind === 'debt'
     ? 'Trả nợ'
     : from.kind === 'lent'
     ? 'Thu nợ'

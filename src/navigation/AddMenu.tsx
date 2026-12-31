@@ -4,9 +4,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FadeIn, PressableBase, Text } from '../components/common';
 import {
   ArrowDown,
-  ArrowUp,
-  Handshake,
+  Coins,
+  CreditCard,
   Plus,
+  ArrowUp,
   X,
   type AppIcon,
 } from '../components/common/icons/icons';
@@ -23,7 +24,7 @@ export function AddMenu({
   open: boolean;
   setOpen: (open: boolean) => void;
   add: (kind: 'expense' | 'income') => void;
-  debt: () => void;
+  debt: (kind: 'debt' | 'lent') => void;
 }) {
   const { colors } = useAppTheme();
   const { bottom } = useSafeAreaInsets();
@@ -32,10 +33,12 @@ export function AddMenu({
   const items: [string, AppIcon, () => void][] = [
     ['Ghi khoản chi', ArrowUp, () => add('expense')],
     ['Ghi khoản thu', ArrowDown, () => add('income')],
-    ['Ghi khoản nợ', Handshake, debt],
+    ['Ghi đi vay', CreditCard, () => debt('debt')],
+    ['Ghi cho vay', Coins, () => debt('lent')],
   ];
   const Glyph = open ? X : Plus;
-  const ground = { backgroundColor: colors.primary };
+  const ground = { backgroundColor: open ? colors.primary : colors.selection };
+  const ink = open ? colors.onPrimary : colors.onSelection;
   return (
     <View
       pointerEvents="box-none"
@@ -70,9 +73,9 @@ export function AddMenu({
           open ? 'Đóng menu ghi giao dịch' : 'Mở menu ghi giao dịch'
         }
         onPress={() => setOpen(!open)}
-        style={[s.fab, ground]}
+        style={[s.fab, open && s.round, ground]}
       >
-        <Glyph size={24} color={colors.onPrimary} />
+        <Glyph size={24} color={ink} />
       </PressableBase>
       {open && (
         <FadeIn style={[compact ? s.low : s.high, s.items]}>
@@ -84,13 +87,13 @@ export function AddMenu({
                 setOpen(false);
                 run();
               }}
-              style={[s.item, ground]}
+              style={[s.item, { backgroundColor: colors.hero }]}
             >
-              <Icon size={24} color={colors.onPrimary} />
+              <Icon size={24} color={colors.onSelection} />
               <Text
                 variant="titleMedium"
                 textBreakStrategy="simple"
-                style={{ color: colors.onPrimary }}
+                style={{ color: colors.onSelection }}
               >
                 {label}
               </Text>
@@ -109,7 +112,7 @@ const s = StyleSheet.create({
     paddingRight: 16,
   },
   high: { alignItems: 'flex-start' },
-  items: { gap: 8, marginVertical: 8, paddingRight: 0 },
+  items: { gap: 4, marginVertical: 8, paddingRight: 0 },
   item: {
     ...row,
     height: 56,
@@ -117,10 +120,11 @@ const s = StyleSheet.create({
     paddingLeft: 20,
     paddingRight: 24,
   },
+  round: { borderRadius: componentSize.fab / 2 },
   fab: {
     ...center,
     width: componentSize.fab,
     height: componentSize.fab,
-    borderRadius: componentSize.fab / 2,
+    borderRadius: 16,
   },
 });

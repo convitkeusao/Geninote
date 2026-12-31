@@ -35,6 +35,8 @@ export type Wallet = {
   kind?: 'debt' | 'lent' | 'goal';
   target?: number;
   due?: string;
+  months?: number;
+  interest?: number;
 };
 export type Entry = {
   id: string;
@@ -74,6 +76,7 @@ export type Data = {
   reminderTimes?: string[];
   monthly?: boolean;
   dueNotices?: boolean;
+  noticeTime?: string;
   silent?: string[];
 };
 export const initial: Data = {
@@ -105,10 +108,3 @@ export const onlineWallet = (opening = 0): Wallet => ({
   note: '',
 });
 export const plain = (d: Data) => d.wallets.filter(w => !w.kind);
-export type DebtPerson = {
-  id: string;
-  name: string;
-  kind: 'lent' | 'debt';
-  amount: number;
-  due?: string;
-};

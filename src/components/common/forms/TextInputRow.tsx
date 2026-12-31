@@ -1,26 +1,38 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { StyleSheet, TextInput } from 'react-native';
-import { font, fonts, useAppTheme } from '../../../theme';
+import { fonts, useAppTheme } from '../../../theme';
+import type { AppIcon } from '../icons/icons';
 import { SelectField } from './SelectField';
 
 export function TextInputRow({
   label,
+  icon,
   value,
   set,
   placeholder = 'Thêm',
   maxLength = 160,
+  number,
 }: {
   label: string;
+  icon?: AppIcon;
   value: string;
   set: (value: string) => void;
   placeholder?: string;
   maxLength?: number;
+  number?: boolean;
 }) {
   const { colors } = useAppTheme();
+  const input = useRef<TextInput>(null);
   const [focused, setFocused] = useState(false);
   return (
-    <SelectField label={label} focused={focused}>
+    <SelectField
+      label={label}
+      icon={icon}
+      focused={focused}
+      onPress={() => input.current?.focus()}
+    >
       <TextInput
+        ref={input}
         value={value}
         onChangeText={set}
         onFocus={() => setFocused(true)}
@@ -31,7 +43,8 @@ export function TextInputRow({
         selectionColor={colors.selection}
         accessibilityLabel={label}
         maxLength={maxLength}
-        style={[s.input, !!value && s.filled, { color: colors.onSplash }]}
+        keyboardType={number ? 'number-pad' : 'default'}
+        style={[s.input, { color: colors.onSplash }]}
       />
     </SelectField>
   );
@@ -41,11 +54,7 @@ const s = StyleSheet.create({
   input: {
     ...fonts.bodyLarge,
     lineHeight: undefined,
-    flex: 1,
-    minHeight: 60,
+    minHeight: 24,
     padding: 0,
-    paddingRight: 18,
-    textAlign: 'right',
   },
-  filled: font(true),
 });

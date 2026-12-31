@@ -8,10 +8,21 @@ import {
   TextInputRow,
   walletMark,
 } from '../../components/common';
+import {
+  Notes,
+  Savings,
+  UserRound,
+  Wallet as WalletIcon,
+} from '../../components/common/icons/icons';
 import { choose, notify } from '../../components/common/overlays/OverlayHost';
 import { Data, Wallet, balance, day, money, plain } from '../../utils';
 import { moveName, transferBetweenWallets } from '../../utils/financeData';
+import { dueAmount } from '../../utils/debts';
+import { RepayChoice } from '../debts/RepayChoice';
 import { useUnsavedChanges } from '../../hooks/useUnsavedChanges';
+
+const endIcon = ({ kind }: Wallet) =>
+  kind === 'goal' ? Savings : kind ? UserRound : WalletIcon;
 
 export default function TransferScreen({
   data,
@@ -40,7 +51,7 @@ export default function TransferScreen({
     const debt = byId(target);
     const owed =
       loan?.kind === 'lent' ? loan : debt?.kind === 'debt' ? debt : undefined;
-    return owed ? String(Math.abs(left(owed)) || '') : '';
+    return owed ? String(dueAmount(data, owed) || '') : '';
   });
   const [note, setNote] = useState('');
   const [date, setDate] = useState(day());
@@ -49,6 +60,13 @@ export default function TransferScreen({
   const receiver = byId(to);
   if (!giver || !receiver) return null;
   const action = moveName(giver, receiver);
+  const loan =
+    receiver.kind === 'debt'
+      ? receiver
+      : giver.kind === 'lent'
+      ? giver
+      : undefined;
+  const owed = loan ? Math.abs(left(loan)) : 0;
   const chooseWallet = (title: string, value: string, set: typeof setFrom) =>
     choose({
       title,
@@ -75,19 +93,23 @@ export default function TransferScreen({
     if (!n) return notify('Nhập số tiền lớn hơn 0');
     const [giving, owing] = [left(giver!), Math.abs(left(receiver!))];
     if (giver!.kind === 'lent' && giving < n)
-      return notify(giver!.name + ' chỉ còn nợ ' + money(giving));
+      return notify('Chỉ còn phải thu ' + giver!.name + ' ' + money(giving));
     if (receiver!.kind === 'debt' && owing < n)
-      return notify('Bạn chỉ còn nợ ' + receiver!.name + ' ' + money(owing));
+      return notify('Chỉ còn phải trả ' + receiver!.name + ' ' + money(owing));
     if (giver!.kind !== 'debt' && giving < n)
       return notify(
         'Không đủ số dư',
         giver!.name + ' chỉ còn ' + money(giving) + '.',
       );
+    const settled = loan && n === owed;
     try {
+      const next = transferBetweenWallets(data, from, to, n, note.trim(), date);
       save(
-        transferBetweenWallets(data, from, to, n, note.trim(), date),
+        next,
         receiver!.kind === 'goal' && left(receiver!) + n >= receiver!.target!
           ? 'Đã đạt mục tiêu ' + receiver!.name + '!'
+          : settled
+          ? 'Đã tất toán ' + loan.name
           : 'Đã ' + action.toLowerCase(),
       );
     } catch (error) {
@@ -100,19 +122,30 @@ export default function TransferScreen({
   return (
     <Form title={action} back={back} ready={Number(amount) > 0} save={submit}>
       <AmountInput label="Số tiền" value={amount} set={setAmount} />
+      {!!loan && owed > 0 && (
+        <RepayChoice
+          left={owed}
+          due={dueAmount(data, loan)}
+          lent={loan.kind === 'lent'}
+          value={amount}
+          set={setAmount}
+        />
+      )}
       <Fields>
         <SelectField
           label="Từ"
+          icon={endIcon(giver)}
           value={giver.name}
           onPress={() => chooseWallet('Từ', from, setFrom)}
         />
         <SelectField
           label="Đến"
+          icon={endIcon(receiver)}
           value={receiver.name}
           onPress={() => chooseWallet('Đến', to, setTo)}
         />
         <DateRow value={date} set={setDate} />
-        <TextInputRow label="Ghi chú" value={note} set={setNote} />
+        <TextInputRow icon={Notes} label="Ghi chú" value={note} set={setNote} />
       </Fields>
     </Form>
   );

@@ -1,12 +1,12 @@
 import { walletColors } from '../theme/colors';
-import { asDate, balance, day, plus, uid, upsert } from '.';
+import { day, plus, uid, upsert } from '.';
 import { moved } from './financeData';
-import type { Data, DebtPerson, Entry, Wallet } from '.';
+import type { Data, Entry, Wallet } from '.';
 
 export type DebtKind = 'debt' | 'lent';
 const looks: Record<DebtKind, { color: string; type: string }> = {
-  debt: { color: walletColors.debt, type: 'Mình nợ' },
-  lent: { color: walletColors.lent, type: 'Họ nợ mình' },
+  debt: { color: walletColors.debt, type: 'Khoản vay' },
+  lent: { color: walletColors.lent, type: 'Khoản cho vay' },
 };
 
 const same = (a: string, b: string) =>
@@ -24,7 +24,13 @@ export type DebtDraft = {
   account: string;
   due: string;
   note: string;
+  months: number;
+  monthly: string;
 };
+export const interestOf = ({ amount, months, monthly }: DebtDraft) =>
+  months > 1 && monthly
+    ? Math.max(0, Number(monthly) * months - Number(amount))
+    : 0;
 const startId = (wallet: Wallet) => wallet.id + '-start';
 export const isStart = (e: Entry, wallet: Wallet) =>
   e.id.startsWith(startId(wallet));
@@ -44,6 +50,8 @@ export const withoutWallet = (data: Data, id: string): Data => ({
 });
 export function saveDebt(data: Data, draft: DebtDraft, old?: Wallet): Data {
   const amount = Number(draft.amount);
+  const interest = interestOf(draft);
+  const first = (draft.account ? 0 : amount) + interest;
   const name = draft.name.trim();
   const others = data.wallets.filter(w => w.id !== old?.id);
   const twice = others.some(w => w.kind === draft.kind && same(w.name, name));
@@ -51,9 +59,11 @@ export function saveDebt(data: Data, draft: DebtDraft, old?: Wallet): Data {
     ...(old ?? { id: uid(), ...looks[draft.kind] }),
     kind: draft.kind,
     name: twice ? name : freeName(others, name),
-    opening: draft.account ? 0 : draft.kind === 'debt' ? -amount : amount,
+    opening: first && draft.kind === 'debt' ? -first : first,
     note: draft.note.trim(),
     due: draft.due || undefined,
+    months: draft.months > 1 ? draft.months : undefined,
+    interest: interest || undefined,
   };
   const date = old && debtStarts(data, old).own?.date;
   const ends: [string, string] =
@@ -86,6 +96,66 @@ export function debtProgress(data: Data, wallet: Wallet) {
   }
   return { paid, total };
 }
+export function addMonths(date: string, count: number) {
+  const [year, month, at] = date.split('-').map(Number);
+  const last = new Date(year, month + count, 0, 12).getDate();
+  return day(new Date(year, month - 1 + count, Math.min(at, last), 12));
+}
+export type Term = {
+  number: number;
+  date?: string;
+  amount: number;
+  paid: number;
+};
+export function debtTerms(data: Data, wallet: Wallet): Term[] {
+  const { paid, total } = debtProgress(data, wallet);
+  const count = wallet.months ?? 1;
+  const each = Math.ceil(total / count);
+  return Array.from({ length: count }, (_, i) => {
+    const before = Math.min(total, each * i);
+    const amount = Math.min(total, each * (i + 1)) - before;
+    return {
+      number: i + 1,
+      date: wallet.due && addMonths(wallet.due, i),
+      amount,
+      paid: Math.min(Math.max(paid - before, 0), amount),
+    };
+  });
+}
+export type DebtDue = {
+  id: string;
+  name: string;
+  lent: boolean;
+  date: string;
+  amount: number;
+};
+export function debtDues(data: Data): DebtDue[] {
+  const list: DebtDue[] = [];
+  for (const w of data.wallets) {
+    if ((w.kind !== 'debt' && w.kind !== 'lent') || !w.due) continue;
+    for (const { date, amount, paid } of debtTerms(data, w))
+      if (date && paid < amount)
+        list.push({
+          id: w.id,
+          name: w.name,
+          lent: w.kind === 'lent',
+          date,
+          amount: amount - paid,
+        });
+  }
+  return list;
+}
+export function nextDue(data: Data, wallet: Wallet) {
+  if (!wallet.months) return wallet.due;
+  const terms = debtTerms(data, wallet);
+  return (terms.find(x => x.paid < x.amount) ?? terms[terms.length - 1]).date;
+}
+export function dueAmount(data: Data, wallet: Wallet, today = day()) {
+  const open = debtTerms(data, wallet).filter(x => x.paid < x.amount);
+  return open
+    .filter((x, i) => !i || (!!x.date && x.date <= today))
+    .reduce((n, x) => n + x.amount - x.paid, 0);
+}
 export function debtStart(wallet: Wallet, now = Date.now()) {
   const time = parseInt(wallet.id.slice(0, 8), 36);
   return time > Date.UTC(2020, 0) && time <= now
@@ -93,24 +163,4 @@ export function debtStart(wallet: Wallet, now = Date.now()) {
     : undefined;
 }
 
-export const debtPeople = (data: Data): DebtPerson[] =>
-  data.wallets.flatMap(w =>
-    (w.kind === 'lent' || w.kind === 'debt') && balance(data, w) !== 0
-      ? [
-          {
-            id: w.id,
-            name: w.name,
-            kind: w.kind,
-            amount: Math.abs(balance(data, w)),
-            due: w.due,
-          },
-        ]
-      : [],
-  );
-export function dueDebts(people: DebtPerson[], today: string) {
-  const tomorrow = asDate(today);
-  tomorrow.setDate(tomorrow.getDate() + 1);
-  return people
-    .filter(x => x.due && x.due <= day(tomorrow))
-    .sort((a, b) => a.due!.localeCompare(b.due!));
-}
+export const NOTICE_DAYS = 3;

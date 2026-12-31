@@ -8,6 +8,7 @@ import { Text } from '../text/Text';
 export function ChoiceTile({
   label,
   icon: Glyph,
+  tone,
   on = false,
   off = false,
   button = false,
@@ -16,6 +17,7 @@ export function ChoiceTile({
 }: {
   label: string;
   icon: AppIcon;
+  tone?: { fill: string; ink: string };
   on?: boolean;
   off?: boolean;
   button?: boolean;
@@ -23,6 +25,9 @@ export function ChoiceTile({
   onPress: () => void;
 }) {
   const { colors } = useAppTheme();
+  const fill = tone?.fill ?? colors.primary;
+  const ink = tone?.ink ?? colors.onPrimary;
+  const rest = tone ? tone.fill + '33' : colors.iconGround;
   return (
     <PressableBase
       onPress={onPress}
@@ -35,10 +40,11 @@ export function ChoiceTile({
       <View
         style={[
           s.circle,
-          { backgroundColor: on ? colors.onSplash : colors.iconGround },
+          { backgroundColor: on ? fill : rest },
+          on && s.chosen,
         ]}
       >
-        <Glyph size={24} color={on ? colors.splash : colors.onSplash} />
+        <Glyph size={24} color={on ? ink : colors.onSplash} />
       </View>
       <Text
         variant="labelMedium"
@@ -70,5 +76,6 @@ const s = StyleSheet.create({
     borderRadius: 12,
   },
   off: { opacity: 0.38 },
-  circle: { ...center, width: 48, height: 48, borderRadius: 24 },
+  circle: { ...center, width: 56, height: 56, borderRadius: 28 },
+  chosen: { borderRadius: 18 },
 });

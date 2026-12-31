@@ -107,6 +107,23 @@ test('ghi giao dịch: bắt nhập số tiền rồi lưu đúng', async () => 
     expect(texts(tree.root)).not.toContain(gone);
 });
 
+test('chọn nhanh số tiền: mức có sẵn và gợi ý theo số vừa gõ', async () => {
+  const save = jest.fn();
+  await show(
+    <TransactionFormScreen d={initial} save={save} back={jest.fn()} />,
+  );
+  expect(texts(tree.root)).toEqual(
+    expect.arrayContaining(['20k', '50k', '100k', '200k']),
+  );
+  await type('Số tiền', '45');
+  expect(texts(tree.root)).toEqual(
+    expect.arrayContaining(['45k', '450k', '4,5 tr']),
+  );
+  await press('45k');
+  await press('Lưu');
+  expect(save).toHaveBeenCalledWith(expect.objectContaining({ amount: 45000 }));
+});
+
 test('ghi khoản thu: có danh mục thu, không cần "Xem thêm"', async () => {
   const save = jest.fn();
   await show(

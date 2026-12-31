@@ -71,5 +71,5 @@ export function Heading({ title }: { title: string }) {
 const s = StyleSheet.create({
   total: { gap: 8 },
   logo: { position: 'absolute', right: -48, bottom: -98 },
-  heading: { marginTop: 16, marginHorizontal: 16 },
+  heading: { marginTop: 14, marginBottom: 2, marginHorizontal: 16 },
 });

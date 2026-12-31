@@ -43,7 +43,7 @@ export function Form({
           kind="strong"
           title="Lưu"
           off={!ready}
-          style={keyboard && s.low}
+          style={[s.save, keyboard && s.low]}
           onPress={() => {
             Keyboard.dismiss();
             save();
@@ -62,9 +62,10 @@ const s = StyleSheet.create({
     paddingTop: 8,
     paddingHorizontal: 16,
   },
+  save: { minHeight: 56, borderRadius: 28 },
   low: { minHeight: 52 },
   page: {
-    gap: 16,
+    gap: 12,
     paddingBottom: 16,
   },
 });

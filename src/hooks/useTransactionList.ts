@@ -1,9 +1,9 @@
 import { useDeferredValue, useMemo, useState } from 'react';
 import { type Entry, day } from '../utils';
-import { filterHistoryEntries } from '../utils/financeData';
+import { filterHistoryEntries, type HistoryEntry } from '../utils/financeData';
 import { noFilter, type HistoryFilter } from '../utils/transactions';
 
-export function useTransactionList(entries: Entry[], active: boolean) {
+export function useTransactionList(entries: HistoryEntry[], active: boolean) {
   const [filters, setFilters] = useState<HistoryFilter>(() =>
     noFilter(day().slice(0, 7)),
   );

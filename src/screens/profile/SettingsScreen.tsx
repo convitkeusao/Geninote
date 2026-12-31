@@ -8,12 +8,19 @@ import {
   Toggle,
   Text,
 } from '../../components/common';
-import { LockKeyhole, Palette } from '../../components/common/icons/icons';
+import {
+  BellIcon,
+  Clock,
+  LockKeyhole,
+  Palette,
+} from '../../components/common/icons/icons';
+import type { NoticeSettings } from '../../hooks/useNotices';
 import { useAppTheme } from '../../theme';
 
 export default function SettingsScreen(p: {
   theme: string;
   chooseTheme: () => void;
+  notices?: NoticeSettings;
   pin?: { on: boolean; toggle: () => void };
   back: () => void;
 }) {
@@ -43,12 +50,40 @@ export default function SettingsScreen(p: {
               }
             />
           )}
+          {p.notices && (
+            <ItemRow
+              look={{ icon: BellIcon }}
+              title="Nhắc trả nợ, thu nợ"
+              detail={
+                p.notices.blocked
+                  ? 'Thông báo đang bị tắt trên thiết bị'
+                  : 'Từ 3 ngày trước hạn'
+              }
+              late={p.notices.blocked}
+              onPress={p.notices.toggle}
+              end={
+                <Toggle
+                  label="Nhắc trả nợ, thu nợ"
+                  value={p.notices.on}
+                  onValueChange={p.notices.toggle}
+                />
+              }
+            />
+          )}
+          {p.notices?.on && (
+            <ItemRow
+              look={{ icon: Clock }}
+              title="Giờ nhắc"
+              detail={p.notices.time}
+              onPress={p.notices.chooseTime}
+            />
+          )}
         </Card>
         <Text
           variant="bodyMedium"
           style={[s.version, { color: colors.onSplashMuted }]}
         >
-          Phiên bản 1.0
+          Phiên bản 1.1.1
         </Text>
       </PageScroll>
     </>

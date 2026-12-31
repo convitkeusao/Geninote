@@ -3,7 +3,11 @@ import { TextInput } from 'react-native';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 import {
   debtProgress,
+  addMonths,
   debtStart,
+  debtTerms,
+  dueAmount,
+  nextDue,
   saveDebt,
   withoutWallet,
 } from '../src/utils/debts';
@@ -48,7 +52,7 @@ const debt = (
   opening,
   due,
   kind: opening < 0 ? 'debt' : 'lent',
-  type: opening < 0 ? 'Mình nợ' : 'Họ nợ mình',
+  type: opening < 0 ? 'Khoản vay' : 'Khoản cho vay',
   color: '#1F7A4D',
   note: '',
 });
@@ -137,8 +141,8 @@ test('sổ nợ: tổng, quá hạn đứng đầu, gần hạn đứng trước
 
 test('sổ nợ trống có lời mời ghi', () => {
   show(book(initial, 'debt'));
-  expect(words()).toContain('Bạn không nợ ai');
-  expect(words()).not.toContain('Còn nợ');
+  expect(words()).toContain('Chưa có khoản vay');
+  expect(words()).not.toContain('Còn phải trả');
 });
 
 test('chi tiết: còn nợ, tiến độ và lịch sử ở cả hai chiều', () => {
@@ -156,12 +160,12 @@ test('chi tiết: còn nợ, tiến độ và lịch sử ở cả hai chiều',
     />
   );
   show(detail('nam'));
-  expect(words()).toMatch(/Họ còn nợ\|300\.000/);
+  expect(words()).toMatch(/Còn phải thu\|300\.000/);
   expect(words()).toMatch(/Đã trả 200\.000 \/ 500\.000/);
   expect(words()).toContain('Trả một phần');
   act(() => view.unmount());
   show(detail('lan'));
-  expect(words()).toMatch(/Mình còn nợ\|800\.000/);
+  expect(words()).toMatch(/Còn phải trả\|800\.000/);
 });
 
 test('vay thêm làm tăng tổng, trả thì tăng phần đã trả ở cả hai chiều', () => {
@@ -187,7 +191,7 @@ test('thêm khoản nợ, rồi sửa lại', async () => {
     <DebtFormScreen
       title="Thêm khoản nợ"
       data={initial}
-      start={newDebt('lent')}
+      start={newDebt('debt')}
       back={nothing}
       done={done}
     />,
@@ -196,7 +200,6 @@ test('thêm khoản nợ, rồi sửa lại', async () => {
   expect(done).not.toHaveBeenCalled();
   type('Số tiền', '500.000');
   type('Tên', 'Anh Nam');
-  await press('Mình nợ');
   await press('Lưu');
   const draft = { ...done.mock.calls[0][0], due: '2026-12-25' };
   const saved = validate(saveDebt(initial, draft));
@@ -254,4 +257,48 @@ test('cho vay và đi vay đi qua tài khoản, thu trả xong thì số dư nh�
 test('ngày ghi nợ lấy từ mã, mã lạ thì để trống', () => {
   expect(debtStart(debt(uid(), 'A', 1))).toBe(day());
   expect(debtStart(debt('nam', 'A', 1))).toBeUndefined();
+});
+
+test('cộng tháng giữ đúng ngày cuối tháng', () => {
+  expect([1, 2, 12].map(n => addMonths('2027-01-31', n))).toEqual([
+    '2027-02-28',
+    '2027-03-31',
+    '2028-01-31',
+  ]);
+});
+
+test('vay trả góp: chia kỳ, tính lãi, trả xong một kỳ thì sang kỳ sau', () => {
+  const start: Data = {
+    ...initial,
+    wallets: [{ ...initial.wallets[0], opening: 1_000_000 }],
+  };
+  const draft = {
+    ...newDebt('debt', 'cash'),
+    name: 'MoMo',
+    amount: '5000000',
+    due: '2027-01-15',
+    months: 6,
+    monthly: '950000',
+  };
+  const made = validate(saveDebt(start, draft));
+  const w = made.wallets[1];
+  expect(w).toMatchObject({ months: 6, interest: 700_000, opening: -700_000 });
+  expect(balance(made, w)).toBe(-5_700_000);
+  expect(balance(made, made.wallets[0])).toBe(6_000_000);
+  expect(debtTerms(made, w).map(x => [x.date, x.amount])).toEqual(
+    [1, 2, 3, 4, 5, 6].map(n => ['2027-0' + n + '-15', 950_000]),
+  );
+  expect(debtDraft(made, w)).toEqual(draft);
+  const paid = transferBetweenWallets(made, 'cash', w.id, 1_000_000, '');
+  expect(nextDue(paid, w)).toBe('2027-02-15');
+  expect(dueAmount(paid, w, '2027-01-20')).toBe(900_000);
+  expect(dueAmount(paid, w, '2027-03-20')).toBe(1_850_000);
+  const once = validate(saveDebt(made, { ...draft, months: 1 }, w));
+  expect(once.wallets[1]).toMatchObject({ months: undefined, opening: 0 });
+  const uneven = validate(
+    saveDebt(start, { ...draft, amount: '1000000', months: 3, monthly: '' }),
+  );
+  expect(debtTerms(uneven, uneven.wallets[1]).map(x => x.amount)).toEqual([
+    333_334, 333_334, 333_332,
+  ]);
 });

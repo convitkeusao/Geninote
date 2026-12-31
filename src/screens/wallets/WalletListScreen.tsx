@@ -62,7 +62,7 @@ export function WalletListScreen({
               onPress={() => edit(w)}
               style={s.row}
             >
-              <RoundIcon icon={look.icon} />
+              <RoundIcon {...look} />
               <View style={s.words}>
                 <Text variant="bodyLarge" numberOfLines={1}>
                   {w.name}

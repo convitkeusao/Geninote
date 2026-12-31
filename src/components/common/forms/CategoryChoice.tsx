@@ -40,6 +40,7 @@ export function CategoryChoice({
           key={key}
           label={labels[key]}
           icon={categoryLook(key).icon}
+          tone={categoryLook(key)}
           on={key === value}
           off={taken?.has(key)}
           columns={spending ? 4 : 5}

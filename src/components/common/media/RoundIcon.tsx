@@ -7,7 +7,8 @@ import { Text } from '../text/Text';
 export const initial = (name = '') =>
   name.trim().split(/\s+/).pop()!.charAt(0).toUpperCase();
 
-export type Mark = Pick<Look, 'icon'> | { letter: string };
+export type Mark = (Pick<Look, 'icon'> | { letter: string }) &
+  Partial<Pick<Look, 'fill' | 'ink'>>;
 
 export function RoundIcon({
   size = 40,
@@ -15,7 +16,7 @@ export function RoundIcon({
   ...mark
 }: Mark & { size?: number; glyph?: number }) {
   const { colors } = useAppTheme();
-  const color = colors.onSplash;
+  const color = mark.ink ?? colors.onSplash;
   return (
     <View
       style={[
@@ -24,7 +25,7 @@ export function RoundIcon({
           width: size,
           height: size,
           borderRadius: size / 2,
-          backgroundColor: colors.iconGround,
+          backgroundColor: mark.fill ?? colors.iconGround,
         },
       ]}
     >

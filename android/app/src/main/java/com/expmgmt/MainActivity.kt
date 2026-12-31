@@ -1,5 +1,6 @@
 package com.expmgmt
 
+import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
@@ -12,8 +13,14 @@ class MainActivity : ReactActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     opened = SystemClock.elapsedRealtime()
     super.onCreate(savedInstanceState)
+    if (savedInstanceState == null) Notices.remember(intent)
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
         splashScreen.setOnExitAnimationListener { it.remove() }
+  }
+
+  override fun onNewIntent(intent: Intent) {
+    Notices.remember(intent)
+    super.onNewIntent(intent)
   }
 
   override fun getMainComponentName(): String = "ExpMgmt"

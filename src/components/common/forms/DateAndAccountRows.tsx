@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { type Data, balance, day, money, pretty } from '../../../utils';
 import { SelectField } from './SelectField';
+import { Calendar, Wallet } from '../icons/icons';
 import { walletMark } from '../media/iconStyles';
 import { choose, pick } from '../overlays/OverlayHost';
 
@@ -13,6 +14,7 @@ export const DateRow = ({
 }) => (
   <SelectField
     label="Ngày"
+    icon={Calendar}
     value={value === day() ? 'Hôm nay' : pretty(value)}
     onPress={() => pick(value, set)}
   />
@@ -42,14 +44,14 @@ export function AccountRow({
       look: walletMark(w),
       detail: money(balance(data, w)),
     }));
-  const choices = none ? [...items, { value: '', title: none }] : items;
+  const choices = none
+    ? [...items, { value: '', title: none, button: true }]
+    : items;
   return (
     <SelectField
       label={label}
-      value={
-        data.wallets.find(w => w.id === value)?.name ??
-        (none ? 'Không tính' : 'Tiền mặt')
-      }
+      icon={Wallet}
+      value={data.wallets.find(w => w.id === value)?.name ?? none ?? 'Tiền mặt'}
       onPress={
         choices.length > 1
           ? () => choose({ title, value, items: choices, set })

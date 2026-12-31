@@ -65,13 +65,7 @@ export function closeOverlay() {
   return true;
 }
 
-export default function OverlayHost({
-  page,
-  above = 0,
-}: {
-  page?: string;
-  above?: number;
-}) {
+export default function OverlayHost({ page }: { page?: string }) {
   const [current, setCurrent] = useState<Request>();
   const [message, setMessage] = useState<Toast>();
   open = !!current;
@@ -88,7 +82,7 @@ export default function OverlayHost({
     if (!message) return;
     const timer = setTimeout(
       () => setMessage(undefined),
-      message.message ? 8000 : 4000,
+      message.message ? 4000 : message.tone === 'error' ? 2500 : 1500,
     );
     return () => clearTimeout(timer);
   }, [message]);
@@ -136,7 +130,6 @@ export default function OverlayHost({
         <ToastView
           key={message.title + message.message}
           {...message}
-          above={above}
           close={() => setMessage(undefined)}
         />
       )}

@@ -10,6 +10,7 @@ import { ReceiptImage } from '../components/transactions/ReceiptImage';
 import { GoalListScreen } from '../screens/goals/GoalListScreen';
 import SettingsScreen from '../screens/profile/SettingsScreen';
 import { ReportsScreen } from '../screens/reports/ReportsScreen';
+import { StatementScreen } from '../screens/statement/StatementScreen';
 import TransferScreen from '../screens/wallets/TransferScreen';
 import { WalletListScreen } from '../screens/wallets/WalletListScreen';
 import type { AppModel } from '../hooks/useAppModel';
@@ -43,19 +44,19 @@ export function PageSwitch({ app, pin }: { app: AppModel; pin: PinSwitch }) {
           wallet={app.walletName(entry)}
           back={back}
           edit={() => setEdit({ type: 'entry', item: entry })}
-          openImage={() => go('Ảnh đính kèm')}
+          openImage={app.openImage}
           remove={() => app.removeEntry(entry)}
         />
       ) : (
         gone
       );
     case 'Ảnh đính kèm':
-      return entry?.attachment ? (
+      return app.imageUri ? (
         <>
           <Header title="Ảnh đính kèm" back={back} />
           <PageScroll>
             <ReceiptImage
-              uri={entry.attachment}
+              uri={app.imageUri}
               style={s.receipt}
               resizeMode="contain"
             />
@@ -73,6 +74,17 @@ export function PageSwitch({ app, pin }: { app: AppModel; pin: PinSwitch }) {
           today={today}
           menu={() => app.setMenu(true)}
           history={app.openHistory}
+          statement={() => go('Sao kê')}
+        />
+      );
+    case 'Sao kê':
+      return (
+        <StatementScreen
+          data={d}
+          owner={d.profileName || drive.name || undefined}
+          start={app.report.date}
+          today={today}
+          back={back}
         />
       );
     case 'Ngân sách':
@@ -159,6 +171,7 @@ export function PageSwitch({ app, pin }: { app: AppModel; pin: PinSwitch }) {
             d.themeMode === 'system' ? 'Theo thiết bị' : d.dark ? 'Tối' : 'Sáng'
           }
           chooseTheme={app.chooseTheme}
+          notices={app.notices}
           pin={pin.toggle && { on: pin.enabled, toggle: pin.toggle }}
           back={back}
         />

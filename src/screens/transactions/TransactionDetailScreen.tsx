@@ -1,5 +1,4 @@
 import React from 'react';
-import { StyleSheet } from 'react-native';
 import {
   categoryLook,
   DetailPage,
@@ -7,11 +6,10 @@ import {
   type Info,
   InfoList,
   type Mark,
-  PressableBase,
 } from '../../components/common';
-import { SyncAlt } from '../../components/common/icons/icons';
+import { SwapHoriz } from '../../components/common/icons/icons';
 import { type Entry, fullDate, labels, money, plus, signed } from '../../utils';
-import { ReceiptImage } from '../../components/transactions/ReceiptImage';
+import { AttachedPhoto } from '../../components/transactions/AttachedPhoto';
 
 function Page({
   back,
@@ -21,7 +19,8 @@ function Page({
   title,
   amount,
   rows,
-  children,
+  attachment,
+  openImage,
 }: {
   back: () => void;
   edit?: () => void;
@@ -30,13 +29,15 @@ function Page({
   title: string;
   amount: string;
   rows: Info[];
-  children?: React.ReactNode;
+  attachment?: string;
+  openImage?: (uri: string) => void;
 }) {
+  const pdf = attachment?.endsWith('.pdf');
   return (
     <DetailPage back={back} edit={edit} remove={remove}>
       <DetailHero look={look} title={title} amount={amount} />
-      <InfoList rows={rows} />
-      {children}
+      <InfoList rows={[...rows, ['Đính kèm', pdf && 'Tệp PDF']]} />
+      {openImage && <AttachedPhoto uri={attachment} open={openImage} />}
     </DetailPage>
   );
 }
@@ -54,11 +55,10 @@ export function TransactionDetailScreen({
   back: () => void;
   edit: () => void;
   remove: () => void;
-  openImage: () => void;
+  openImage: (uri: string) => void;
 }) {
   const incoming = plus(e);
   const note = e.note.trim();
-  const pdf = e.attachment?.endsWith('.pdf');
   return (
     <Page
       back={back}
@@ -71,19 +71,10 @@ export function TransactionDetailScreen({
         ['Danh mục', note && labels[e.category]],
         ['Tài khoản', wallet],
         ['Ngày', fullDate(e.date)],
-        ['Đính kèm', pdf && 'Tệp PDF'],
       ]}
-    >
-      {!!e.attachment && !pdf && (
-        <PressableBase
-          onPress={openImage}
-          accessibilityLabel="Xem ảnh đính kèm"
-          style={s.photo}
-        >
-          <ReceiptImage uri={e.attachment} style={s.image} resizeMode="cover" />
-        </PressableBase>
-      )}
-    </Page>
+      attachment={e.attachment}
+      openImage={openImage}
+    />
   );
 }
 
@@ -110,19 +101,15 @@ export function TransferDetail({
     <Page
       back={back}
       remove={remove}
-      look={{ icon: SyncAlt }}
-      title={note || name}
+      look={{ icon: SwapHoriz }}
+      title={name}
       amount={money(amount)}
       rows={[
         ['Từ', from],
         ['Đến', to],
         ['Ngày', fullDate(date)],
+        ['Ghi chú', note],
       ]}
     />
   );
 }
-
-const s = StyleSheet.create({
-  photo: { marginTop: 8, marginHorizontal: 16, borderRadius: 24 },
-  image: { width: '100%', height: 220, borderRadius: 24 },
-});

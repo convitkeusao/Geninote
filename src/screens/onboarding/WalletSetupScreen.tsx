@@ -138,7 +138,7 @@ export function WalletSetupScreen({
             Thiết lập tài khoản
           </Text>
           <Text style={[s.why, { color: colors.onSplashMuted }]}>
-            Nhập số tiền bạn đang có
+            Nhập số dư hiện tại
           </Text>
         </View>
         <View style={s.wallets}>

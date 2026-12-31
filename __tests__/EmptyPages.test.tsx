@@ -71,7 +71,9 @@ const history = (empty: boolean) => (
 
 test('chưa có giao dịch: giữ nguyên đầu trang, bên dưới là một dòng chữ', () => {
   show(history(true));
-  expect(words()).toBe('Giao dịch|Tháng 12|Tất cả|Thu|Chi|Chưa có giao dịch');
+  expect(words()).toBe(
+    'Giao dịch|Tháng 12|Tất cả|Thu|Chi|Vay nợ|Chưa có giao dịch',
+  );
   expect(labelled('Tìm giao dịch').length).toBeGreaterThan(0);
   act(() => labelled('Mở menu')[0].props.onPress());
   expect(menu).toHaveBeenCalledTimes(1);
@@ -79,7 +81,9 @@ test('chưa có giao dịch: giữ nguyên đầu trang, bên dưới là một 
 
 test('có giao dịch thì có tìm kiếm, tháng và loại', () => {
   show(history(false));
-  expect(words()).toBe('Giao dịch|Tháng 12|Tất cả|Thu|Chi|các giao dịch');
+  expect(words()).toBe(
+    'Giao dịch|Tháng 12|Tất cả|Thu|Chi|Vay nợ|các giao dịch',
+  );
   act(() => labelled('Tìm giao dịch')[0].props.onPress());
   expect(searching).toHaveBeenCalledWith(true);
 });

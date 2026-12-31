@@ -80,7 +80,7 @@ export function TabLayout({
           open={app.addMenu}
           setOpen={app.setAddMenu}
           add={app.add}
-          debt={() => setEdit({ type: 'wallet', kind: app.debtSide })}
+          debt={kind => setEdit({ type: 'wallet', kind })}
         />
       )}
     </View>

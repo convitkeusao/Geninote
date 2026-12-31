@@ -9,6 +9,7 @@ export * from './forms/Form';
 export * from './forms/FormScroll';
 export * from './forms/KeyboardSpacer';
 export * from './forms/AmountInput';
+export * from './forms/QuickAmounts';
 export * from './forms/SelectField';
 export * from './forms/TextInputRow';
 export * from './forms/ToggleRow';

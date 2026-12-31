@@ -1,21 +1,26 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { categoryLook, ItemList, Text } from '../common';
-import {
-  type Entry,
-  dayHeading,
-  labels,
-  money,
-  plus,
-  signed,
-} from '../../utils';
+import { dayHeading, labels, money, plus, signed } from '../../utils';
+import type { HistoryEntry } from '../../utils/financeData';
 import { useAppTheme } from '../../theme';
+import { tones } from '../../theme/colors';
+import { Book } from '../common/icons/icons';
+
+const debtLook = { icon: Book, ...tones.lavender };
+function describe(e: HistoryEntry) {
+  const note = e.note.trim();
+  const kind = e.title ? 'Sổ nợ' : labels[e.category];
+  const title = e.title ?? (note || kind);
+  const detail = e.title ? note || kind : note && kind;
+  return { title, detail };
+}
 
 type GroupProps = {
   date: string;
   today: string;
-  entries: Entry[];
-  open: (entry: Entry) => void;
+  entries: HistoryEntry[];
+  open: (entry: HistoryEntry) => void;
 };
 function Group({ date, today, entries, open }: GroupProps) {
   const { colors } = useAppTheme();
@@ -43,12 +48,10 @@ function Group({ date, today, entries, open }: GroupProps) {
       <ItemList
         items={entries.map(e => {
           const incoming = plus(e);
-          const note = e.note.trim();
           return {
             id: e.id,
-            look: categoryLook(e.category),
-            title: note || labels[e.category],
-            detail: note && labels[e.category],
+            look: e.title ? debtLook : categoryLook(e.category),
+            ...describe(e),
             amount: signed(e.amount, incoming),
             onPress: () => open(e),
           };

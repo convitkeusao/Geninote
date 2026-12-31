@@ -12,8 +12,8 @@ import {
   budgetDay,
   createEntryDraft,
   deriveFinanceData,
+  startedWallet,
 } from '../utils/financeData';
-import { debtPeople, dueDebts } from '../utils/debts';
 import { thisMonth, type ReportView } from '../utils/reportData';
 import { hasUnsavedChanges } from './useUnsavedChanges';
 import { useKeyboard } from './useKeyboard';
@@ -21,6 +21,7 @@ import { deleteActions } from './deleteActions';
 import { useBackup } from './useBackup';
 import { useGoogleName } from './useGoogleName';
 import { useTransactionList } from './useTransactionList';
+import { useNotices } from './useNotices';
 import { useNavigation } from './useNavigation';
 import { usePaging } from './usePaging';
 
@@ -48,12 +49,12 @@ export function useAppModel({
   const month = today.slice(0, 7);
   const derived = useMemo(() => {
     const result = deriveFinanceData(data, month);
-    const days = [...new Set(result.entries.map(e => e.date))];
+    const days = [...new Set(result.history.map(e => e.date))];
     const months = [...new Set([month, ...days.map(x => x.slice(0, 7))])];
     return { ...result, months: months.sort().reverse() };
   }, [data, month]);
   const inHistory = screen === 'Lịch sử' || (!screen && tab === 1);
-  const history = useTransactionList(derived.entries, inHistory);
+  const history = useTransactionList(derived.history, inHistory);
   const [budgetDate, setBudgetDate] = useState(day());
   const [report, setReport] = useState<ReportView>(() => thisMonth(day()));
 
@@ -103,6 +104,15 @@ export function useAppModel({
     () => setIntro(1),
   );
   const { drive, found, setFound } = backup;
+  const notices = useNotices(
+    data,
+    today,
+    locked,
+    value => void save(value, false),
+    id => {
+      if (data.wallets.some(w => w.id === id)) nav.openWallet(id);
+    },
+  );
   useGoogleName(drive.name, data, value => void save(value, false));
 
   const askToLeave = (on: () => void) =>
@@ -155,7 +165,6 @@ export function useAppModel({
     today,
     month,
     derived,
-    dueDebts: dueDebts(debtPeople(d), today),
     history,
     paging,
     report,
@@ -168,6 +177,7 @@ export function useAppModel({
     save,
     closeWith,
     backup,
+    notices,
     back,
     walletName: (e: Entry) => derived.walletNames.get(e.wallet) || '',
     add,
@@ -182,6 +192,11 @@ export function useAppModel({
     openHistory: (list: Entry[], title: string) => {
       history.reset(undefined, list, title);
       go('Lịch sử');
+    },
+    openRecord: (e: Entry) => {
+      const started = startedWallet(e);
+      if (started) nav.openWallet(started);
+      else nav.openEntryOrMove(e);
     },
     openBudgets: () => {
       setBudgetDate(budgetDay(d, today));

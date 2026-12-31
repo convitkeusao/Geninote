@@ -1,6 +1,6 @@
 import React from 'react';
 import { EmptyState } from '../components/common';
-import type { Entry } from '../utils';
+import type { HistoryEntry } from '../utils/financeData';
 import TransactionListScreen from '../screens/transactions/TransactionListScreen';
 import { TransactionDayGroup } from '../components/transactions/TransactionDayGroup';
 import type { AppModel } from '../hooks/useAppModel';
@@ -19,7 +19,7 @@ export function TransactionListPage({ app }: { app: AppModel }) {
       setFilter={history.setFilters}
       months={derived.months}
       today={app.today}
-      empty={!derived.entries.length}
+      empty={!derived.history.length}
       part={history.part}
       showAll={history.showAll}
     >
@@ -38,7 +38,7 @@ function HistoryRows({ app }: { app: AppModel }) {
   let end = Math.min(paging.shown, list.length);
   while (end < list.length && list[end].date === list[end - 1].date) end++;
   if (end < list.length) paging.hasMore.current = true;
-  const groups = new Map<string, Entry[]>();
+  const groups = new Map<string, HistoryEntry[]>();
   for (const e of list.slice(0, end)) {
     if (!groups.has(e.date)) groups.set(e.date, []);
     groups.get(e.date)!.push(e);
@@ -49,7 +49,7 @@ function HistoryRows({ app }: { app: AppModel }) {
       date={date}
       today={app.today}
       entries={items}
-      open={app.openEntry}
+      open={app.openRecord}
     />
   ));
 }

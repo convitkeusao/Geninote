@@ -59,7 +59,7 @@ test('đã liên kết: tên, email, lần sao lưu và ba nút đúng việc', 
   expect(words()).toContain('A|Minh Anh|minhanh@example.com');
   expect(words()).toContain('Lần gần nhất: Hôm nay, 09:30');
   expect(words()).not.toContain('Tiếp tục với Google');
-  press('Hủy liên kết');
+  press('Đăng xuất');
   expect(google.disconnect).toHaveBeenCalledTimes(1);
   press('Các bản sao lưu');
   expect(google.backups).toHaveBeenCalledTimes(1);
@@ -69,7 +69,7 @@ test('đã liên kết: tên, email, lần sao lưu và ba nút đúng việc', 
 
 test('chưa liên kết: chỉ có nút Google, không có thẻ sao lưu', () => {
   show({ ...google, account: null });
-  expect(words()).toContain('Chưa liên kết');
+  expect(words()).toContain('Chưa đăng nhập');
   expect(words()).not.toContain('Sao lưu');
   press('Tiếp tục với Google');
   expect(google.connect).toHaveBeenCalledTimes(1);

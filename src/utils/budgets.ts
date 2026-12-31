@@ -1,21 +1,6 @@
 import { type Budget, type Data } from './types';
-import { day, money, percentOf } from './format';
+import { day } from './format';
 import { uid, spent, upsert } from './balances';
-
-export const nearBudgets = (data: Data, alerts: Budget[]) =>
-  alerts
-    .map(budget => {
-      const used = spent(data, budget);
-      const ratio = used / budget.limit;
-      const text =
-        ratio > 1
-          ? 'Vượt ' + money(used - budget.limit)
-          : ratio === 1
-          ? 'Đã dùng hết'
-          : 'Đã dùng ' + percentOf(used, budget.limit) + '%';
-      return { budget, ratio, text };
-    })
-    .sort((a, b) => b.ratio - a.ratio);
 
 export function deriveBudgetSummary(
   data: Data,

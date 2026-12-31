@@ -46,9 +46,10 @@ npm run lint
 Dựng tệp cài đặt trên Windows:
 
 ```
-cd android
-.\gradlew.bat assembleRelease
+powershell -ExecutionPolicy Bypass -File android\build-release.ps1
 ```
+
+Lần đầu, lệnh này tạo khóa ký riêng ở `%USERPROFILE%\geninote-keys` và hỏi mật khẩu. Hãy sao lưu tệp khóa và mật khẩu: mất một trong hai thì không cập nhật đè lên bản đã cài được. Chạy thẳng `gradlew assembleRelease` chỉ ra tệp chưa ký, không cài được.
 
 Tệp APK nằm ở `android/app/build/outputs/apk/release/`.
 
@@ -75,4 +76,4 @@ Tệp APK nằm ở `android/app/build/outputs/apk/release/`.
 
 - Mọi chức năng dùng được khi không có mạng, trừ sao lưu và khôi phục.
 - Muốn sao lưu ở bản tự biên dịch, cần khai báo tên gói `com.genote` và mã SHA-1 của khóa ký trong một dự án Google Cloud đã bật Google Drive API.
-- Bản cài đặt đang ký bằng khóa thử nghiệm, chỉ dùng để học tập.
+- Khóa thử nghiệm `debug.keystore` là công khai, chỉ dùng cho `npm run android`. Đừng dùng nó cho bản cài lên máy để giữ dữ liệu thật.

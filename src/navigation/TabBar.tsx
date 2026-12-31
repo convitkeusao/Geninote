@@ -76,7 +76,7 @@ export default function TabBar({
     );
   const tabs = routes.map(({ title, Icon }, i) => {
     const on = i === active;
-    const color = on ? colors.primary : colors.onSplashMuted;
+    const color = on ? colors.onSplash : colors.onSplashMuted;
     return (
       <PressableBase
         key={title}
@@ -86,7 +86,13 @@ export default function TabBar({
         accessibilityState={{ selected: on }}
         style={size === 'compact' ? s.tab : s.railTab}
       >
-        <Icon size={24} color={color} filled={on} />
+        {/* Android bỏ khung không có nền, rồi tạo lại mà mất bo góc. */}
+        <View
+          collapsable={false}
+          style={[s.pill, on && { backgroundColor: colors.selection }]}
+        >
+          <Icon size={24} color={on ? colors.onSelection : color} filled={on} />
+        </View>
         <Text
           variant="labelMedium"
           maxFontSizeMultiplier={1.2}
@@ -113,6 +119,7 @@ export default function TabBar({
 const s = StyleSheet.create({
   bar: { flexDirection: 'row' },
   tab: { ...center, flex: 1, height: componentSize.tabBar, gap: 4 },
+  pill: { ...center, width: 64, height: 32, borderRadius: 16 },
   rail: { width: componentSize.rail, paddingTop: 8 },
   menu: {
     alignSelf: 'center',

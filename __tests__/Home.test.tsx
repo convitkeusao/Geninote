@@ -10,8 +10,7 @@ import HomeScreen from '../src/screens/home/HomeScreen';
 import { darkTheme, lightTheme, ThemeProvider } from '../src/theme';
 import { ProgressBar } from '../src/components/common';
 import { MonthSummary } from '../src/components/home/MonthSummary';
-import { homeReminders } from '../src/utils/reminders';
-import { type Data, Entry, initial, money } from '../src/utils';
+import { Entry, money } from '../src/utils';
 
 jest.mock(
   '../src/components/common/icons/icons',
@@ -47,20 +46,6 @@ describe.each([
               menu={action}
               profile={action}
               steps={[]}
-              remind={action}
-              reminders={
-                populated
-                  ? [
-                      {
-                        id: 'd',
-                        kind: 'debt',
-                        title: 'Trả Anh Nam 500.000 đ',
-                        detail: 'Đến hạn hôm nay',
-                        late: false,
-                      },
-                    ]
-                  : []
-              }
               available={populated ? 123456789012 : 0}
               entries={populated ? [sample] : []}
               today="2026-12-17"
@@ -85,11 +70,10 @@ describe.each([
       for (const label of ['Tổng quan', 'Tài khoản', 'Đã chi', 'Đã thu'])
         expect(output).toContain(label);
       expect(output.includes('Bắt đầu')).toBe(!populated);
-      expect(output.includes('Lời nhắc')).toBe(populated);
-      expect(output.includes('Đến hạn hôm nay')).toBe(populated);
+      expect(output.includes('Lời nhắc')).toBe(false);
       expect(output).not.toContain('Sổ nợ');
-      expect(output).not.toMatch(/Thứ |12\/2026/);
-      expect(output.includes('500.000 đ')).toBe(populated);
+      expect(output).toContain('Tháng 12, 2026');
+      expect(output).toContain('Âm lịch 9/11');
       expect(output.includes('35.000 đ')).toBe(populated);
       expect(output).not.toContain('thiết lập');
       expect(output).toContain(populated ? '"123.456.789.012 "' : '"0 "');
@@ -98,62 +82,6 @@ describe.each([
       await act(async () => tree.unmount());
     },
   );
-});
-
-test('lời nhắc: đủ mọi việc, nợ trước ngân sách', () => {
-  const today = '2026-12-17';
-  const budget = (id: string, category: string, limit: number) => ({
-    id,
-    category,
-    limit,
-    month: '2026-12',
-  });
-  const spend = (id: string, category: string, amount: number): Entry => ({
-    ...sample,
-    id,
-    category,
-    amount,
-  });
-  const food = budget('n1', 'food', 50000);
-  const shopping = budget('n2', 'shopping', 100000);
-  const data: Data = {
-    ...initial,
-    budgets: [food, shopping],
-    entries: [spend('1', 'food', 43000), spend('2', 'shopping', 130000)],
-  };
-  const lines = (debts: Parameters<typeof homeReminders>[1]) =>
-    homeReminders(data, debts, data.budgets, today).map(x => [
-      x.id,
-      x.title,
-      x.detail,
-      x.late,
-    ]);
-  const over = ['n2', 'Ngân sách Mua sắm', 'Vượt 30.000 đ', true];
-  expect(homeReminders(data, [], [], today)).toEqual([]);
-  const near = ['n1', 'Ngân sách Ăn uống', 'Đã dùng 86%', false];
-  expect(lines([])).toEqual([over, near]);
-  const hoa = {
-    id: 'b',
-    name: 'Hoa',
-    kind: 'debt' as const,
-    amount: 1500000,
-    due: '2026-12-15',
-  };
-  const mai = {
-    id: 'l',
-    name: 'Mai',
-    kind: 'lent' as const,
-    amount: 200000,
-    due: '2026-12-18',
-  };
-  const first = ['b', 'Bạn nợ Hoa 1.500.000 đ', 'Quá hạn 2 ngày', true];
-  expect(lines([hoa])).toEqual([first, over, near]);
-  expect(lines([hoa, mai])).toEqual([
-    first,
-    ['l', 'Mai nợ bạn 200.000 đ', 'Còn 1 ngày', false],
-    over,
-    near,
-  ]);
 });
 
 const shownPart = (bar: ReactTestInstance) =>

@@ -26,7 +26,7 @@ export function ProgressBar({
             {
               minWidth: 8,
               width: `${part * 100}%`,
-              backgroundColor: late ? colors.error : color ?? colors.onSplash,
+              backgroundColor: late ? colors.error : color ?? colors.primary,
             },
           ]}
         />

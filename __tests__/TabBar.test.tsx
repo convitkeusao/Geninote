@@ -1,4 +1,5 @@
 import React from 'react';
+import { StyleSheet, View } from 'react-native';
 import { act, create, ReactTestRenderer } from 'react-test-renderer';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AddMenu } from '../src/navigation/AddMenu';
@@ -51,14 +52,16 @@ test('mỗi mục trong menu ghi mở đúng chỗ', async () => {
   expect(items.map(x => x.findByType(Text).props.children)).toEqual([
     'Ghi khoản chi',
     'Ghi khoản thu',
-    'Ghi khoản nợ',
+    'Ghi đi vay',
+    'Ghi cho vay',
   ]);
   tap('Ghi khoản chi');
   tap('Ghi khoản thu');
-  tap('Ghi khoản nợ');
+  tap('Ghi đi vay');
+  tap('Ghi cho vay');
   expect(add.mock.calls).toEqual([['expense'], ['income']]);
-  expect(debt).toHaveBeenCalledTimes(1);
-  expect(setOpen.mock.calls).toEqual(Array(3).fill([false]));
+  expect(debt.mock.calls).toEqual([['debt'], ['lent']]);
+  expect(setOpen.mock.calls).toEqual(Array(4).fill([false]));
   await act(async () => tree.unmount());
 });
 
@@ -68,6 +71,12 @@ test('thanh điều hướng chọn đúng trang', async () => {
     <TabBar active={0} select={select} menu={jest.fn()} go={jest.fn()} />,
   );
   const tabs = tree.root.findAllByType(PressableBase);
+  for (const tab of tabs) {
+    const pill = tab
+      .findAllByType(View)
+      .find(x => StyleSheet.flatten(x.props.style)?.borderRadius === 16)!;
+    expect(pill.props.collapsable).toBe(false);
+  }
   expect(tabs.map(x => x.props.accessibilityState.selected)).toEqual([
     true,
     false,
@@ -110,11 +119,12 @@ test('màn rộng có sẵn mọi trang của menu', async () => {
     'Báo cáo',
     'Ngân sách',
     'Tài khoản',
+    'Sao kê',
     'Sổ nợ',
     'Mục tiêu tiết kiệm',
     'Cài đặt',
   ]);
-  rows[6].props.onPress();
+  rows[7].props.onPress();
   expect(go).toHaveBeenCalledWith('Mục tiêu');
   await act(async () => tree.unmount());
 });

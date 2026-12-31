@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Check, RemoveCircle, X } from '../icons/icons';
+import { Check, ErrorIcon, X } from '../icons/icons';
 import { useAppTheme, center, row } from '../../../theme';
 import { toast } from '../../../theme/colors';
 import { FadeIn } from '../motion/FadeIn';
@@ -13,14 +13,13 @@ export function ToastView({
   title,
   message,
   tone,
-  above,
   close,
-}: Toast & { above: number; close: () => void }) {
+}: Toast & { close: () => void }) {
   const { colors, dark } = useAppTheme();
-  const Glyph = tone === 'success' ? Check : RemoveCircle;
-  const { bottom } = useSafeAreaInsets();
+  const Glyph = tone === 'success' ? Check : ErrorIcon;
+  const { top } = useSafeAreaInsets();
   return (
-    <FadeIn style={[s.snackLayer, { bottom: bottom + above + 16 }]}>
+    <FadeIn style={[s.snackLayer, { top: top + 8 }, !message && s.through]}>
       <View
         accessibilityLiveRegion="polite"
         style={[s.snack, { backgroundColor: colors.inverseSurface }]}
@@ -64,6 +63,7 @@ const s = StyleSheet.create({
     zIndex: 20,
     alignItems: 'center',
   },
+  through: { pointerEvents: 'none' },
   snack: {
     ...row,
     gap: 12,

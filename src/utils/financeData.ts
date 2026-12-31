@@ -1,10 +1,12 @@
 import { type Entry, type Budget, type Data, onlineWallet } from './types';
-import { newestFirst, transactions, balance, spent } from './balances';
+import { newestFirst, transactions, balance } from './balances';
+import { historyEntries, type HistoryEntry } from './debtHistory';
 import { upgradeWallets, validate } from './validators';
 
 export * from './budgets';
 export * from './transactions';
 export * from './transfers';
+export * from './debtHistory';
 
 export type FinanceDerived = {
   currentBudgets: Budget[];
@@ -13,8 +15,8 @@ export type FinanceDerived = {
   lent: number;
   saved: number;
   entries: Entry[];
+  history: HistoryEntry[];
   walletNames: Map<string, string>;
-  alerts: Budget[];
 };
 
 export function deriveFinanceData(
@@ -29,8 +31,8 @@ export function deriveFinanceData(
       lent: 0,
       saved: 0,
       entries: [],
+      history: [],
       walletNames: new Map(),
-      alerts: [],
     };
   }
 
@@ -44,14 +46,12 @@ export function deriveFinanceData(
     else totals.available += left;
   }
   const entries = newestFirst(transactions(data));
+  const history = historyEntries(data);
   const walletNames = new Map(
     data.wallets.map(wallet => [wallet.id, wallet.name]),
   );
-  const alerts = currentBudgets.filter(
-    budget => spent(data, budget) >= budget.limit * 0.8,
-  );
 
-  return { currentBudgets, ...totals, entries, walletNames, alerts };
+  return { currentBudgets, ...totals, entries, history, walletNames };
 }
 
 export function parseRestoredFinanceData(raw: string): Data {

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useAppTheme } from '../../../theme';
 import { UserRound } from '../icons/icons';
 import { RoundIcon, initial } from './RoundIcon';
 
@@ -8,9 +9,14 @@ export const Avatar = ({
 }: {
   name?: string;
   size?: number;
-}) => (
-  <RoundIcon
-    {...(initial(name) ? { letter: name } : { icon: UserRound })}
-    size={size}
-  />
-);
+}) => {
+  const { colors } = useAppTheme();
+  return (
+    <RoundIcon
+      fill={colors.primary}
+      ink={colors.onPrimary}
+      {...(initial(name) ? { letter: name } : { icon: UserRound })}
+      size={size}
+    />
+  );
+};

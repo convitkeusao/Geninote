@@ -8,6 +8,7 @@ import {
   TextInputRow,
   TypeChoice,
 } from '../../components/common';
+import { Calendar, Savings } from '../../components/common/icons/icons';
 import {
   notify,
   pickMonth,
@@ -61,16 +62,12 @@ export function GoalFormScreen({
       ready={Number(target) > 0}
       save={submit}
     >
-      <AmountInput
-        caption
-        label="Số tiền cần để dành"
-        value={target}
-        set={setTarget}
-      />
+      <AmountInput label="Số tiền cần để dành" value={target} set={setTarget} />
       <TypeChoice types={goalTypes} value={type} set={setType} />
       <Fields>
         <TextInputRow
           label="Tên mục tiêu"
+          icon={Savings}
           value={name}
           set={setName}
           placeholder="Ví dụ: Đà Lạt"
@@ -78,6 +75,7 @@ export function GoalFormScreen({
         />
         <SelectField
           label="Hạn"
+          icon={Calendar}
           value={due ? monthOf(due) : ''}
           onPress={() =>
             pickMonth(

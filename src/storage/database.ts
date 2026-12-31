@@ -5,7 +5,7 @@ type Value = string | number | null;
 export type Statement = [sql: string, args: Value[], how?: string];
 const native = () => NativeModules.FinanceDatabase;
 
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 export const schema = [
   `CREATE TABLE settings (
     key TEXT PRIMARY KEY NOT NULL,
@@ -21,6 +21,8 @@ export const schema = [
     due TEXT,
     color TEXT NOT NULL,
     note TEXT NOT NULL,
+    months INTEGER,
+    interest INTEGER,
     position INTEGER NOT NULL
   )`,
   `CREATE TABLE old_goals (
@@ -69,6 +71,8 @@ const columns = {
     'due',
     'color',
     'note',
+    'months',
+    'interest',
     'position',
   ],
   old_goals: ['id', 'name', 'target', 'date', 'position'],
@@ -121,6 +125,7 @@ const settingKeys = [
   'reminderTimes',
   'monthly',
   'dueNotices',
+  'noticeTime',
 ] as const;
 
 type Snapshot = Record<Table, Map<string, Value[]>>;
@@ -225,6 +230,24 @@ function records<T extends object>(rows: Snapshot, table: Table): T[] {
   });
 }
 
+async function addWalletColumns() {
+  const known: Value[][] = await native().query('PRAGMA table_info(wallets)');
+  const names = known.map(row => row[1]);
+  const missing = [
+    ['months', 'INTEGER'],
+    ['interest', 'INTEGER'],
+  ].filter(([name]) => !names.includes(name));
+  if (missing.length)
+    await native().run(
+      missing.map(
+        ([name, type]): Statement => [
+          `ALTER TABLE wallets ADD COLUMN ${name} ${type}`,
+          [],
+        ],
+      ),
+    );
+}
+
 export async function readDatabase(): Promise<unknown | undefined> {
   const [[found]] = await native().query('PRAGMA user_version');
   const version = Number(found);
@@ -233,6 +256,7 @@ export async function readDatabase(): Promise<unknown | undefined> {
   const mark: Statement = [`PRAGMA user_version = ${SCHEMA_VERSION}`, []];
   if (!version)
     await native().run([...schema.map((sql): Statement => [sql, []]), mark]);
+  else if (version < 3) await addWalletColumns();
   const rows = {} as Snapshot;
   for (const table of tables) {
     const names = columns[table];
@@ -249,6 +273,7 @@ export async function readDatabase(): Promise<unknown | undefined> {
       ['DROP INDEX IF EXISTS entries_by_date', []],
       mark,
     ]);
+  else if (version === 2) await native().run([mark]);
   if (!rows.settings.size) return undefined;
   stored = rows;
   return {

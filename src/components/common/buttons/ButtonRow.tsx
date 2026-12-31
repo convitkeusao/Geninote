@@ -1,5 +1,6 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
+import { blockGap } from '../../../theme';
 import { Button } from './Button';
 
 export function ButtonRow({
@@ -9,11 +10,11 @@ export function ButtonRow({
 }) {
   return (
     <View style={s.row}>
-      {items.map(x => (
+      {items.map((x, i) => (
         <Button
           key={x.title}
           big
-          kind="outline"
+          kind={i ? 'outline' : 'strong'}
           title={x.title}
           onPress={x.onPress}
           style={s.button}
@@ -26,9 +27,9 @@ export function ButtonRow({
 const s = StyleSheet.create({
   row: {
     flexDirection: 'row',
-    gap: 8,
+    gap: blockGap,
     paddingHorizontal: 16,
-    paddingVertical: 8,
+    paddingVertical: blockGap / 2,
   },
   button: { flex: 1, minHeight: 52, borderRadius: 26 },
 });

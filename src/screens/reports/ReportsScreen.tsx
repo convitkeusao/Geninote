@@ -14,7 +14,7 @@ import {
   PageScroll,
   RingChart,
 } from '../../components/common';
-import { ChevronDown } from '../../components/common/icons/icons';
+import { ChevronDown, Document } from '../../components/common/icons/icons';
 import { pickMonth } from '../../components/common/overlays/OverlayHost';
 import { Entry, labels, money, monthName } from '../../utils';
 import {
@@ -31,6 +31,7 @@ export function ReportsScreen({
   today,
   menu,
   history,
+  statement,
 }: {
   entries: Entry[];
   view: ReportView;
@@ -38,6 +39,7 @@ export function ReportsScreen({
   today: string;
   menu: () => void;
   history: (list: Entry[], title: string) => void;
+  statement?: () => void;
 }) {
   const { date, kind } = view;
   const { total, slices } = useMemo(
@@ -53,7 +55,15 @@ export function ReportsScreen({
   const change = total - past.total;
   return (
     <>
-      <Header title="Báo cáo" menu={menu} />
+      <Header
+        title="Báo cáo"
+        menu={menu}
+        actions={
+          statement && [
+            { icon: Document, label: 'Xem sao kê', onPress: statement },
+          ]
+        }
+      />
       <Chips>
         <Chip
           label={monthName(date, today)}
@@ -79,7 +89,7 @@ export function ReportsScreen({
           />
         ) : (
           <>
-            <Card strong>
+            <Card>
               <View style={s.ring}>
                 <RingChart
                   key={date + kind}

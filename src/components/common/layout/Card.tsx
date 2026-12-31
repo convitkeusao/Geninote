@@ -1,6 +1,11 @@
 import React from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import { strongTheme, useAppTheme, ThemeProvider } from '../../../theme';
+import {
+  blockGap,
+  strongTheme,
+  useAppTheme,
+  ThemeProvider,
+} from '../../../theme';
 import { PressableBase } from '../buttons/PressableBase';
 
 export function Card({
@@ -24,7 +29,7 @@ export function Card({
     s.card,
     !list && s.body,
     strong && s.strong,
-    { backgroundColor: strong ? colors.onSplash : colors.card },
+    { backgroundColor: strong ? colors.hero : colors.card },
     style,
   ];
   const body = strong ? (
@@ -49,7 +54,7 @@ export function Card({
 const s = StyleSheet.create({
   card: {
     marginHorizontal: 16,
-    marginVertical: 8,
+    marginVertical: blockGap / 2,
     borderRadius: 24,
     overflow: 'hidden',
   },

@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { Amount, Card, ProgressBar, Text } from '../common';
 import { type AppIcon, ArrowDown, ArrowUp } from '../common/icons/icons';
 import { money } from '../../utils';
-import { useAppTheme } from '../../theme';
+import { blockGap, useAppTheme } from '../../theme';
 import { tones } from '../../theme/colors';
 
 export function MonthSummary({
@@ -83,7 +83,7 @@ function Tile({
 }
 
 const s = StyleSheet.create({
-  tiles: { flexDirection: 'row', gap: 8, marginHorizontal: 16 },
+  tiles: { flexDirection: 'row', gap: blockGap, marginHorizontal: 16 },
   tile: { flex: 1, marginHorizontal: 0, paddingVertical: 20 },
   body: { gap: 8 },
   title: { flexDirection: 'row', alignItems: 'center', gap: 8 },

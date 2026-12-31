@@ -14,6 +14,7 @@ export function useNavigation() {
   const [budgetId, setBudgetId] = useState('');
   const [walletId, setWalletId] = useState('');
   const [transferId, setTransferId] = useState('');
+  const [imageUri, setImageUri] = useState('');
   const [transferEnds, setTransferEnds] = useState<TransferEnds>({});
 
   const go = (screen: Screen) => {
@@ -47,10 +48,15 @@ export function useNavigation() {
     walletId,
     transferId,
     transferEnds,
+    imageUri,
     go,
     closePage: () => setStack(pages => pages.slice(0, -1)),
     openEntry,
     openMove,
+    openImage: (uri: string) => {
+      setImageUri(uri);
+      go('Ảnh đính kèm');
+    },
     openEntryOrMove: (e: Entry) =>
       /-(in|out)$/.test(e.id)
         ? openMove(e.id.replace(/-(in|out)$/, ''))

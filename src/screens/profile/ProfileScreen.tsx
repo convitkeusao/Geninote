@@ -11,7 +11,6 @@ import {
   PageScroll,
   Text,
 } from '../../components/common';
-import { X } from '../../components/common/icons/icons';
 import { useAppTheme } from '../../theme';
 
 export default function ProfileScreen(p: {
@@ -35,14 +34,14 @@ export default function ProfileScreen(p: {
   const account = google?.account;
   return (
     <>
-      <Header actions={[{ icon: X, label: 'Đóng', onPress: p.back }]} />
+      <Header title="Hồ sơ" back={p.back} closing />
       <PageScroll>
         <Card>
           <View style={s.person}>
             <Avatar name={p.name || account || ''} size={64} />
             <View style={s.words}>
               <Text variant="headlineSmall" numberOfLines={2} style={ink}>
-                {account ? p.name || 'Tài khoản Google' : 'Chưa liên kết'}
+                {account ? p.name || 'Tài khoản Google' : 'Chưa đăng nhập'}
               </Text>
               {!!account && (
                 <Text
@@ -64,10 +63,10 @@ export default function ProfileScreen(p: {
             <Button
               big
               kind="outline"
-              title="Hủy liên kết"
+              title="Đăng xuất"
               off={google.busy}
               onPress={google.disconnect}
-              style={s.unlink}
+              style={s.leave}
             />
           ) : (
             <GoogleButton busy={google.busy} onPress={google.connect} />
@@ -115,7 +114,7 @@ export default function ProfileScreen(p: {
 const s = StyleSheet.create({
   person: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   words: { flex: 1 },
-  unlink: { minHeight: 56, borderRadius: 28 },
+  leave: { minHeight: 56, borderRadius: 28 },
   drive: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   actions: {
     flexDirection: 'row',

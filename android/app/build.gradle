@@ -10,6 +10,8 @@ react {
 
 def enableProguardInReleaseBuilds = true
 
+def releaseKey = System.getenv('GENINOTE_KEYSTORE')
+
 def jscFlavor = 'io.github.react-native-community:jsc-android:2026004.+'
 
 android {
@@ -22,8 +24,8 @@ android {
         applicationId "com.genote"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode 4
+        versionName "1.1.1"
         ndk { abiFilters.addAll(reactNativeArchitectures.split(",").toList()) }
     }
     signingConfigs {
@@ -33,13 +35,22 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        if (releaseKey) {
+            release {
+                storeFile file(releaseKey)
+                storeType 'pkcs12'
+                storePassword System.getenv('GENINOTE_PASSWORD')
+                keyAlias 'geninote'
+                keyPassword System.getenv('GENINOTE_PASSWORD')
+            }
+        }
     }
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
         }
         release {
-            signingConfig signingConfigs.debug
+            signingConfig releaseKey ? signingConfigs.release : null
             minifyEnabled enableProguardInReleaseBuilds
             shrinkResources enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"

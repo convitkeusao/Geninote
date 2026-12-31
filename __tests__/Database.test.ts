@@ -85,8 +85,10 @@ const sample: Data = validate({
       id: 'nam',
       name: 'Nam',
       kind: 'debt',
-      opening: -50000,
+      opening: -57000,
       due: '2026-12-31',
+      months: 6,
+      interest: 7000,
     },
     { ...cash, id: 'pc', name: 'Laptop', kind: 'goal', target: 20000000 },
     onlineWallet(70000),
@@ -190,7 +192,7 @@ test('dữ liệu bản cũ được mã hóa khi mở, không mất gì', async
   db.exec('PRAGMA foreign_keys = OFF');
   const { SCHEMA_VERSION } =
     require('../src/storage/database') as typeof import('../src/storage/database');
-  expect(SCHEMA_VERSION).toBe(2);
+  expect(SCHEMA_VERSION).toBe(3);
   for (const table of ['settings', 'wallets', 'entries', 'budgets'])
     for (const row of db.prepare('SELECT rowid AS r, * FROM ' + table).all())
       for (const [name, value] of Object.entries(row))
@@ -223,4 +225,32 @@ test('chỉ dọn bản lưu cũ sau khi đã đọc lại được dữ liệu'
   expect(fake.tidy).not.toHaveBeenCalled();
   await restart().finance.loadFinanceData();
   expect(fake.tidy).toHaveBeenCalledTimes(1);
+});
+
+test('máy đang dùng bản 2 được thêm cột trả góp, dữ liệu còn nguyên', async () => {
+  const first = restart().finance;
+  await first.loadFinanceData();
+  const plainSample = {
+    ...sample,
+    wallets: sample.wallets.map(
+      ({ months: _months, interest: _interest, ...w }) => w,
+    ),
+  };
+  await first.saveFinanceData(plainSample);
+  db.exec(
+    'ALTER TABLE wallets DROP COLUMN months; PRAGMA user_version = 2;' +
+      'ALTER TABLE wallets DROP COLUMN interest;',
+  );
+  const run = fake.run;
+  let calls = 0;
+  fake.run = async (list: any[]) => {
+    if (++calls === 2) throw new Error('mất điện');
+    return run(list);
+  };
+  await expect(restart().finance.loadFinanceData()).rejects.toThrow();
+  fake.run = run;
+  const again = restart().finance;
+  expect(await again.loadFinanceData()).toEqual(plainSample);
+  await again.saveFinanceData(sample);
+  expect(await restart().finance.loadFinanceData()).toEqual(sample);
 });

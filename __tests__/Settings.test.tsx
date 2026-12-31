@@ -28,7 +28,7 @@ test('Cài đặt có đủ hai mục và số phiên bản; máy không dùng �
     />
   );
   show(page({ on: false, toggle: () => {} }));
-  for (const title of ['Giao diện', 'Khóa bằng mã PIN', 'Phiên bản 1.0'])
+  for (const title of ['Giao diện', 'Khóa bằng mã PIN', 'Phiên bản 1.1.1'])
     expect(words()).toContain(title);
   act(() => view.unmount());
   show(page());

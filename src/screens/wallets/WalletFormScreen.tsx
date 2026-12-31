@@ -39,7 +39,6 @@ export function WalletFormScreen({
       }
     >
       <AmountInput
-        caption
         typing
         label="Số dư hiện tại"
         value={amount}

@@ -49,7 +49,7 @@ describe('ví nợ', () => {
   test('không trả quá số nợ, nhưng trả hết được', () => {
     expect(() =>
       transferBetweenWallets(data, 'cash', 'card', 300001, ''),
-    ).toThrow('vượt quá khoản còn nợ');
+    ).toThrow('vượt quá khoản còn phải trả');
     const cleared = transferBetweenWallets(data, 'cash', 'card', 300000, '');
     expect(balance(cleared, card)).toBe(0);
   });
